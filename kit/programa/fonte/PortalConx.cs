@@ -35,8 +35,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyDescription("Navegador Conx Vendas")]
 [assembly: AssemblyProduct("Navegador Conx Vendas")]
 [assembly: AssemblyCompany("Conx Vendas")]
-[assembly: AssemblyVersion("1.2.1.0")]
-[assembly: AssemblyFileVersion("1.2.1.0")]
+[assembly: AssemblyVersion("1.2.2.0")]
+[assembly: AssemblyFileVersion("1.2.2.0")]
 
 namespace PortalConx
 {
@@ -55,6 +55,8 @@ namespace PortalConx
         {
             get { Version v = Assembly.GetExecutingAssembly().GetName().Version; return v.Major + "." + v.Minor + "." + v.Build; }
         }
+        // versão com o canal: 1.2.1.dev (ainda em teste) ou 1.2.1.stable (já liberada para o escritório)
+        public static string VersaoExibida { get { return Versao + "." + Atualizacao.SufixoVersao(); } }
         public static string PastaDados { get { return Path.Combine(Raiz, "dados"); } }
         public static string PastaLocal
         {
@@ -101,6 +103,7 @@ namespace PortalConx
                     return;
                 }
 
+                Atualizacao.ConferirEstavelAoAbrir();
                 if (nome != null) nome = Nomes.Limpar(nome);
                 Form f;
                 if (string.IsNullOrEmpty(nome) || nome.Replace(" ", "").Length < 2) f = new FormEntrada();
@@ -185,7 +188,7 @@ namespace PortalConx
             c.Settings.IsStatusBarEnabled = false;
             await c.AddScriptToExecuteOnDocumentCreatedAsync(
                 "if (location.origin === 'https://portal.conx') { window.CONFIG = " + Config.Texto() +
-                "; window.VERSAO_APP = " + Json.Serialize(Versao) + "; }");
+                "; window.VERSAO_APP = " + Json.Serialize(VersaoExibida) + "; }");
         }
 
         public static Dictionary<string, object> Ler(CoreWebView2WebMessageReceivedEventArgs e)
@@ -569,6 +572,53 @@ namespace PortalConx
             catch (Exception ex) { Programa.Registrar("canal: " + ex.Message); return false; }
         }
 
+        // última versão publicada no canal estável (guardada para funcionar sem internet)
+        static string ArqEstavel { get { return Path.Combine(Programa.PastaDados, "versao-estavel.txt"); } }
+
+        public static string SufixoVersao()
+        {
+            try
+            {
+                if (File.Exists(ArqEstavel))
+                    return V(Programa.Versao) <= V(File.ReadAllText(ArqEstavel, Encoding.UTF8)) ? "stable" : "dev";
+            }
+            catch { }
+            return Canal() == "teste" ? "dev" : "stable";
+        }
+
+        static void GuardarEstavel(string versao)
+        {
+            try
+            {
+                if (V(versao).Major == 0 && V(versao).Minor == 0) return;
+                File.WriteAllText(ArqEstavel, versao, new UTF8Encoding(false));
+            }
+            catch { }
+        }
+
+        static string BaixarVersaoJson(string canal)
+        {
+            using (var wc = new WebClient())
+            {
+                wc.Encoding = Encoding.UTF8;
+                return wc.DownloadString(Base() + canal + "/versao.json?t=" + DateTime.UtcNow.Ticks);
+            }
+        }
+
+        public static void ConferirEstavelAoAbrir()
+        {
+            Task.Run(() =>
+            {
+                try
+                {
+                    ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072;
+                    var d = Programa.Json.Deserialize<Dictionary<string, object>>(BaixarVersaoJson("estavel"));
+                    GuardarEstavel(Programa.S(d, "versao"));
+                }
+                catch { }
+            });
+        }
+
         static string Base()
         {
             try
@@ -592,7 +642,7 @@ namespace PortalConx
                     r = Programa.Json.Deserialize<Dictionary<string, object>>(File.ReadAllText(arq, Encoding.UTF8)) ?? r;
             }
             catch { }
-            r["versaoApp"] = Programa.Versao;
+            r["versaoApp"] = Programa.VersaoExibida;
             r["canalAtual"] = Canal();
             r["tarefa"] = TarefaExiste();
             return r;
@@ -629,7 +679,7 @@ namespace PortalConx
             var r = new Dictionary<string, object>();
             string canal = Canal();
             r["canal"] = canal;
-            r["instalada"] = Programa.Versao;
+            r["instalada"] = Programa.VersaoExibida;
             try
             {
                 ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072; // TLS 1.2
@@ -640,11 +690,9 @@ namespace PortalConx
                 {
                     try
                     {
-                        string txt = await Task.Run(() =>
-                        {
-                            using (var wc = new WebClient()) { wc.Encoding = Encoding.UTF8; return wc.DownloadString(b + c + "/versao.json?t=" + DateTime.UtcNow.Ticks); }
-                        });
+                        string txt = await Task.Run(() => BaixarVersaoJson(c));
                         var d = Programa.Json.Deserialize<Dictionary<string, object>>(txt);
+                        if (c == "estavel") GuardarEstavel(Programa.S(d, "versao"));
                         Version v = V(Programa.S(d, "versao"));
                         if (v > melhor)
                         {
@@ -661,6 +709,7 @@ namespace PortalConx
                 r["ok"] = true;
                 r["disponivel"] = melhor.Major + "." + melhor.Minor + "." + Math.Max(0, melhor.Build);
                 r["nova"] = melhor > V(Programa.Versao);
+                r["instalada"] = Programa.VersaoExibida;   // já com o estável recém-consultado
                 r["notas"] = notas;
             }
             catch (Exception ex) { r["ok"] = false; r["msg"] = ex.Message; }

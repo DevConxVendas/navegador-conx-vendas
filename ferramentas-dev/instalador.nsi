@@ -26,6 +26,7 @@ Section
   InitPluginsDir
   SetOutPath "$PLUGINSDIR\kit"
   File /r /x componentes /x __pycache__ "${KIT}\*.*"
+  File "/oname=canal-do-kit.txt" "${CANALTXT}"   ; .dev sugere o canal Teste na instalação
 
   ; o instalador do NSIS é 32 bits: "Sysnative" garante o PowerShell de 64 bits
   StrCpy $0 "$WINDIR\Sysnative\WindowsPowerShell\v1.0\powershell.exe"

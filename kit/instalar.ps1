@@ -111,7 +111,12 @@ if ($Atualizacao) {
     Write-Host ""
     Write-Host "Atualizações automáticas: E = estável (recomendado para o escritório)"
     Write-Host "                          T = teste (recebe as versões novas primeiro)"
-    $Canal = if ((Read-Host "Canal de atualização? (E/T)") -match '^[tT]') { 'teste' } else { 'estavel' }
+    # o kit .dev sugere Teste; o .stable sugere Estável (Enter aceita a sugestão)
+    $sugestao = 'E'
+    try { if ((Get-Content (Join-Path $PSScriptRoot 'canal-do-kit.txt') -Raw).Trim() -eq 'dev') { $sugestao = 'T' } } catch {}
+    $resp = Read-Host "Canal de atualização? (E/T) [Enter = $sugestao]"
+    if ([string]::IsNullOrWhiteSpace($resp)) { $resp = $sugestao }
+    $Canal = if ($resp -match '^[tT]') { 'teste' } else { 'estavel' }
     Add-Content $Log ("Usuário corporativo: $Corporativo | conta: $ContaUso | canal: $Canal")
 }
 

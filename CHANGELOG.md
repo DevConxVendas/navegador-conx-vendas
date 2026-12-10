@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 1.2.2 — 10/12/2026 (canal teste)
+- O aplicativo mostra a versão com o canal: `1.2.2.dev` enquanto está em teste, `1.2.2.stable` quando é liberada para o escritório (muda sozinho na promoção).
+- Área do gestor deixa claro qual é o canal do computador.
+- Instalador `.dev` sugere o canal Teste; o `.stable`, o Estável (Enter aceita).
+
 ## 1.2.1 — 10/12/2026 (canal teste)
 - Mural: a novidade que chega (ou que o corretor ainda não viu) passa a ocupar o quadro grande e vai para a frente da fila.
 - Arquivos com o canal no nome (`1.2.1.dev`, `1.1.1.stable`) e instalador `.exe` de um arquivo só.

@@ -226,7 +226,7 @@ function renderVerificacao(r){
     if ($('aInstalar').dataset.tarefa !== 'nao') $('aInstalar').style.display = '';
     else $('aResultado').innerHTML += '<br>Para instalar, rode o instalador da versão 1.1.0 ou mais nova neste computador.';
   } else {
-    $('aResultado').innerHTML = `Tudo em dia: a versão <b>${esc(r.instalada)}</b> é a mais recente do canal ${r.canal === 'teste' ? 'Teste' : 'Estável'}.`;
+    $('aResultado').innerHTML = `Tudo em dia: a versão <b>${esc(r.instalada)}</b> é a mais recente para este computador (canal ${r.canal === 'teste' ? 'Teste' : 'Estável'}).`;
   }
 }
 

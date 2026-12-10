@@ -57,7 +57,7 @@ def versao_do_codigo():
     return ".".join(m.groups())
 
 
-def montar_zip(destino, incluir_gestor):
+def montar_zip(destino, incluir_gestor, extras=None):
     os.makedirs(os.path.dirname(destino), exist_ok=True)
     with zipfile.ZipFile(destino, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for pasta, subpastas, arquivos in os.walk(KIT):
@@ -72,6 +72,11 @@ def montar_zip(destino, incluir_gestor):
                 info.external_attr = 0o644 << 16
                 with open(cheio, "rb") as f:
                     z.writestr(info, f.read())
+        for rel, conteudo in (extras or {}).items():
+            info = zipfile.ZipInfo(f"{PASTA_NO_ZIP}/{rel}", (2026, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            z.writestr(info, conteudo)
 
 
 def sha256(caminho):
@@ -115,8 +120,12 @@ def gerar_exe(v, canal):
         return None
     saida = nome_dist(v, canal, "exe")
     os.makedirs(DIST, exist_ok=True)
-    subprocess.run(["makensis", "-V2", f"-DVERSAO={v}", f"-DSUFIXO={SUFIXO[canal]}",
+    marca = os.path.join(DIST, "canal-do-kit.txt")
+    with open(marca, "w") as f:
+        f.write(SUFIXO[canal])
+    subprocess.run(["makensis", "-V2", f"-DVERSAO={v}", f"-DSUFIXO={SUFIXO[canal]}", f"-DCANALTXT={marca}",
                     f"-DKIT={KIT}", f"-DSAIDA={saida}", NSI], check=True)
+    os.remove(marca)
     return saida, assinar(saida)
 
 
@@ -140,7 +149,7 @@ def publicar(canal, notas):
     # kit completo para pendrive e instalador .exe (ficam só em dist/, ignorado pelo git)
     gestor = os.path.join(KIT, "programa", "gestor-padrao.json")
     kit = nome_dist(v, canal, "zip")
-    montar_zip(kit, incluir_gestor=os.path.exists(gestor))
+    montar_zip(kit, incluir_gestor=os.path.exists(gestor), extras={"canal-do-kit.txt": SUFIXO[canal]})
     exe = gerar_exe(v, canal)
     print(f"Versão {v}.{SUFIXO[canal]} publicada no canal {'estável e teste' if canal == 'estavel' else 'teste'}.")
     print(f"  pacote: {pacote} ({dados['tamanho'] / 1048576:.1f} MB, sha256 {dados['sha256'][:12]}...)")
