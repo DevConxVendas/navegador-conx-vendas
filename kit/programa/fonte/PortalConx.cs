@@ -35,8 +35,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyDescription("Navegador Conx Vendas")]
 [assembly: AssemblyProduct("Navegador Conx Vendas")]
 [assembly: AssemblyCompany("Conx Vendas")]
-[assembly: AssemblyVersion("1.2.2.0")]
-[assembly: AssemblyFileVersion("1.2.2.0")]
+[assembly: AssemblyVersion("1.2.3.0")]
+[assembly: AssemblyFileVersion("1.2.3.0")]
 
 namespace PortalConx
 {
@@ -1389,9 +1389,17 @@ namespace PortalConx
         }
 
         // ---------- mural de novidades ----------
+        bool buscandoMural;
         async Task AtualizarMural()
         {
-            if (saindo) return;
+            if (saindo || buscandoMural) return;
+            buscandoMural = true;
+            try { await AtualizarMuralAgora(); }
+            finally { buscandoMural = false; }
+        }
+
+        async Task AtualizarMuralAgora()
+        {
             var raw = await Mural.Buscar();
             if (raw == null || saindo) return;   // sem internet: fica o que já estava
             List<object> av; bool temAv;
@@ -1687,6 +1695,8 @@ namespace PortalConx
                         break;
                     case "recarregar":
                         if (ativo != null && abas.TryGetValue(ativo, out a) && a.Wv.CoreWebView2 != null) a.Wv.CoreWebView2.Reload();
+                        // no Início, "Atualizar" também busca o mural no GitHub na hora (sem esperar os 5 minutos)
+                        if (ativo == "inicio") { var _ = AtualizarMural(); }
                         break;
                     case "zoom":
                         if (ativo != null && abas.TryGetValue(ativo, out a))

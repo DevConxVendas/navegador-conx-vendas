@@ -1,10 +1,11 @@
 {
-  "versao": "1.2.2.0",
-  "pacote": "pacotes/Navegador-Conx-Vendas-1.2.2.dev.zip",
-  "sha256": "e7e0189c1a6b05e64af7e6fd96b2ec99cf31e187b357b87e9ed1e38b84b28b27",
-  "tamanho": 6961360,
+  "versao": "1.2.3.0",
+  "pacote": "pacotes/Navegador-Conx-Vendas-1.2.3.dev.zip",
+  "sha256": "9e35b49c7c745d7b4183cc9affff33dae20a50ced28d3baa759747d8591ad5a7",
+  "tamanho": 6961515,
   "data": "2026-12-10",
   "notas": [
+    "No Início, o botão Atualizar busca o mural na hora",
     "Versão aparece com o canal (.dev / .stable)",
     "Mural: a novidade que chega ocupa o quadro grande"
   ]

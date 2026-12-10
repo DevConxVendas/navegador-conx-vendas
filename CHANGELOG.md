@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 1.2.3 — 10/12/2026 (canal teste)
+- No Início, o botão "Atualizar" busca o mural no GitHub na hora (antes esperava a conferência de 5 minutos).
+
 ## 1.2.2 — 10/12/2026 (canal teste)
 - O aplicativo mostra a versão com o canal: `1.2.2.dev` enquanto está em teste, `1.2.2.stable` quando é liberada para o escritório (muda sozinho na promoção).
 - Área do gestor deixa claro qual é o canal do computador.
