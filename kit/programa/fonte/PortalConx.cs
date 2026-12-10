@@ -838,6 +838,11 @@ namespace PortalConx
         readonly Dictionary<string, Aba> abas = new Dictionary<string, Aba>();
         readonly List<string> historico = new List<string>();
         readonly List<string> abasWeb = new List<string>();
+        // menu que recolhe fora do Início e reaparece com o mouse na borda esquerda
+        Panel puxador;
+        System.Windows.Forms.Timer timerMenu;
+        bool menuRecolhido;
+        DateTime? saiuDoMenu;
         string ativo;
         string ultimaWeb;
         int contador;
@@ -878,12 +883,36 @@ namespace PortalConx
             barra.DefaultBackgroundColor = Color.FromArgb(251, 248, 244);
             area.Controls.Add(barra);
 
+            puxador = new Panel();
+            puxador.Dock = DockStyle.Left;
+            puxador.Width = Math.Max(8, (int)(12 * escala));
+            puxador.BackColor = Color.FromArgb(251, 248, 244);
+            puxador.Cursor = Cursors.Hand;
+            puxador.Visible = false;
+            puxador.Paint += delegate(object o, PaintEventArgs pe)
+            {
+                // alça laranja no meio da borda, para mostrar que ali abre o menu
+                int w = Math.Max(3, puxador.Width / 3), h = Math.Min(90, puxador.Height / 6);
+                int x = (puxador.Width - w) / 2, y = (puxador.Height - h) / 2;
+                using (var b = new SolidBrush(Color.FromArgb(255, 102, 0))) pe.Graphics.FillRectangle(b, x, y, w, h);
+                using (var pen = new Pen(Color.FromArgb(231, 224, 214))) pe.Graphics.DrawLine(pen, puxador.Width - 1, 0, puxador.Width - 1, puxador.Height);
+            };
+            puxador.Click += delegate { MostrarMenuFlutuante(); };
+            new ToolTip().SetToolTip(puxador, "Passe o mouse aqui para abrir o menu");
+            Controls.Add(puxador);
+
             menu = new WebView2();
             menu.Dock = DockStyle.Left;
             menu.Width = (int)(272 * escala);
             menu.DefaultBackgroundColor = Color.FromArgb(251, 248, 244);
             Controls.Add(menu);
             area.BringToFront();
+
+            timerMenu = new System.Windows.Forms.Timer();
+            timerMenu.Interval = 120;
+            timerMenu.Tick += VigiarMouse;
+            timerMenu.Start();
+            Resize += delegate { if (menuRecolhido && menu.Visible) menu.Bounds = new Rectangle(0, 0, menu.Width, ClientSize.Height); };
 
             Shown += Iniciar;
             FormClosing += AoFechar;
@@ -946,6 +975,7 @@ namespace PortalConx
         // fecha tudo e espera o motor terminar de gravar (o WhatsApp Web precisa disso)
         async Task EncerrarNavegador()
         {
+            try { timerMenu.Stop(); } catch { }
             await Task.Delay(80);
             Hide();
             TaskCompletionSource<bool> fim = new TaskCompletionSource<bool>();
@@ -1093,6 +1123,62 @@ namespace PortalConx
             };
         }
 
+        // ---------- menu recolhível ----------
+        void ModoMenu(bool recolher)
+        {
+            if (recolher == menuRecolhido) { if (recolher) EsconderMenuFlutuante(); return; }
+            menuRecolhido = recolher;
+            SuspendLayout();
+            if (recolher)
+            {
+                menu.Visible = false;
+                menu.Dock = DockStyle.None;
+                puxador.Visible = true;
+            }
+            else
+            {
+                puxador.Visible = false;
+                menu.Dock = DockStyle.Left;
+                menu.Visible = true;
+                area.BringToFront();
+            }
+            ResumeLayout(true);
+            saiuDoMenu = null;
+        }
+
+        void MostrarMenuFlutuante()
+        {
+            if (!menuRecolhido || menu.Visible || menu.IsDisposed) return;
+            menu.Bounds = new Rectangle(0, 0, menu.Width, ClientSize.Height);
+            menu.Visible = true;
+            menu.BringToFront();
+            saiuDoMenu = null;
+        }
+
+        void EsconderMenuFlutuante()
+        {
+            if (!menuRecolhido || menu.IsDisposed) return;
+            menu.Visible = false;
+            saiuDoMenu = null;
+        }
+
+        void VigiarMouse(object s, EventArgs e)
+        {
+            if (!menuRecolhido || saindo || menu.IsDisposed || WindowState == FormWindowState.Minimized) return;
+            if (Form.ActiveForm != this) return;
+            Point p = PointToClient(Cursor.Position);
+            bool dentro = ClientRectangle.Contains(p);
+            if (!menu.Visible)
+            {
+                if (dentro && p.X >= 0 && p.X <= puxador.Width + 2) MostrarMenuFlutuante();
+                return;
+            }
+            bool sobreMenu = dentro && p.X <= menu.Width + 12;
+            if (sobreMenu) { saiuDoMenu = null; return; }
+            if (saiuDoMenu == null) saiuDoMenu = DateTime.Now;
+            else if ((DateTime.Now - saiuDoMenu.Value).TotalMilliseconds > 450) EsconderMenuFlutuante();
+        }
+
         void Mostrar(string id)
         {
             Aba a;
@@ -1104,6 +1190,7 @@ namespace PortalConx
             foreach (Aba x in abas.Values) if (x != a) x.Wv.Visible = false;
             ativo = id;
             if (web) ultimaWeb = id;
+            ModoMenu(id != "inicio");
             historico.Remove(id);
             historico.Add(id);
             AvisarMenu(new { tipo = "ativo", id = web ? "navegador" : id });

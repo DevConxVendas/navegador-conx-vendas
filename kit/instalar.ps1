@@ -138,9 +138,21 @@ if (Test-Path $gestor) {
     Info "Acesso do gestor mantido (senha atual preservada)."
 } elseif (Test-Path $gestorPadrao) {
     Move-Item $gestorPadrao $gestor -Force
-    Info "Acesso do gestor criado (usuário: Conx Vendas)."
+    Info "Acesso do gestor criado (usuário: conxvendas)."
 } else {
     Info "Aviso: este kit não traz o acesso do gestor. Use o kit do pendrive ou TROCAR-SENHA-GESTOR.bat."
+}
+
+# 1.1.1: usuário do gestor passa de "Conx Vendas" para "conxvendas" (a senha continua a mesma)
+if (Test-Path $gestor) {
+    try {
+        $g = Get-Content $gestor -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ([string]$g.usuario -eq 'Conx Vendas') {
+            $g.usuario = 'conxvendas'
+            [IO.File]::WriteAllText($gestor, ($g | ConvertTo-Json), (New-Object Text.UTF8Encoding($false)))
+            Info "Usuário do gestor atualizado para 'conxvendas' (senha mantida)."
+        }
+    } catch { Info "Aviso: não consegui atualizar o usuário do gestor ($($_.Exception.Message))." }
 }
 
 # canal de atualização (o gestor pode trocar depois pela Área do gestor)

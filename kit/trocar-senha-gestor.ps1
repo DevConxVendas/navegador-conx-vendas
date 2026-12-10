@@ -13,8 +13,8 @@ function Texto($seguro) {
 }
 
 Write-Host "Trocar o acesso da Área do gestor" -ForegroundColor DarkYellow
-$usuario = Read-Host "Usuário (Enter para manter 'Conx Vendas')"
-if ([string]::IsNullOrWhiteSpace($usuario)) { $usuario = 'Conx Vendas' }
+$usuario = Read-Host "Usuário (Enter para manter 'conxvendas')"
+if ([string]::IsNullOrWhiteSpace($usuario)) { $usuario = 'conxvendas' }
 $usuario = ($usuario.Trim() -replace '\s+', ' ')
 do {
     $s1 = Texto (Read-Host "Nova senha (mínimo 8 caracteres)" -AsSecureString)

@@ -1,6 +1,13 @@
-﻿NAVEGADOR CONX VENDAS  -  versão 1.1.0
+﻿NAVEGADOR CONX VENDAS  -  versão 1.1.1
 Guia de instalação, gestor e teste (Windows 11 Home)
 ==================================================================
+
+NOVIDADES DA 1.1.1
+- Menu lateral recolhe sozinho fora do Início, para os sistemas ficarem
+  com a tela toda. Para abrir, encoste o mouse na faixa da borda esquerda
+  (com o tracinho laranja). Ele some de novo quando o mouse sai.
+- Usuário da Área do gestor agora é "conxvendas" (a senha continua a
+  mesma).
 
 NOVIDADES DA 1.1.0  -  ATUALIZAÇÃO AUTOMÁTICA
 - Depois desta instalação, o Navegador Conx Vendas se atualiza sozinho
@@ -81,7 +88,7 @@ logins e WhatsApp continuam.
 ÁREA DO GESTOR
 ------------------------------------------------------------------
 Na tela "Quem está usando?", clique em "Área do gestor" (canto inferior
-direito). Usuário: Conx Vendas. A senha é a que você definiu.
+direito). Usuário: conxvendas. A senha é a que você definiu.
 
 O que dá para fazer:
 - Sistemas do menu: mudar nome, descrição, link e ícone; mudar a ordem;

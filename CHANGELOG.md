@@ -1,7 +1,9 @@
 # Histórico de versões
 
 ## 1.1.1 — 10/12/2026 (canal teste)
-- Versão de teste da atualização automática: aviso novo na tela de Início.
+- Menu lateral recolhe sozinho fora do Início e reaparece com o mouse na borda esquerda.
+- Usuário da Área do gestor passa a ser "conxvendas" (senha mantida; a atualização converte sozinha).
+- Aviso novo na tela de Início para conferir que a atualização automática chegou.
 
 ## 1.1.0 — 10/12/2026
 - Atualização automática pelo GitHub: ao ligar o computador e a cada 3 horas, com o aplicativo fechado.
