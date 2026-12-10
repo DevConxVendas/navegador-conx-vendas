@@ -50,6 +50,8 @@
   .item .badge{min-width:26px;height:26px;padding:0 8px;border-radius:13px;background:var(--grafite);color:#fff;font-size:14px;font-weight:700;
                display:none;align-items:center;justify-content:center;flex-shrink:0}
   .item .badge.on{display:flex}
+  .item .badge.novo{background:var(--laranja);color:var(--grafite);animation:pulsoB 1.6s ease-in-out infinite}
+  @keyframes pulsoB{50%{transform:scale(1.12)}}
   .item .pulso{width:10px;height:10px;border-radius:50%;background:#2E9E5B;box-shadow:0 0 0 0 rgba(46,158,91,.5);animation:pulso 2s infinite;flex-shrink:0;display:none}
   .item.vivo .pulso{display:block}
   @keyframes pulso{70%{box-shadow:0 0 0 8px rgba(46,158,91,0)}100%{box-shadow:0 0 0 0 rgba(46,158,91,0)}}
@@ -214,6 +216,13 @@ aoReceber(m => {
       break;
     }
     case 'aviso': toast(esc(m.msg)); break;
+    case 'novidades': {
+      const bd = itens.inicio && itens.inicio.querySelector('.badge');
+      if (bd) { bd.textContent = m.qtd; bd.classList.toggle('on', m.qtd > 0); bd.classList.add('novo'); bd.title = m.qtd + (m.qtd === 1 ? ' novidade' : ' novidades'); }
+      if (m.qtd > (window.__qtdNov || 0)) toast('<b>Novidade no mural!</b> Clique em Início para ver.');
+      window.__qtdNov = m.qtd;
+      break;
+    }
     case 'carregando':
       if (itens[m.id]) itens[m.id].classList.toggle('carregando', !!m.sim);
       break;

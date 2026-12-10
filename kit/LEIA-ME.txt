@@ -1,6 +1,17 @@
-﻿NAVEGADOR CONX VENDAS  -  versão 1.1.1
+﻿NAVEGADOR CONX VENDAS  -  versão 1.2.0
 Guia de instalação, gestor e teste (Windows 11 Home)
 ==================================================================
+
+NOVIDADES DA 1.2.0  -  MURAL DE NOVIDADES
+- A tela de Início mostra só a faixa de avisos e o Mural de novidades
+  (Oferta Ativa, comunicados), com imagem ou vídeo curto. Os sistemas
+  ficam no menu à esquerda.
+- Avisos e novidades são lançados pelo GitHub (arquivo
+  novidades/novidades.json, veja MURAL.md no repositório) ou pedindo ao
+  Claude. Chegam aos computadores em até 5 a 10 minutos, sem atualizar
+  o aplicativo.
+- Quando chega uma novidade, o Navegador toca um som, o botão Início
+  ganha um selo laranja e a faixa do menu recolhido ganha uma bolinha.
 
 NOVIDADES DA 1.1.1
 - Menu lateral recolhe sozinho fora do Início, para os sistemas ficarem

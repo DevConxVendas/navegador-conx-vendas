@@ -1,0 +1,34 @@
+{
+  "_como_usar": "Veja MURAL.md. 'avisos' = frases da faixa escura do Início. 'novidades' = quadros do mural (imagem ou vídeo curto em arquivos/).",
+  "avisos": [
+    "Bem-vindo à Conx Vendas. Ótimos negócios hoje!",
+    "Teste do mural: este aviso veio do GitHub, sem atualizar o aplicativo."
+  ],
+  "novidades": [
+    {
+      "id": "teste-mural-imagem",
+      "etiqueta": "Teste",
+      "titulo": "Mural de novidades no ar",
+      "texto": "Aqui vão aparecer a Oferta Ativa de terça e os comunicados da Conx Vendas.\nQuando chega uma novidade, o Navegador toca um som e mostra um selo no Início.",
+      "midia": {
+        "arquivo": "arquivos/teste-mural.jpg"
+      },
+      "botao": {
+        "texto": "Abrir o Omni de Leads",
+        "sistema": "omni"
+      },
+      "destaque": true,
+      "somenteTeste": true
+    },
+    {
+      "id": "teste-mural-video",
+      "etiqueta": "Teste",
+      "titulo": "Vídeo curto no mural",
+      "texto": "Os vídeos tocam em loop, sem som. Clique no alto-falante para ouvir.",
+      "midia": {
+        "arquivo": "arquivos/teste-video.mp4"
+      },
+      "somenteTeste": true
+    }
+  ]
+}

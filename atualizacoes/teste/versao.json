@@ -1,12 +1,12 @@
 {
-  "versao": "1.1.1.0",
-  "pacote": "pacotes/Navegador-Conx-Vendas-1.1.1.zip",
-  "sha256": "3eed6967d6c7f8aa6bc76734a05144d3bbc32612f1f95e8efc14a92a509b1b4c",
-  "tamanho": 6884658,
+  "versao": "1.2.0.0",
+  "pacote": "pacotes/Navegador-Conx-Vendas-1.2.0.zip",
+  "sha256": "c61ac0a07d3bc17c62e99b5b5065fbed7374ca488a8f9d6634243a9d3ba6addf",
+  "tamanho": 6960059,
   "data": "2026-12-10",
   "notas": [
-    "Menu lateral recolhe fora do Início (abre com o mouse na borda esquerda)",
-    "Usuário do gestor: conxvendas (mesma senha)",
-    "Aviso de teste da atualização automática"
+    "Mural de novidades na tela de Início (imagem ou vídeo, texto e botão opcional)",
+    "Avisos e novidades lançados sob demanda, sem atualizar o aplicativo",
+    "Som de notificação e selo no Início quando chega novidade"
   ]
 }

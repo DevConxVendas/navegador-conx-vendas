@@ -16,6 +16,7 @@ abertos dentro do aplicativo, navegador com abas, "Meus arquivos", perfis por co
 | `kit/instalar.ps1` | Instalador (também usado em modo silencioso pelas atualizações) |
 | `kit/programa/ferramentas/atualizador.ps1` | Atualizador automático (roda no PC como SYSTEM) |
 | `atualizacoes/` | Versões publicadas: `estavel/` e `teste/` (versao.json) e `pacotes/` |
+| `novidades/` | Mural de novidades e avisos do Início — veja [MURAL.md](MURAL.md) |
 | `ferramentas-dev/publicar.py` | Empacota e publica uma versão — veja [PUBLICAR.md](PUBLICAR.md) |
 
 ## Versões

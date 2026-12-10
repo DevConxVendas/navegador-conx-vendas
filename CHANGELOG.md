@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 1.2.0 — 10/12/2026 (canal teste)
+- Tela de Início vira o **Mural de novidades**: só a faixa de avisos e o quadro com imagem ou vídeo curto, título, texto e botão opcional.
+- Avisos e novidades lançados sob demanda pelo arquivo `novidades/novidades.json` (sem atualizar o aplicativo); o Navegador confere a cada 5 minutos.
+- Novidade nova: som de notificação, selo no botão Início e marca na faixa do menu recolhido.
+- Imagens e vídeos ficam guardados no computador (abrem rápido e sem internet depois).
+
 ## 1.1.1 — 10/12/2026 (canal teste)
 - Menu lateral recolhe sozinho fora do Início e reaparece com o mouse na borda esquerda.
 - Usuário da Área do gestor passa a ser "conxvendas" (senha mantida; a atualização converte sozinha).

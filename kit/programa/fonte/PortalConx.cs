@@ -35,8 +35,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyDescription("Navegador Conx Vendas")]
 [assembly: AssemblyProduct("Navegador Conx Vendas")]
 [assembly: AssemblyCompany("Conx Vendas")]
-[assembly: AssemblyVersion("1.1.1.0")]
-[assembly: AssemblyFileVersion("1.1.1.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
 
 namespace PortalConx
 {
@@ -362,6 +362,189 @@ namespace PortalConx
     // ------------------------------------------------------------------
     //  Atualizações (o atualizador roda como SYSTEM; aqui só consultamos e acionamos)
     // ------------------------------------------------------------------
+    static class Mural
+    {
+        const string PadraoBase = "https://raw.githubusercontent.com/DevConxVendas/navegador-conx-vendas/main/novidades/";
+        public const string HostMidia = "midia.conx";
+        static readonly string[] Extensoes = { ".jpg", ".jpeg", ".png", ".webp", ".gif", ".mp4", ".webm" };
+
+        public static string PastaMidia
+        {
+            get { string p = Path.Combine(Programa.PastaLocal, "midia"); Directory.CreateDirectory(p); return p; }
+        }
+
+        // mesmo endereço das atualizações, trocando a pasta
+        static string Base()
+        {
+            try
+            {
+                var d = Programa.Json.Deserialize<Dictionary<string, object>>(
+                    File.ReadAllText(Path.Combine(Programa.Raiz, "atualizacao.json"), Encoding.UTF8));
+                string b = Programa.S(d, "base");
+                if (b.StartsWith("https://") && b.Contains("/atualizacoes/")) return b.Replace("/atualizacoes/", "/novidades/");
+            }
+            catch { }
+            return PadraoBase;
+        }
+
+        public static async Task<Dictionary<string, object>> Buscar()
+        {
+            try
+            {
+                ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072;
+                string url = Base() + "novidades.json?t=" + DateTime.UtcNow.Ticks;
+                string txt = await Task.Run(() =>
+                {
+                    using (var wc = new WebClient()) { wc.Encoding = Encoding.UTF8; return wc.DownloadString(url); }
+                });
+                return Programa.Json.Deserialize<Dictionary<string, object>>(txt);
+            }
+            catch (Exception ex) { Programa.Registrar("mural: " + ex.Message); return null; }
+        }
+
+        static string Corta(string t, int max) { t = (t ?? "").Trim(); return t.Length > max ? t.Substring(0, max) : t; }
+
+        static DateTime? Data(string t)
+        {
+            DateTime d;
+            if (string.IsNullOrWhiteSpace(t)) return null;
+            if (DateTime.TryParse(t, CultureInfo.InvariantCulture, DateTimeStyles.AssumeLocal, out d)) return d;
+            return null;
+        }
+
+        // confere cada novidade (o arquivo vem da internet: nada é usado sem checar)
+        public static List<Dictionary<string, object>> Validar(Dictionary<string, object> raw, string canal,
+            Dictionary<string, object> cfg, out List<object> avisos, out bool temAvisos)
+        {
+            var lista = new List<Dictionary<string, object>>();
+            avisos = new List<object>();
+            temAvisos = false;
+            object v;
+            if (raw != null && raw.TryGetValue("avisos", out v) && v is System.Collections.IEnumerable && !(v is string))
+            {
+                temAvisos = true;
+                foreach (object o in (System.Collections.IEnumerable)v)
+                {
+                    string t = Corta(Convert.ToString(o, CultureInfo.InvariantCulture), 200);
+                    if (t.Length > 0 && avisos.Count < 10) avisos.Add(t);
+                }
+            }
+            if (raw == null || !raw.TryGetValue("novidades", out v) || !(v is System.Collections.IEnumerable)) return lista;
+            DateTime agora = DateTime.Now;
+            var ids = new HashSet<string>();
+            foreach (object o in (System.Collections.IEnumerable)v)
+            {
+                var n = o as Dictionary<string, object>;
+                if (n == null) continue;
+                string id = Programa.S(n, "id").ToLowerInvariant();
+                if (!Regex.IsMatch(id, "^[a-z0-9-]{1,60}$") || ids.Contains(id)) continue;
+                if (Programa.B(n, "somenteTeste") && canal != "teste") continue;
+                DateTime? ini = Data(Programa.S(n, "inicio")), fim = Data(Programa.S(n, "fim"));
+                if (ini.HasValue && agora < ini.Value) continue;
+                if (fim.HasValue && agora > fim.Value) continue;
+                var x = new Dictionary<string, object>();
+                x["id"] = id;
+                x["titulo"] = Corta(Programa.S(n, "titulo"), 90);
+                x["texto"] = Corta(Programa.S(n, "texto"), 700);
+                x["etiqueta"] = Corta(Programa.S(n, "etiqueta"), 30);
+                x["destaque"] = Programa.B(n, "destaque");
+                x["inicio"] = ini.HasValue ? ini.Value.ToString("s") : "";
+                if (((string)x["titulo"]).Length == 0 && ((string)x["texto"]).Length == 0) continue;
+
+                object m;
+                if (n.TryGetValue("midia", out m) && m is Dictionary<string, object>)
+                {
+                    var md = (Dictionary<string, object>)m;
+                    string arq = Programa.S(md, "arquivo").Replace('\\', '/');
+                    string ext = Path.GetExtension(arq).ToLowerInvariant();
+                    if (Regex.IsMatch(arq, "^arquivos/[A-Za-z0-9._-]{1,80}$") && Extensoes.Contains(ext))
+                    {
+                        var mm = new Dictionary<string, object>();
+                        mm["tipo"] = ext == ".mp4" || ext == ".webm" ? "video" : "imagem";
+                        mm["arquivo"] = arq;
+                        mm["url"] = "";
+                        x["midia"] = mm;
+                    }
+                }
+                object bt;
+                if (n.TryGetValue("botao", out bt) && bt is Dictionary<string, object>)
+                {
+                    var b = (Dictionary<string, object>)bt;
+                    string texto = Corta(Programa.S(b, "texto"), 30);
+                    string sistema = Programa.S(b, "sistema").ToLowerInvariant();
+                    string link = Programa.S(b, "link");
+                    Uri u;
+                    var bb = new Dictionary<string, object>();
+                    if (texto.Length > 0 && sistema.Length > 0 && (sistema == "arquivos" || sistema == "navegador" || Config.Sistema(cfg, sistema) != null))
+                    { bb["texto"] = texto; bb["sistema"] = sistema; x["botao"] = bb; }
+                    else if (texto.Length > 0 && Uri.TryCreate(link, UriKind.Absolute, out u) && u.Scheme == "https")
+                    { bb["texto"] = texto; bb["link"] = u.AbsoluteUri; x["botao"] = bb; }
+                }
+                ids.Add(id);
+                lista.Add(x);
+                if (lista.Count >= 12) break;
+            }
+            // destaque primeiro; depois as mais recentes
+            return lista.OrderByDescending(x => (bool)x["destaque"]).ThenByDescending(x => (string)x["inicio"]).ToList();
+        }
+
+        // baixa imagens e vídeos para o computador (abrem rápido e funcionam sem internet depois)
+        public static async Task BaixarMidias(List<Dictionary<string, object>> lista)
+        {
+            string b = Base();
+            foreach (var n in lista)
+            {
+                if (!n.ContainsKey("midia")) continue;
+                var m = (Dictionary<string, object>)n["midia"];
+                string nome = Path.GetFileName((string)m["arquivo"]);
+                string destino = Path.Combine(PastaMidia, nome);
+                try
+                {
+                    if (!File.Exists(destino) || new FileInfo(destino).Length == 0)
+                    {
+                        string tmp = destino + ".baixando";
+                        string url = b + (string)m["arquivo"];
+                        await Task.Run(() => { using (var wc = new WebClient()) wc.DownloadFile(url, tmp); });
+                        if (File.Exists(destino)) File.Delete(destino);
+                        File.Move(tmp, destino);
+                    }
+                    m["url"] = "https://" + HostMidia + "/" + Uri.EscapeDataString(nome);
+                }
+                catch (Exception ex)
+                {
+                    Programa.Registrar("mural, mídia " + nome + ": " + ex.Message);
+                    n.Remove("midia");
+                }
+            }
+        }
+
+        // quais novidades cada corretor já viu
+        static string ArqVistos(string nome)
+        {
+            string p = Path.Combine(Programa.PastaLocal, "vistos");
+            Directory.CreateDirectory(p);
+            return Path.Combine(p, Nomes.Apelido(nome) + ".json");
+        }
+
+        public static HashSet<string> LerVistos(string nome)
+        {
+            try { return new HashSet<string>(Programa.Json.Deserialize<List<string>>(File.ReadAllText(ArqVistos(nome), Encoding.UTF8)) ?? new List<string>()); }
+            catch { return new HashSet<string>(); }
+        }
+
+        public static void SalvarVistos(string nome, HashSet<string> vistos)
+        {
+            try { File.WriteAllText(ArqVistos(nome), Programa.Json.Serialize(vistos.Take(300).ToList()), new UTF8Encoding(false)); }
+            catch { }
+        }
+
+        public static void TocarSom()
+        {
+            try { using (var sp = new System.Media.SoundPlayer(Path.Combine(Programa.PastaApp, @"sons\novidade.wav"))) sp.Play(); }
+            catch (Exception ex) { Programa.Registrar("som: " + ex.Message); }
+        }
+    }
+
     static class Atualizacao
     {
         const string PadraoBase = "https://raw.githubusercontent.com/DevConxVendas/navegador-conx-vendas/main/atualizacoes/";
@@ -850,6 +1033,15 @@ namespace PortalConx
         Panel puxador;
         System.Windows.Forms.Timer timerMenu;
         bool menuRecolhido;
+        // mural de novidades
+        System.Windows.Forms.Timer timerMural;
+        List<Dictionary<string, object>> mural = new List<Dictionary<string, object>>();
+        List<object> avisosMural = new List<object>();
+        bool temAvisosMural;
+        HashSet<string> vistos = new HashSet<string>();
+        readonly HashSet<string> jaAvisados = new HashSet<string>();
+        bool muralCarregado;
+        int pendentes;
         DateTime? saiuDoMenu;
         string ativo;
         string ultimaWeb;
@@ -903,6 +1095,12 @@ namespace PortalConx
                 int w = Math.Max(3, puxador.Width / 3), h = Math.Min(90, puxador.Height / 6);
                 int x = (puxador.Width - w) / 2, y = (puxador.Height - h) / 2;
                 using (var b = new SolidBrush(Color.FromArgb(255, 102, 0))) pe.Graphics.FillRectangle(b, x, y, w, h);
+                if (pendentes > 0)
+                {
+                    int d = Math.Max(6, puxador.Width - 2);
+                    pe.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                    using (var b2 = new SolidBrush(Color.FromArgb(255, 102, 0))) pe.Graphics.FillEllipse(b2, (puxador.Width - d) / 2, 14, d, d);
+                }
                 using (var pen = new Pen(Color.FromArgb(231, 224, 214))) pe.Graphics.DrawLine(pen, puxador.Width - 1, 0, puxador.Width - 1, puxador.Height);
             };
             puxador.Click += delegate { MostrarMenuFlutuante(); };
@@ -948,6 +1146,14 @@ namespace PortalConx
 
                 await Abrir("inicio", false);
 
+                // mural de novidades: agora e a cada 5 minutos
+                vistos = Mural.LerVistos(nome);
+                await AtualizarMural();
+                timerMural = new System.Windows.Forms.Timer();
+                timerMural.Interval = 5 * 60 * 1000;
+                timerMural.Tick += async delegate { await AtualizarMural(); };
+                timerMural.Start();
+
                 // sistemas marcados para abrir ao entrar (ex.: Omni de Leads, para as notificações)
                 foreach (var sis in Config.Sistemas(cfg))
                 {
@@ -984,6 +1190,7 @@ namespace PortalConx
         async Task EncerrarNavegador()
         {
             try { timerMenu.Stop(); } catch { }
+            try { if (timerMural != null) timerMural.Stop(); } catch { }
             await Task.Delay(80);
             Hide();
             TaskCompletionSource<bool> fim = new TaskCompletionSource<bool>();
@@ -1063,6 +1270,7 @@ namespace PortalConx
             if (a.Tipo == "interno")
             {
                 await Programa.PrepararInterno(c);
+                c.SetVirtualHostNameToFolderMapping(Mural.HostMidia, Mural.PastaMidia, CoreWebView2HostResourceAccessKind.Allow);
                 c.WebMessageReceived += Mensagem;
             }
             else
@@ -1129,6 +1337,55 @@ namespace PortalConx
                     catch { }
                 }
             };
+        }
+
+        // ---------- mural de novidades ----------
+        async Task AtualizarMural()
+        {
+            if (saindo) return;
+            var raw = await Mural.Buscar();
+            if (raw == null || saindo) return;   // sem internet: fica o que já estava
+            List<object> av; bool temAv;
+            var lista = Mural.Validar(raw, Atualizacao.Canal(), cfg, out av, out temAv);
+            await Mural.BaixarMidias(lista);
+            if (saindo) return;
+            mural = lista; avisosMural = av; temAvisosMural = temAv;
+            bool primeiraVez = !muralCarregado;
+            muralCarregado = true;
+            EnviarMural();
+
+            var novos = mural.Select(x => (string)x["id"]).Where(x => !vistos.Contains(x)).ToList();
+            bool noInicio = ativo == "inicio" && Form.ActiveForm == this;
+            // som só para o que chega com o corretor já trabalhando (ao entrar ele já vê o mural)
+            bool tocar = !primeiraVez && novos.Any(x => !jaAvisados.Contains(x));
+            foreach (string x in novos) jaAvisados.Add(x);
+            if (tocar) Mural.TocarSom();
+            if (noInicio) MarcarVistos();
+            else { pendentes = novos.Count; AvisarNovidades(); }
+        }
+
+        void EnviarMural()
+        {
+            Aba a;
+            if (!abas.TryGetValue("inicio", out a)) return;
+            object avisos = temAvisosMural ? (object)avisosMural : cfg.ContainsKey("avisos") ? cfg["avisos"] : new List<object>();
+            Avisar(a.Wv, new { tipo = "mural", avisos = avisos, novidades = mural, carregado = muralCarregado });
+        }
+
+        void MarcarVistos()
+        {
+            if (!muralCarregado) return;
+            bool mudou = false;
+            foreach (var x in mural) if (vistos.Add((string)x["id"])) mudou = true;
+            if (mudou) Mural.SalvarVistos(nome, vistos);
+            pendentes = 0;
+            AvisarNovidades();
+        }
+
+        void AvisarNovidades()
+        {
+            AvisarMenu(new { tipo = "novidades", qtd = pendentes });
+            try { puxador.Invalidate(); } catch { }
         }
 
         // ---------- menu recolhível ----------
@@ -1199,6 +1456,7 @@ namespace PortalConx
             ativo = id;
             if (web) ultimaWeb = id;
             ModoMenu(id != "inicio");
+            if (id == "inicio") MarcarVistos();
             historico.Remove(id);
             historico.Add(id);
             AvisarMenu(new { tipo = "ativo", id = web ? "navegador" : id });
@@ -1349,6 +1607,9 @@ namespace PortalConx
                     case "abrir":
                         if (!Regex.IsMatch(id, "^[a-z0-9-]{1,40}$")) return;
                         await Abrir(id, false);
+                        break;
+                    case "mural":
+                        EnviarMural();
                         break;
                     case "navegador":
                         await MostrarNavegador();
