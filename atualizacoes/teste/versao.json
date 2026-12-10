@@ -1,11 +1,10 @@
 {
-  "versao": "1.1.0",
-  "pacote": "pacotes/Navegador-Conx-Vendas-1.1.0.zip",
-  "sha256": "3cda61bfb721d478c9f1e8d2ec44640457cb81b8daf7f4e2f6f0756db29a9897",
-  "tamanho": 6883114,
+  "versao": "1.1.1",
+  "pacote": "pacotes/Navegador-Conx-Vendas-1.1.1.zip",
+  "sha256": "b9454541062f29cb5b656eedfe9afbe3474b81d1e8d3acf32fa269dac8375ef3",
+  "tamanho": 6883102,
   "data": "2026-12-10",
   "notas": [
-    "Atualização automática pelo GitHub",
-    "Área do gestor: seção Atualizações (canal, verificar e instalar agora)"
+    "Teste da atualização automática: aviso novo na tela de Início"
   ]
 }

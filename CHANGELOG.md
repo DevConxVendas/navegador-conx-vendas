@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 1.1.1 — 10/12/2026 (canal teste)
+- Versão de teste da atualização automática: aviso novo na tela de Início.
+
 ## 1.1.0 — 10/12/2026
 - Atualização automática pelo GitHub: ao ligar o computador e a cada 3 horas, com o aplicativo fechado.
 - Canais estável e teste, escolhidos na instalação e trocáveis na Área do gestor.
