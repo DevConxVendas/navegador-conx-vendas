@@ -1,10 +1,27 @@
 {
   "_como_usar": "Veja MURAL.md. 'avisos' = frases da faixa escura do Início. 'novidades' = quadros do mural (imagem ou vídeo curto em arquivos/).",
   "avisos": [
-    "Bem-vindo à Conx Vendas. Ótimos negócios hoje!",
-    "Teste do mural: este aviso veio do GitHub, sem atualizar o aplicativo."
+    "Oferta Ativa de hoje: Monumental Santo Amaro, com comissão dobrada nas unidades acima de 70 m².",
+    "Bem-vindo à Conx Vendas. Ótimos negócios hoje!"
   ],
   "novidades": [
+    {
+      "id": "oferta-ativa-monumental-2026-12-10",
+      "etiqueta": "Oferta Ativa",
+      "titulo": "Monumental Santo Amaro: comissão dobrada",
+      "texto": "Unidades a partir de R$ 278.118, de 1 a 3 dorms, 27 a 75 m² com varanda.\nComissão dobrada nas unidades acima de 70 m². Válido somente hoje.",
+      "midia": {
+        "arquivo": "arquivos/oferta-ativa-monumental-2026-12-10.mp4"
+      },
+      "botao": {
+        "texto": "Abrir o Omni de Leads",
+        "sistema": "omni"
+      },
+      "inicio": "2026-12-10T08:00",
+      "fim": "2026-12-10T23:59",
+      "destaque": true,
+      "somenteTeste": true
+    },
     {
       "id": "teste-mural-imagem",
       "etiqueta": "Teste",
@@ -17,7 +34,6 @@
         "texto": "Abrir o Omni de Leads",
         "sistema": "omni"
       },
-      "destaque": true,
       "somenteTeste": true
     },
     {
