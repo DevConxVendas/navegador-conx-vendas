@@ -24,6 +24,10 @@ Também gera em dist/ (nunca vai para o repositório):
   Navegador Conx Vendas <versão>.<dev|stable> gestor instalador.zip  .exe COM a senha (só pendrive)
 Sem a senha embutida, quem instala cria o acesso do gestor daquele computador.
 
+  python3 ferramentas-dev/publicar.py instaladores estavel
+      -> gera só os instaladores (dist/) da versão publicada no canal
+         (estavel ou teste), a partir do pacote dela, com o instalar.ps1 atual
+
 Nomes: .dev = canal teste, .stable = canal estável.
 
 Assinatura (opcional): com as variáveis ASSINAR_PFX (caminho do certificado
@@ -142,6 +146,45 @@ def gerar_exe(v, canal, com_gestor):
     return pacote, assinado
 
 
+def gerar_instaladores(v, canal):
+    """Kits e instaladores .exe (ficam só em dist/, ignorado pelo git)."""
+    gestor = os.path.join(KIT, "programa", "gestor-padrao.json")
+    marca = {"canal-do-kit.txt": SUFIXO[canal]}
+    gerados = [nome_dist(v, canal, "zip")]
+    montar_zip(gerados[0], incluir_gestor=False, extras=marca)
+    gerados.append(gerar_exe(v, canal, com_gestor=False))
+    if os.path.exists(gestor):
+        montar_zip(nome_dist(v, canal, "zip", " gestor"), incluir_gestor=True, extras=marca)
+        gerados.append(nome_dist(v, canal, "zip", " gestor"))
+        gerados.append(gerar_exe(v, canal, com_gestor=True))
+    return gerados
+
+
+def instaladores_do_canal(canal):
+    """Instaladores da versão publicada no canal, montados a partir do próprio pacote dela."""
+    global KIT
+    import tempfile
+    dados = json.load(open(os.path.join(ATUAL, canal, "versao.json"), encoding="utf-8"))
+    v = ".".join(dados["versao"].split(".")[:3])
+    kit_atual = KIT
+    with tempfile.TemporaryDirectory() as tmp:
+        with zipfile.ZipFile(os.path.join(ATUAL, dados["pacote"])) as z:
+            z.extractall(tmp)
+        kit = os.path.join(tmp, PASTA_NO_ZIP)
+        # o instalador mais novo (perguntas e acesso do gestor); o programa é o da versão publicada
+        shutil.copyfile(os.path.join(kit_atual, "instalar.ps1"), os.path.join(kit, "instalar.ps1"))
+        g = os.path.join(kit_atual, "programa", "gestor-padrao.json")
+        if os.path.exists(g):
+            shutil.copyfile(g, os.path.join(kit, "programa", "gestor-padrao.json"))
+        KIT = kit
+        try:
+            gerados = gerar_instaladores(v, canal)
+            print(f"Instaladores da versão {v}.{SUFIXO[canal]} (canal {canal}):")
+            mostrar(gerados)
+        finally:
+            KIT = kit_atual
+
+
 def publicar(canal, notas):
     v = versao_do_codigo()
     nome = nome_pacote(v, canal)
@@ -159,19 +202,14 @@ def publicar(canal, notas):
     gravar_versao("teste", dados)
     if canal == "estavel":
         gravar_versao("estavel", dados)
-    # kits e instaladores (ficam só em dist/, ignorado pelo git)
-    gestor = os.path.join(KIT, "programa", "gestor-padrao.json")
-    marca = {"canal-do-kit.txt": SUFIXO[canal]}
-    gerados = []
-    montar_zip(nome_dist(v, canal, "zip"), incluir_gestor=False, extras=marca)
-    gerados.append(nome_dist(v, canal, "zip"))
-    gerados.append(gerar_exe(v, canal, com_gestor=False))
-    if os.path.exists(gestor):
-        montar_zip(nome_dist(v, canal, "zip", " gestor"), incluir_gestor=True, extras=marca)
-        gerados.append(nome_dist(v, canal, "zip", " gestor"))
-        gerados.append(gerar_exe(v, canal, com_gestor=True))
+    gerados = gerar_instaladores(v, canal)
     print(f"Versão {v}.{SUFIXO[canal]} publicada no canal {'estável e teste' if canal == 'estavel' else 'teste'}.")
     print(f"  pacote: {pacote} ({dados['tamanho'] / 1048576:.1f} MB, sha256 {dados['sha256'][:12]}...)")
+    mostrar(gerados)
+
+
+def mostrar(gerados):
+    gestor = os.path.join(KIT, "programa", "gestor-padrao.json")
     for g in gerados:
         if isinstance(g, tuple):
             print(f"  {os.path.basename(g[0])} ({'assinado' if g[1] else 'sem assinatura'})")
@@ -199,10 +237,12 @@ def promover():
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2 or sys.argv[1] not in ("teste", "estavel", "promover"):
+    if len(sys.argv) < 2 or sys.argv[1] not in ("teste", "estavel", "promover", "instaladores"):
         print(__doc__)
         sys.exit(1)
-    if sys.argv[1] == "promover":
+    if sys.argv[1] == "instaladores":
+        instaladores_do_canal(sys.argv[2] if len(sys.argv) > 2 else "estavel")
+    elif sys.argv[1] == "promover":
         promover()
     else:
         publicar(sys.argv[1], sys.argv[2:])
