@@ -427,9 +427,17 @@ namespace PortalConx
             catch { return false; }
         }
 
+        // sempre 4 partes: "1.1.1" e "1.1.1.0" são a mesma versão
         static Version V(string t)
         {
-            try { return new Version(Regex.Replace(t ?? "", "[^0-9.]", "").Trim('.')); } catch { return new Version(0, 0); }
+            try
+            {
+                var p = Regex.Replace(t ?? "", "[^0-9.]", "").Trim('.').Split(new[] { '.' }, StringSplitOptions.RemoveEmptyEntries)
+                    .Select(x => int.Parse(x)).ToList();
+                while (p.Count < 4) p.Add(0);
+                return new Version(p[0], p[1], p[2], p[3]);
+            }
+            catch { return new Version(0, 0, 0, 0); }
         }
 
         // consulta o GitHub sem instalar nada

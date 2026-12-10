@@ -48,7 +48,12 @@ function Status($resultado, $mensagem) {
 }
 
 function VersaoDe($texto) {
-    try { return [Version](($texto -replace '[^0-9.]', '').Trim('.')) } catch { return [Version]'0.0' }
+    # sempre 4 partes: "1.1.1" e "1.1.1.0" são a mesma versão
+    try {
+        $p = @((($texto -replace '[^0-9.]', '').Trim('.')).Split('.') | Where-Object { $_ -ne '' } | ForEach-Object { [int]$_ })
+        while ($p.Count -lt 4) { $p += 0 }
+        return New-Object Version($p[0], $p[1], $p[2], $p[3])
+    } catch { return New-Object Version(0, 0, 0, 0) }
 }
 
 function LerVersaoJson($base, $canal) {

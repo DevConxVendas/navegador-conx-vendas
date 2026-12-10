@@ -86,7 +86,8 @@ def publicar(canal, notas):
     pacote = os.path.join(ATUAL, "pacotes", nome)
     montar_zip(pacote, incluir_gestor=False)
     dados = {
-        "versao": v,
+        # 4 partes (1.1.1.0): o atualizador da 1.1.0 compara com a versão do arquivo .exe, que tem 4 partes
+        "versao": v + ".0",
         "pacote": f"pacotes/{nome}",
         "sha256": sha256(pacote),
         "tamanho": os.path.getsize(pacote),

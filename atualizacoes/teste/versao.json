@@ -1,8 +1,8 @@
 {
-  "versao": "1.1.1",
+  "versao": "1.1.1.0",
   "pacote": "pacotes/Navegador-Conx-Vendas-1.1.1.zip",
-  "sha256": "b11e12b3c3d9b98365d2ac91b6db9160fbe225dea21b7be2c0743bd4368c462d",
-  "tamanho": 6884415,
+  "sha256": "3eed6967d6c7f8aa6bc76734a05144d3bbc32612f1f95e8efc14a92a509b1b4c",
+  "tamanho": 6884658,
   "data": "2026-12-10",
   "notas": [
     "Menu lateral recolhe fora do Início (abre com o mouse na borda esquerda)",
