@@ -3,3 +3,6 @@ kit/componentes/
 # pacotes gerados
 dist/
 *.zip
+
+# senha do gestor (embaralhada) — só no kit do pendrive, nunca no repositório
+kit/programa/gestor-padrao.json
