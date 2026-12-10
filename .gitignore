@@ -8,3 +8,4 @@ dist/
 
 # senha do gestor (embaralhada) — só no kit do pendrive, nunca no repositório
 kit/programa/gestor-padrao.json
+__pycache__/
