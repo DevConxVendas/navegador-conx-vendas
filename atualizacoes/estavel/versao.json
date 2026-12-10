@@ -1,11 +1,12 @@
 {
-  "versao": "1.1.1.0",
-  "pacote": "pacotes/Navegador-Conx-Vendas-1.1.1.stable.zip",
-  "sha256": "996a1abcf1d77755046892a0b9c88c04a7d7aaef1134e411c677fbed773769ff",
-  "tamanho": 6884601,
+  "versao": "1.2.5.0",
+  "pacote": "pacotes/Navegador-Conx-Vendas-1.2.5.stable.zip",
+  "sha256": "af5add66cddeb6c5f859a7ab91e4f26b1dfa4461001cc7c374c5745ae7d462e7",
+  "tamanho": 6962229,
   "data": "2026-12-10",
   "notas": [
-    "Menu lateral recolhe fora do Início (abre com o mouse na borda esquerda)",
-    "Usuário do gestor: conxvendas (mesma senha)"
+    "Atualização não apaga mais o menu ajustado pelo gestor",
+    "Mural: botão Abrir o PDF",
+    "No Início, o botão Atualizar busca o mural na hora"
   ]
 }
