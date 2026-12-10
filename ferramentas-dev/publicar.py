@@ -17,8 +17,14 @@ Depois: git add atualizacoes CHANGELOG.md && git commit && git push.
 Os computadores baixam de
 https://raw.githubusercontent.com/DevConxVendas/navegador-conx-vendas/main/atualizacoes/<canal>/versao.json
 
-Também gera em dist/ o kit completo para pendrive (com o acesso do gestor,
-que NUNCA vai para o repositório).
+Também gera em dist/ (com o acesso do gestor, que NUNCA vai para o repositório):
+  Navegador Conx Vendas <versão>.<dev|stable>.zip   kit para pendrive
+  Navegador Conx Vendas <versão>.<dev|stable>.exe   instalador de um arquivo só
+
+Nomes: .dev = canal teste, .stable = canal estável.
+
+Assinatura (opcional): com as variáveis ASSINAR_PFX (caminho do certificado
+.pfx) e ASSINAR_SENHA definidas, o .exe sai assinado (osslsigncode).
 """
 import datetime
 import hashlib
@@ -26,6 +32,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import zipfile
 
@@ -34,6 +41,8 @@ KIT = os.path.join(RAIZ, "kit")
 ATUAL = os.path.join(RAIZ, "atualizacoes")
 DIST = os.path.join(RAIZ, "dist")
 PASTA_NO_ZIP = "Navegador-Conx-Vendas"
+SUFIXO = {"teste": "dev", "estavel": "stable"}
+NSI = os.path.join(RAIZ, "ferramentas-dev", "instalador.nsi")
 
 # nunca entram no pacote público
 FORA_DO_PACOTE = {os.path.join("programa", "gestor-padrao.json")}
@@ -80,9 +89,40 @@ def gravar_versao(canal, dados):
         f.write("\n")
 
 
+def nome_pacote(v, canal):
+    return f"Navegador-Conx-Vendas-{v}.{SUFIXO[canal]}.zip"
+
+
+def nome_dist(v, canal, ext):
+    return os.path.join(DIST, f"Navegador Conx Vendas {v}.{SUFIXO[canal]}.{ext}")
+
+
+def assinar(arquivo):
+    pfx, senha = os.environ.get("ASSINAR_PFX"), os.environ.get("ASSINAR_SENHA")
+    if not pfx:
+        return False
+    tmp = arquivo + ".assinado"
+    subprocess.run(["osslsigncode", "sign", "-pkcs12", pfx, "-pass", senha or "",
+                    "-n", "Navegador Conx Vendas", "-i", "https://github.com/DevConxVendas/navegador-conx-vendas",
+                    "-t", "http://timestamp.digicert.com", "-in", arquivo, "-out", tmp], check=True)
+    os.replace(tmp, arquivo)
+    return True
+
+
+def gerar_exe(v, canal):
+    if not shutil.which("makensis"):
+        print("  (instalador .exe não gerado: instale o NSIS, 'apt install nsis')")
+        return None
+    saida = nome_dist(v, canal, "exe")
+    os.makedirs(DIST, exist_ok=True)
+    subprocess.run(["makensis", "-V2", f"-DVERSAO={v}", f"-DSUFIXO={SUFIXO[canal]}",
+                    f"-DKIT={KIT}", f"-DSAIDA={saida}", NSI], check=True)
+    return saida, assinar(saida)
+
+
 def publicar(canal, notas):
     v = versao_do_codigo()
-    nome = f"Navegador-Conx-Vendas-{v}.zip"
+    nome = nome_pacote(v, canal)
     pacote = os.path.join(ATUAL, "pacotes", nome)
     montar_zip(pacote, incluir_gestor=False)
     dados = {
@@ -97,20 +137,33 @@ def publicar(canal, notas):
     gravar_versao("teste", dados)
     if canal == "estavel":
         gravar_versao("estavel", dados)
-    # kit completo para pendrive (fica só em dist/, ignorado pelo git)
+    # kit completo para pendrive e instalador .exe (ficam só em dist/, ignorado pelo git)
     gestor = os.path.join(KIT, "programa", "gestor-padrao.json")
-    kit = os.path.join(DIST, f"Navegador-Conx-Vendas-{v}-kit-pendrive.zip")
+    kit = nome_dist(v, canal, "zip")
     montar_zip(kit, incluir_gestor=os.path.exists(gestor))
-    print(f"Versão {v} publicada no canal {'estável e teste' if canal == 'estavel' else 'teste'}.")
+    exe = gerar_exe(v, canal)
+    print(f"Versão {v}.{SUFIXO[canal]} publicada no canal {'estável e teste' if canal == 'estavel' else 'teste'}.")
     print(f"  pacote: {pacote} ({dados['tamanho'] / 1048576:.1f} MB, sha256 {dados['sha256'][:12]}...)")
     print(f"  kit pendrive: {kit}{'' if os.path.exists(gestor) else '  (SEM acesso do gestor: gestor-padrao.json não encontrado)'}")
+    if exe:
+        print(f"  instalador: {exe[0]} ({'assinado' if exe[1] else 'sem assinatura'})")
 
 
 def promover():
-    origem = os.path.join(ATUAL, "teste", "versao.json")
-    dados = json.load(open(origem, encoding="utf-8"))
+    """A versão testada vai para o estável: mesmo conteúdo, nomes .stable."""
+    dados = json.load(open(os.path.join(ATUAL, "teste", "versao.json"), encoding="utf-8"))
+    v = ".".join(dados["versao"].split(".")[:3])
+    origem = os.path.join(ATUAL, dados["pacote"])
+    nome = nome_pacote(v, "estavel")
+    if os.path.basename(origem) != nome:
+        shutil.copyfile(origem, os.path.join(ATUAL, "pacotes", nome))
+    dados["pacote"] = f"pacotes/{nome}"
     gravar_versao("estavel", dados)
-    print(f"Versão {dados['versao']} promovida para o canal estável.")
+    for ext in ("zip", "exe"):
+        dev = nome_dist(v, "teste", ext)
+        if os.path.exists(dev):
+            shutil.copyfile(dev, nome_dist(v, "estavel", ext))
+    print(f"Versão {v}.stable promovida para o canal estável (pacote {nome}).")
 
 
 if __name__ == "__main__":

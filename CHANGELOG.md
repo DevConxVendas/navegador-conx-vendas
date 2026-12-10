@@ -2,6 +2,7 @@
 
 ## 1.2.1 — 10/12/2026 (canal teste)
 - Mural: a novidade que chega (ou que o corretor ainda não viu) passa a ocupar o quadro grande e vai para a frente da fila.
+- Arquivos com o canal no nome (`1.2.1.dev`, `1.1.1.stable`) e instalador `.exe` de um arquivo só.
 
 ## 1.2.0 — 10/12/2026 (canal teste)
 - Tela de Início vira o **Mural de novidades**: só a faixa de avisos e o quadro com imagem ou vídeo curto, título, texto e botão opcional.

@@ -32,3 +32,17 @@ baixa o pacote, confere o `sha256` e instala com o aplicativo fechado.
   configuração local dos computadores.
 - Quem tem acesso de escrita a este repositório controla o que é instalado em todos os computadores:
   mantenha a verificação em duas etapas ligada na conta do GitHub.
+
+## Nomes dos arquivos (a partir de 10/12/2026)
+
+- `.dev` = canal teste, `.stable` = canal estável. Ex.: `Navegador Conx Vendas 1.2.1.dev.exe`.
+- Pacotes de atualização (GitHub): `atualizacoes/pacotes/Navegador-Conx-Vendas-<versão>.<dev|stable>.zip`.
+- `promover` copia o pacote testado com o nome `.stable` (conteúdo idêntico, mesma impressão digital).
+
+## Instalador .exe
+
+O `publicar.py` gera em `dist/` o `Navegador Conx Vendas <versão>.<dev|stable>.exe` (NSIS, `ferramentas-dev/instalador.nsi`):
+um arquivo só, pede administrador uma vez e roda o mesmo `instalar.ps1` do pendrive. Contém o acesso do gestor:
+**não publicar no GitHub**.
+
+Assinatura: defina `ASSINAR_PFX` (certificado .pfx) e `ASSINAR_SENHA` antes de publicar e o .exe sai assinado.
