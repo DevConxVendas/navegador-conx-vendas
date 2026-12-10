@@ -1,0 +1,40 @@
+name: Mural rápido
+
+# Foto ou vídeo em novidades/rapido/ vira novidade no mural do Navegador Conx Vendas.
+# Também roda a cada 30 minutos para tirar do ar o que passou de 24 horas.
+on:
+  push:
+    branches: [main]
+    paths: ["novidades/rapido/**"]
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mural-rapido
+  cancel-in-progress: false
+
+jobs:
+  mural:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Montar o mural
+        run: python3 .github/scripts/mural_rapido.py
+
+      - name: Publicar
+        run: |
+          git add -A novidades
+          if git diff --cached --quiet; then echo "Nada para publicar."; exit 0; fi
+          git -c user.name="Mural rápido" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Mural rápido: novidades atualizadas"
+          for i in 1 2 3; do
+            git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1

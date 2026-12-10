@@ -49,3 +49,16 @@ Mande no chat do Claude: a arte (imagem ou vídeo curto), o texto e, se quiser, 
 
 Para tirar uma novidade, apague o bloco dela (ou deixe vencer pelo `fim`). Cuidado com as vírgulas
 entre os blocos: um JSON inválido faz o mural ser ignorado (os computadores mantêm o que já tinham).
+
+## Mural rápido (sem mexer no JSON)
+
+Suba a foto ou o vídeo em `novidades/rapido/` (ou `novidades/rapido/teste/`, só canal teste) pelo site do GitHub
+(**Add file → Upload files**). O robô do GitHub (`.github/workflows/mural-rapido.yml`) monta a novidade sozinho:
+
+- nome `Etiqueta - Título.jpg` → etiqueta e título; sem ` - `, a etiqueta é "Novidade";
+- `.txt` com o mesmo nome → texto;
+- etiqueta começando com "Oferta" → botão "Abrir o Omni de Leads";
+- fica 24 horas e sai sozinha (o arquivo é apagado); apagar o arquivo tira na hora.
+
+As novidades do mural rápido têm id começando com `rapido-` dentro do `novidades.json`: não edite esses blocos à mão
+(o robô reescreve). Os blocos feitos à mão continuam valendo normalmente.

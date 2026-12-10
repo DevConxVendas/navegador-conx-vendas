@@ -1,0 +1,17 @@
+MURAL RÁPIDO - Navegador Conx Vendas
+
+1. Suba aqui uma foto (jpg, png, webp, gif) ou um vídeo curto (mp4, webm).
+2. O nome do arquivo vira o título:
+     "Oferta Ativa - Monumental Santo Amaro.jpg"
+       -> etiqueta "Oferta Ativa", título "Monumental Santo Amaro"
+          (etiqueta começando com "Oferta" ganha o botão "Abrir o Omni de Leads")
+     "Treinamento amanhã às 9h.jpg"
+       -> etiqueta "Novidade", título "Treinamento amanhã às 9h"
+3. Texto opcional: um .txt com o MESMO nome ("Oferta Ativa - Monumental Santo Amaro.txt").
+4. Em 1 a 2 minutos o GitHub publica. Os computadores recebem em até 5 minutos, com som e selo.
+
+- Fica no ar por 24 horas e sai sozinha (o arquivo é apagado desta pasta).
+- Para tirar antes: apague o arquivo.
+- Subir outra foto com o mesmo nome conta como novidade nova.
+- Pasta "teste": aparece só nos computadores do canal teste.
+- Vídeos: prefira até 15 segundos e até 20 MB (os computadores baixam o arquivo).
