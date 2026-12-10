@@ -1,6 +1,9 @@
-﻿NAVEGADOR CONX VENDAS  -  versão 1.2.4
+﻿NAVEGADOR CONX VENDAS  -  versão 1.2.5
 Guia de instalação, gestor e teste (Windows 11 Home)
 ==================================================================
+
+NOVIDADES DA 1.2.5
+- As atualizações não apagam mais os botões que o gestor colocou no menu.
 
 NOVIDADES DA 1.2.4
 - Mural: botão "Abrir o PDF" abre o arquivo dentro do Navegador.

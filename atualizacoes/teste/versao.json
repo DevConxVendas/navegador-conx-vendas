@@ -1,12 +1,12 @@
 {
-  "versao": "1.2.4.0",
-  "pacote": "pacotes/Navegador-Conx-Vendas-1.2.4.dev.zip",
-  "sha256": "c077ca8ac00a598893c5736904aa6188106f209ca83d258ab42269681bff914e",
-  "tamanho": 6961915,
+  "versao": "1.2.5.0",
+  "pacote": "pacotes/Navegador-Conx-Vendas-1.2.5.dev.zip",
+  "sha256": "af5add66cddeb6c5f859a7ab91e4f26b1dfa4461001cc7c374c5745ae7d462e7",
+  "tamanho": 6962229,
   "data": "2026-12-10",
   "notas": [
+    "Atualização não apaga mais o menu ajustado pelo gestor",
     "Mural: botão Abrir o PDF",
-    "No Início, o botão Atualizar busca o mural na hora",
-    "Versão aparece com o canal (.dev / .stable)"
+    "No Início, o botão Atualizar busca o mural na hora"
   ]
 }

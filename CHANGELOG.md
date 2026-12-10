@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 1.2.5 — 10/12/2026 (canal teste)
+- Correção: a atualização automática não substitui mais o menu que o gestor ajustou no computador (antes, cada atualização voltava o menu para o padrão do escritório).
+- Reinstalação pelo .exe/kit pergunta antes de trocar o menu (Enter mantém) e guarda uma cópia do menu anterior em C:\PortalConx\dados.
+
 ## 1.2.4 — 10/12/2026 (canal teste)
 - Mural: botão que abre um PDF (tabela, book, dica) numa aba do Navegador; o PDF fica guardado no computador.
 

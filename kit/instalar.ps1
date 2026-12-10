@@ -194,11 +194,31 @@ if (-not $Atualizacao) {
     [IO.File]::WriteAllText($ArqDecisoes, ($dec | ConvertTo-Json), (New-Object Text.UTF8Encoding($false)))
 }
 
-# configuração do escritório levada de outro computador (opcional)
+# configuração do escritório (menu e avisos) do kit
+# - atualização: NUNCA mexe (o que o gestor ajustou neste computador fica)
+# - instalação nova: aplica
+# - reinstalação: pergunta, com cópia de segurança do menu atual
 $cfgKit = Join-Path $PSScriptRoot 'config-escritorio.json'
-if (Test-Path $cfgKit) {
-    Copy-Item $cfgKit (Join-Path $dados 'config.json') -Force
-    Info "Configuração do escritório aplicada (config-escritorio.json do kit)."
+$cfgPc  = Join-Path $dados 'config.json'
+if (-not (Test-Path $cfgKit)) {
+    # kit sem configuração do escritório: nada a fazer
+} elseif ($Atualizacao) {
+    Info "Menu e configurações deste computador mantidos."
+} elseif (-not (Test-Path $cfgPc)) {
+    Copy-Item $cfgKit $cfgPc -Force
+    Info "Configuração do escritório aplicada."
+} else {
+    $copia = Join-Path $dados ("config-antes-da-instalacao-" + (Get-Date -Format 'yyyyMMdd-HHmm') + ".json")
+    Copy-Item $cfgPc $copia -Force
+    Write-Host ""
+    Write-Host "Este computador já tem um menu configurado (sistemas e botões que o gestor ajustou)."
+    $r = Read-Host "Substituir pelo menu padrão do escritório? (S/N) [Enter = N, mantém o atual]"
+    if ($r -match '^[sS]') {
+        Copy-Item $cfgKit $cfgPc -Force
+        Info "Configuração do escritório aplicada. O menu anterior ficou salvo em $copia"
+    } else {
+        Info "Menu deste computador mantido (cópia de segurança em $copia)."
+    }
 }
 Info "OK"
 
