@@ -12,6 +12,10 @@ Cada foto ou vídeo solto em novidades/rapido/ vira uma novidade do mural
   novidades/rapido/teste/...
       aparece só nos computadores do canal teste
 
+  novidades/rapido/Oferta Ativa - Monumental Santo Amaro.pdf     (opcional)
+      botão "Abrir o PDF" (abre dentro do Navegador; versão 1.2.4 ou mais nova)
+      um PDF sozinho, sem foto, vira um quadro só com título e botão
+
 Fica no ar por 24 horas a partir de quando chegou; depois sai sozinha
 (o arquivo é apagado da pasta). Para tirar antes, apague o arquivo.
 Trocar a foto por outra com o mesmo nome conta como novidade nova.
@@ -30,6 +34,7 @@ import re
 import shutil
 import sys
 import unicodedata
+import urllib.parse
 from zoneinfo import ZoneInfo
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -43,6 +48,7 @@ EXTENSOES = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".mp4", ".webm"}
 HORAS_NO_AR = 24
 FUSO = ZoneInfo("America/Sao_Paulo")   # o aplicativo compara com o relógio do computador (Brasília)
 PREFIXO = "rapido-"
+RAW = "https://raw.githubusercontent.com/DevConxVendas/navegador-conx-vendas/main/novidades/"
 
 
 def slug(texto, limite):
@@ -100,10 +106,15 @@ def main(agora=None):
     for pasta, so_teste in ((RAPIDO, False), (os.path.join(RAPIDO, "teste"), True)):
         if not os.path.isdir(pasta):
             continue
-        for nome in sorted(os.listdir(pasta)):
+        nomes = sorted(os.listdir(pasta))
+        com_midia = {os.path.splitext(n)[0] for n in nomes if os.path.splitext(n)[1].lower() in EXTENSOES}
+        for nome in nomes:
             caminho = os.path.join(pasta, nome)
             base, ext = os.path.splitext(nome)
-            if not os.path.isfile(caminho) or ext.lower() not in EXTENSOES:
+            if not os.path.isfile(caminho):
+                continue
+            so_pdf = ext.lower() == ".pdf" and base not in com_midia
+            if ext.lower() not in EXTENSOES and not so_pdf:
                 continue
             rel = os.path.relpath(caminho, RAPIDO).replace(os.sep, "/")
             impressao = sha(caminho)[:6]
@@ -117,10 +128,12 @@ def main(agora=None):
                 mudancas.append(f"nova: {rel}")
             fim = inicio + datetime.timedelta(hours=HORAS_NO_AR)
             txt = os.path.join(pasta, base + ".txt")
+            pdf = next((os.path.join(pasta, n) for n in nomes
+                        if os.path.splitext(n)[0] == base and os.path.splitext(n)[1].lower() == ".pdf"), None)
             if agora >= fim:
-                os.remove(caminho)
-                if os.path.exists(txt):
-                    os.remove(txt)
+                for extra in (caminho, txt, pdf):
+                    if extra and os.path.exists(extra):
+                        os.remove(extra)
                 mudancas.append(f"saiu (24 h): {rel}")
                 continue
 
@@ -130,21 +143,34 @@ def main(agora=None):
             else:
                 etiqueta, titulo = "Novidade", base.strip()
             titulo = re.sub(r"[_]+", " ", titulo)
-            midia = f"{PREFIXO}{slug(base, 40)}-{impressao}{ext.lower()}"
-            shutil.copyfile(caminho, os.path.join(ARQUIVOS, midia))
+            item_id_arq = f"{PREFIXO}{slug(base, 40)}-{impressao}"
+            midia = None
+            if not so_pdf:
+                midia = item_id_arq + ext.lower()
+                shutil.copyfile(caminho, os.path.join(ARQUIVOS, midia))
+            anexo = None
+            if pdf:
+                anexo = f"{PREFIXO}{slug(base, 40)}-{sha(pdf)[:6]}.pdf"
+                shutil.copyfile(pdf, os.path.join(ARQUIVOS, anexo))
 
             item = {
                 "id": id_,
                 "etiqueta": etiqueta[:30],
                 "titulo": titulo[:90],
                 "texto": ler_texto(txt)[:700],
-                "midia": {"arquivo": f"arquivos/{midia}"},
+                "midia": {"arquivo": f"arquivos/{midia}"} if midia else None,
                 "inicio": inicio.strftime("%Y-%m-%dT%H:%M"),
                 "fim": fim.strftime("%Y-%m-%dT%H:%M"),
             }
             if not item["texto"]:
                 del item["texto"]
-            if etiqueta.lower().startswith("oferta"):
+            if not item["midia"]:
+                del item["midia"]
+            if anexo:
+                # "link" é para as versões antigas (até 1.2.3): baixam o PDF em vez de abrir
+                item["botao"] = {"texto": "Abrir o PDF", "arquivo": f"arquivos/{anexo}",
+                                 "link": RAW + "arquivos/" + urllib.parse.quote(anexo)}
+            elif etiqueta.lower().startswith("oferta"):
                 item["botao"] = {"texto": "Abrir o Omni de Leads", "sistema": "omni"}
             if so_teste:
                 item["somenteTeste"] = True
@@ -152,7 +178,8 @@ def main(agora=None):
             novo_registro[rel] = {"id": id_, "inicio": inicio.isoformat(timespec="minutes")}
 
     # cópias de mídia que não servem mais
-    usados = {os.path.basename(i["midia"]["arquivo"]) for i in itens}
+    usados = {os.path.basename(i["midia"]["arquivo"]) for i in itens if "midia" in i}
+    usados |= {os.path.basename(i["botao"]["arquivo"]) for i in itens if "arquivo" in i.get("botao", {})}
     for nome in os.listdir(ARQUIVOS):
         if nome.startswith(PREFIXO) and nome not in usados:
             os.remove(os.path.join(ARQUIVOS, nome))

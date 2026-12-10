@@ -35,8 +35,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyDescription("Navegador Conx Vendas")]
 [assembly: AssemblyProduct("Navegador Conx Vendas")]
 [assembly: AssemblyCompany("Conx Vendas")]
-[assembly: AssemblyVersion("1.2.3.0")]
-[assembly: AssemblyFileVersion("1.2.3.0")]
+[assembly: AssemblyVersion("1.2.4.0")]
+[assembly: AssemblyFileVersion("1.2.4.0")]
 
 namespace PortalConx
 {
@@ -476,9 +476,17 @@ namespace PortalConx
                     string texto = Corta(Programa.S(b, "texto"), 30);
                     string sistema = Programa.S(b, "sistema").ToLowerInvariant();
                     string link = Programa.S(b, "link");
+                    string anexo = Programa.S(b, "arquivo").Replace('\\', '/');
                     Uri u;
                     var bb = new Dictionary<string, object>();
-                    if (texto.Length > 0 && sistema.Length > 0 && (sistema == "arquivos" || sistema == "navegador" || Config.Sistema(cfg, sistema) != null))
+                    if (texto.Length > 0 && Regex.IsMatch(anexo, "^arquivos/[A-Za-z0-9._-]{1,80}\\.pdf$", RegexOptions.IgnoreCase))
+                    {
+                        // PDF baixado para o computador e aberto numa aba do Navegador
+                        bb["texto"] = texto; bb["arquivo"] = anexo; bb["url"] = "";
+                        if (Uri.TryCreate(link, UriKind.Absolute, out u) && u.Scheme == "https") bb["link"] = u.AbsoluteUri;
+                        x["botao"] = bb;
+                    }
+                    else if (texto.Length > 0 && sistema.Length > 0 && (sistema == "arquivos" || sistema == "navegador" || Config.Sistema(cfg, sistema) != null))
                     { bb["texto"] = texto; bb["sistema"] = sistema; x["botao"] = bb; }
                     else if (texto.Length > 0 && Uri.TryCreate(link, UriKind.Absolute, out u) && u.Scheme == "https")
                     { bb["texto"] = texto; bb["link"] = u.AbsoluteUri; x["botao"] = bb; }
@@ -497,6 +505,7 @@ namespace PortalConx
             string b = Base();
             foreach (var n in lista)
             {
+                await BaixarAnexo(n, b);
                 if (!n.ContainsKey("midia")) continue;
                 var m = (Dictionary<string, object>)n["midia"];
                 string nome = Path.GetFileName((string)m["arquivo"]);
@@ -518,6 +527,33 @@ namespace PortalConx
                     Programa.Registrar("mural, mídia " + nome + ": " + ex.Message);
                     n.Remove("midia");
                 }
+            }
+        }
+
+        static async Task BaixarAnexo(Dictionary<string, object> n, string b)
+        {
+            if (!n.ContainsKey("botao")) return;
+            var bt = (Dictionary<string, object>)n["botao"];
+            if (!bt.ContainsKey("arquivo")) return;
+            string nome = Path.GetFileName((string)bt["arquivo"]);
+            string destino = Path.Combine(PastaMidia, nome);
+            try
+            {
+                if (!File.Exists(destino) || new FileInfo(destino).Length == 0)
+                {
+                    string tmp = destino + ".baixando";
+                    string url = b + (string)bt["arquivo"];
+                    await Task.Run(() => { using (var wc = new WebClient()) wc.DownloadFile(url, tmp); });
+                    if (File.Exists(destino)) File.Delete(destino);
+                    File.Move(tmp, destino);
+                }
+                bt["url"] = "https://" + HostMidia + "/" + Uri.EscapeDataString(nome);
+            }
+            catch (Exception ex)
+            {
+                Programa.Registrar("mural, anexo " + nome + ": " + ex.Message);
+                bt.Remove("arquivo"); bt.Remove("url");
+                if (!bt.ContainsKey("link")) n.Remove("botao");   // sem o PDF e sem link: some o botão
             }
         }
 
@@ -1325,6 +1361,8 @@ namespace PortalConx
             else
             {
                 c.Settings.AreDevToolsEnabled = false;
+                if (a.Tipo == "web")   // PDFs do mural (já baixados) abrem nas abas do navegador
+                    c.SetVirtualHostNameToFolderMapping(Mural.HostMidia, Mural.PastaMidia, CoreWebView2HostResourceAccessKind.Allow);
             }
 
             c.NewWindowRequested += NovaJanela;

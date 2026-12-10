@@ -1,12 +1,12 @@
 {
-  "versao": "1.2.3.0",
-  "pacote": "pacotes/Navegador-Conx-Vendas-1.2.3.dev.zip",
-  "sha256": "9e35b49c7c745d7b4183cc9affff33dae20a50ced28d3baa759747d8591ad5a7",
-  "tamanho": 6961515,
+  "versao": "1.2.4.0",
+  "pacote": "pacotes/Navegador-Conx-Vendas-1.2.4.dev.zip",
+  "sha256": "c077ca8ac00a598893c5736904aa6188106f209ca83d258ab42269681bff914e",
+  "tamanho": 6961915,
   "data": "2026-12-10",
   "notas": [
+    "Mural: botão Abrir o PDF",
     "No Início, o botão Atualizar busca o mural na hora",
-    "Versão aparece com o canal (.dev / .stable)",
-    "Mural: a novidade que chega ocupa o quadro grande"
+    "Versão aparece com o canal (.dev / .stable)"
   ]
 }

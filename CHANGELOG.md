@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 1.2.4 — 10/12/2026 (canal teste)
+- Mural: botão que abre um PDF (tabela, book, dica) numa aba do Navegador; o PDF fica guardado no computador.
+
 ## 1.2.3 — 10/12/2026 (canal teste)
 - No Início, o botão "Atualizar" busca o mural no GitHub na hora (antes esperava a conferência de 5 minutos).
 

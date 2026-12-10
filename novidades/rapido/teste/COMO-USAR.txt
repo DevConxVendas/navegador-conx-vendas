@@ -8,6 +8,8 @@ MURAL RÁPIDO - Navegador Conx Vendas
      "Treinamento amanhã às 9h.jpg"
        -> etiqueta "Novidade", título "Treinamento amanhã às 9h"
 3. Texto opcional: um .txt com o MESMO nome ("Oferta Ativa - Monumental Santo Amaro.txt").
+   PDF opcional: um .pdf com o MESMO nome -> botão "Abrir o PDF" (abre dentro do Navegador).
+   Um PDF sozinho, sem foto, vira um quadro com título e botão.
 4. Em 1 a 2 minutos o GitHub publica. Os computadores recebem em até 5 minutos, com som e selo.
 
 - Fica no ar por 24 horas e sai sozinha (o arquivo é apagado desta pasta).
@@ -15,3 +17,4 @@ MURAL RÁPIDO - Navegador Conx Vendas
 - Subir outra foto com o mesmo nome conta como novidade nova.
 - Pasta "teste": aparece só nos computadores do canal teste.
 - Vídeos: prefira até 15 segundos e até 20 MB (os computadores baixam o arquivo).
+

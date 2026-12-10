@@ -57,7 +57,8 @@ Suba a foto ou o vídeo em `novidades/rapido/` (ou `novidades/rapido/teste/`, s�
 
 - nome `Etiqueta - Título.jpg` → etiqueta e título; sem ` - `, a etiqueta é "Novidade";
 - `.txt` com o mesmo nome → texto;
-- etiqueta começando com "Oferta" → botão "Abrir o Omni de Leads";
+- `.pdf` com o mesmo nome → botão "Abrir o PDF" (abre numa aba do Navegador a partir da 1.2.4; versões antigas baixam o arquivo); PDF sozinho vira quadro sem imagem;
+- etiqueta começando com "Oferta" (e sem PDF) → botão "Abrir o Omni de Leads";
 - fica 24 horas e sai sozinha (o arquivo é apagado); apagar o arquivo tira na hora.
 
 As novidades do mural rápido têm id começando com `rapido-` dentro do `novidades.json`: não edite esses blocos à mão

@@ -138,7 +138,8 @@ function acaoDe(n){
 }
 function executar(n){
   if (!n || !n.botao) return;
-  if (n.botao.sistema === 'navegador') enviar({acao:'navegador'});
+  if (n.botao.url) enviar({acao:'webNova', texto:n.botao.url});   // PDF do mural
+  else if (n.botao.sistema === 'navegador') enviar({acao:'navegador'});
   else if (n.botao.sistema) enviar({acao:'abrir', id:n.botao.sistema});
   else if (n.botao.link) enviar({acao:'webNova', texto:n.botao.link});
 }
