@@ -15,3 +15,9 @@ MURAL RÁPIDO - Navegador Conx Vendas
 - Subir outra foto com o mesmo nome conta como novidade nova.
 - Pasta "teste": aparece só nos computadores do canal teste.
 - Vídeos: prefira até 15 segundos e até 20 MB (os computadores baixam o arquivo).
+
+AVISOS (faixa escura do Início)
+- Edite o arquivo "avisos.txt" desta pasta (no GitHub: abra o arquivo e clique no lápis).
+- Um aviso por linha, até 10. Linhas que começam com # não aparecem.
+- Os avisos não expiram: ficam até você apagar a linha.
+- Os avisos valem para todos os computadores (não existe aviso só para o canal teste).

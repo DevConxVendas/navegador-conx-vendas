@@ -62,3 +62,8 @@ Suba a foto ou o vídeo em `novidades/rapido/` (ou `novidades/rapido/teste/`, s�
 
 As novidades do mural rápido têm id começando com `rapido-` dentro do `novidades.json`: não edite esses blocos à mão
 (o robô reescreve). Os blocos feitos à mão continuam valendo normalmente.
+
+### Avisos pelo mural rápido
+
+`novidades/rapido/avisos.txt`: um aviso por linha (até 10), linhas com `#` são ignoradas. Com o arquivo presente,
+ele manda na lista `avisos` do `novidades.json` (vazio = faixa some). Os avisos não expiram e valem para todos os canais.

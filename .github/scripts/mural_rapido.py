@@ -16,6 +16,10 @@ Fica no ar por 24 horas a partir de quando chegou; depois sai sozinha
 (o arquivo é apagado da pasta). Para tirar antes, apague o arquivo.
 Trocar a foto por outra com o mesmo nome conta como novidade nova.
 
+Avisos (faixa escura do Início): novidades/rapido/avisos.txt, um aviso por
+linha (linhas começando com # são ignoradas). Arquivo vazio = faixa some.
+Sem o arquivo, valem os avisos escritos à mão no novidades.json.
+
 Roda no GitHub Actions (.github/workflows/mural-rapido.yml).
 """
 import datetime
@@ -157,6 +161,12 @@ def main(agora=None):
     manuais = [n for n in mural.get("novidades", []) if not str(n.get("id", "")).startswith(PREFIXO)]
     itens.sort(key=lambda i: i["inicio"], reverse=True)   # a mais nova primeiro
     mural["novidades"] = itens + manuais
+
+    # avisos.txt manda na faixa de avisos (não expira)
+    arq_avisos = os.path.join(RAPIDO, "avisos.txt")
+    if os.path.exists(arq_avisos):
+        linhas = [l.strip() for l in ler_texto(arq_avisos).splitlines()]
+        mural["avisos"] = [l[:200] for l in linhas if l and not l.startswith("#")][:10]
 
     alterou = gravar_json(JSON_MURAL, mural)
     alterou = gravar_json(REGISTRO, novo_registro) or alterou
