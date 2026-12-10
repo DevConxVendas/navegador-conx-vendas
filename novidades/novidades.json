@@ -1,10 +1,24 @@
 {
   "_como_usar": "Veja MURAL.md. 'avisos' = frases da faixa escura do Início. 'novidades' = quadros do mural (imagem ou vídeo curto em arquivos/).",
   "avisos": [
+    "OLHA A GRETCHEN!!",
     "Oferta Ativa de hoje: Monumental Santo Amaro, com comissão dobrada nas unidades acima de 70 m².",
     "Bem-vindo à Conx Vendas. Ótimos negócios hoje!"
   ],
   "novidades": [
+    {
+      "id": "teste-gretchen-2026-12-10",
+      "etiqueta": "Teste",
+      "titulo": "OLHA A GRETCHEN!!",
+      "texto": "Esse é só mais um teste, me falem como está.",
+      "midia": {
+        "arquivo": "arquivos/teste-gretchen-2026-12-10.jpg"
+      },
+      "inicio": "2026-12-10T08:00",
+      "fim": "2026-12-10T23:59",
+      "destaque": true,
+      "somenteTeste": true
+    },
     {
       "id": "oferta-ativa-monumental-2026-12-10",
       "etiqueta": "Oferta Ativa",
@@ -19,7 +33,6 @@
       },
       "inicio": "2026-12-10T08:00",
       "fim": "2026-12-10T23:59",
-      "destaque": true,
       "somenteTeste": true
     },
     {
