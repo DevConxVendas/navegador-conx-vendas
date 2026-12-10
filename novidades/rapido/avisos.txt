@@ -1,4 +1,1 @@
-# AVISOS DA FAIXA DO INÍCIO - um aviso por linha (até 10, frases curtas).
-# Linhas que começam com # não aparecem. Apague todos os avisos para a faixa sumir.
-# Exemplo (tire o # da frente para publicar):
-# Plantão hoje no Monumental Santo Amaro, das 9h às 18h.
+Próxima oferta ativa: terça-feira
