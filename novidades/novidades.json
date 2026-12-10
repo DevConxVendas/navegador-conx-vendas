@@ -23,6 +23,15 @@
       "somenteTeste": true
     },
     {
+      "id": "teste-notificacao-2026-12-10-1215",
+      "etiqueta": "Teste",
+      "titulo": "Teste de notificação",
+      "texto": "Novidade simples, só com texto, para validar o som e o selo do mural.",
+      "inicio": "2026-12-10T08:00",
+      "fim": "2026-12-10T23:59",
+      "somenteTeste": true
+    },
+    {
       "id": "teste-mural-imagem",
       "etiqueta": "Teste",
       "titulo": "Mural de novidades no ar",
