@@ -25,7 +25,12 @@ VIAddVersionKey "LegalCopyright" "Conx Vendas"
 Section
   InitPluginsDir
   SetOutPath "$PLUGINSDIR\kit"
+!ifdef SEMGESTOR
+  ; versão para enviar a outras pessoas: sem a senha do gestor (quem instala cria uma)
+  File /r /x componentes /x __pycache__ /x gestor-padrao.json "${KIT}\*.*"
+!else
   File /r /x componentes /x __pycache__ "${KIT}\*.*"
+!endif
   File "/oname=canal-do-kit.txt" "${CANALTXT}"   ; .dev sugere o canal Teste na instalação
 
   ; o instalador do NSIS é 32 bits: "Sysnative" garante o PowerShell de 64 bits

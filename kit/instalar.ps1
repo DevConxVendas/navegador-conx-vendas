@@ -144,8 +144,31 @@ if (Test-Path $gestor) {
 } elseif (Test-Path $gestorPadrao) {
     Move-Item $gestorPadrao $gestor -Force
     Info "Acesso do gestor criado (usuário: conxvendas)."
+} elseif (-not $Atualizacao) {
+    # instalador sem senha embutida (o que pode ser enviado para outras pessoas):
+    # quem instala cria o acesso do gestor deste computador agora
+    Write-Host ""
+    Write-Host "Este instalador não traz a senha da Área do gestor. Crie o acesso deste computador:" -ForegroundColor DarkYellow
+    $gUsuario = Read-Host "Usuário do gestor (Enter = conxvendas)"
+    if ([string]::IsNullOrWhiteSpace($gUsuario)) { $gUsuario = 'conxvendas' }
+    $gUsuario = ($gUsuario.Trim() -replace '\s+', ' ')
+    do {
+        $b1 = [Runtime.InteropServices.Marshal]::SecureStringToBSTR((Read-Host "Senha do gestor (mínimo 8 caracteres)" -AsSecureString))
+        $b2 = [Runtime.InteropServices.Marshal]::SecureStringToBSTR((Read-Host "Repita a senha" -AsSecureString))
+        $s1 = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($b1); [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($b1)
+        $s2 = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($b2); [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($b2)
+        if ($s1 -ne $s2) { Write-Host "As senhas não são iguais. Tente de novo." -ForegroundColor Red }
+        elseif ($s1.Length -lt 8) { Write-Host "Use pelo menos 8 caracteres." -ForegroundColor Red }
+    } until ($s1 -eq $s2 -and $s1.Length -ge 8)
+    $sal = New-Object byte[] 16
+    [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($sal)
+    $hash = ([Security.Cryptography.Rfc2898DeriveBytes]::new($s1, $sal, 100000)).GetBytes(32)
+    $gj = @{ usuario = $gUsuario; sal = [Convert]::ToBase64String($sal); hash = [Convert]::ToBase64String($hash); iteracoes = 100000 } | ConvertTo-Json
+    [IO.File]::WriteAllText($gestor, $gj, (New-Object Text.UTF8Encoding($false)))
+    $s1 = $null; $s2 = $null
+    Info "Acesso do gestor criado (usuário: $gUsuario)."
 } else {
-    Info "Aviso: este kit não traz o acesso do gestor. Use o kit do pendrive ou TROCAR-SENHA-GESTOR.bat."
+    Info "Aviso: sem acesso do gestor neste computador."
 }
 
 # 1.1.1: usuário do gestor passa de "Conx Vendas" para "conxvendas" (a senha continua a mesma)

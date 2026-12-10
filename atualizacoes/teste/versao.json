@@ -1,8 +1,8 @@
 {
   "versao": "1.2.2.0",
   "pacote": "pacotes/Navegador-Conx-Vendas-1.2.2.dev.zip",
-  "sha256": "228503c472fd3dd19293aa98d32a8525e741265e020e42234b3031fadbe2af0f",
-  "tamanho": 6960872,
+  "sha256": "e7e0189c1a6b05e64af7e6fd96b2ec99cf31e187b357b87e9ed1e38b84b28b27",
+  "tamanho": 6961360,
   "data": "2026-12-10",
   "notas": [
     "Versão aparece com o canal (.dev / .stable)",

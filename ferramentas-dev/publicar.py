@@ -17,9 +17,12 @@ Depois: git add atualizacoes CHANGELOG.md && git commit && git push.
 Os computadores baixam de
 https://raw.githubusercontent.com/DevConxVendas/navegador-conx-vendas/main/atualizacoes/<canal>/versao.json
 
-Também gera em dist/ (com o acesso do gestor, que NUNCA vai para o repositório):
-  Navegador Conx Vendas <versão>.<dev|stable>.zip   kit para pendrive
-  Navegador Conx Vendas <versão>.<dev|stable>.exe   instalador de um arquivo só
+Também gera em dist/ (nunca vai para o repositório):
+  Navegador Conx Vendas <versão>.<dev|stable>.zip          kit, SEM senha do gestor (pode enviar)
+  Navegador Conx Vendas <versão>.<dev|stable> instalador.zip  .exe zipado, SEM senha do gestor (pode enviar)
+  Navegador Conx Vendas <versão>.<dev|stable> gestor.zip    kit COM a senha do gestor (só pendrive)
+  Navegador Conx Vendas <versão>.<dev|stable> gestor instalador.zip  .exe COM a senha (só pendrive)
+Sem a senha embutida, quem instala cria o acesso do gestor daquele computador.
 
 Nomes: .dev = canal teste, .stable = canal estável.
 
@@ -98,8 +101,8 @@ def nome_pacote(v, canal):
     return f"Navegador-Conx-Vendas-{v}.{SUFIXO[canal]}.zip"
 
 
-def nome_dist(v, canal, ext):
-    return os.path.join(DIST, f"Navegador Conx Vendas {v}.{SUFIXO[canal]}.{ext}")
+def nome_dist(v, canal, ext, extra=""):
+    return os.path.join(DIST, f"Navegador Conx Vendas {v}.{SUFIXO[canal]}{extra}.{ext}")
 
 
 def assinar(arquivo):
@@ -114,19 +117,29 @@ def assinar(arquivo):
     return True
 
 
-def gerar_exe(v, canal):
+def gerar_exe(v, canal, com_gestor):
+    """Gera o .exe e o entrega zipado (navegadores e chats costumam barrar .exe solto)."""
     if not shutil.which("makensis"):
         print("  (instalador .exe não gerado: instale o NSIS, 'apt install nsis')")
         return None
-    saida = nome_dist(v, canal, "exe")
+    extra = " gestor" if com_gestor else ""
+    exe = nome_dist(v, canal, "exe", extra)
     os.makedirs(DIST, exist_ok=True)
     marca = os.path.join(DIST, "canal-do-kit.txt")
     with open(marca, "w") as f:
         f.write(SUFIXO[canal])
-    subprocess.run(["makensis", "-V2", f"-DVERSAO={v}", f"-DSUFIXO={SUFIXO[canal]}", f"-DCANALTXT={marca}",
-                    f"-DKIT={KIT}", f"-DSAIDA={saida}", NSI], check=True)
+    cmd = ["makensis", "-V2", f"-DVERSAO={v}", f"-DSUFIXO={SUFIXO[canal]}", f"-DCANALTXT={marca}",
+           f"-DKIT={KIT}", f"-DSAIDA={exe}"]
+    if not com_gestor:
+        cmd.append("-DSEMGESTOR")
+    subprocess.run(cmd + [NSI], check=True)
     os.remove(marca)
-    return saida, assinar(saida)
+    assinado = assinar(exe)
+    pacote = nome_dist(v, canal, "zip", extra + " instalador")
+    with zipfile.ZipFile(pacote, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        z.write(exe, os.path.basename(exe))
+    os.remove(exe)
+    return pacote, assinado
 
 
 def publicar(canal, notas):
@@ -146,16 +159,26 @@ def publicar(canal, notas):
     gravar_versao("teste", dados)
     if canal == "estavel":
         gravar_versao("estavel", dados)
-    # kit completo para pendrive e instalador .exe (ficam só em dist/, ignorado pelo git)
+    # kits e instaladores (ficam só em dist/, ignorado pelo git)
     gestor = os.path.join(KIT, "programa", "gestor-padrao.json")
-    kit = nome_dist(v, canal, "zip")
-    montar_zip(kit, incluir_gestor=os.path.exists(gestor), extras={"canal-do-kit.txt": SUFIXO[canal]})
-    exe = gerar_exe(v, canal)
+    marca = {"canal-do-kit.txt": SUFIXO[canal]}
+    gerados = []
+    montar_zip(nome_dist(v, canal, "zip"), incluir_gestor=False, extras=marca)
+    gerados.append(nome_dist(v, canal, "zip"))
+    gerados.append(gerar_exe(v, canal, com_gestor=False))
+    if os.path.exists(gestor):
+        montar_zip(nome_dist(v, canal, "zip", " gestor"), incluir_gestor=True, extras=marca)
+        gerados.append(nome_dist(v, canal, "zip", " gestor"))
+        gerados.append(gerar_exe(v, canal, com_gestor=True))
     print(f"Versão {v}.{SUFIXO[canal]} publicada no canal {'estável e teste' if canal == 'estavel' else 'teste'}.")
     print(f"  pacote: {pacote} ({dados['tamanho'] / 1048576:.1f} MB, sha256 {dados['sha256'][:12]}...)")
-    print(f"  kit pendrive: {kit}{'' if os.path.exists(gestor) else '  (SEM acesso do gestor: gestor-padrao.json não encontrado)'}")
-    if exe:
-        print(f"  instalador: {exe[0]} ({'assinado' if exe[1] else 'sem assinatura'})")
+    for g in gerados:
+        if isinstance(g, tuple):
+            print(f"  {os.path.basename(g[0])} ({'assinado' if g[1] else 'sem assinatura'})")
+        elif g:
+            print(f"  {os.path.basename(g)}")
+    if not os.path.exists(gestor):
+        print("  (versões 'gestor' não geradas: gestor-padrao.json não encontrado)")
 
 
 def promover():
@@ -168,10 +191,10 @@ def promover():
         shutil.copyfile(origem, os.path.join(ATUAL, "pacotes", nome))
     dados["pacote"] = f"pacotes/{nome}"
     gravar_versao("estavel", dados)
-    for ext in ("zip", "exe"):
-        dev = nome_dist(v, "teste", ext)
+    for extra in ("", " instalador", " gestor", " gestor instalador"):
+        dev = nome_dist(v, "teste", "zip", extra)
         if os.path.exists(dev):
-            shutil.copyfile(dev, nome_dist(v, "estavel", ext))
+            shutil.copyfile(dev, nome_dist(v, "estavel", "zip", extra))
     print(f"Versão {v}.stable promovida para o canal estável (pacote {nome}).")
 
 
