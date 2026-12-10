@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Navegador · Navegador Conx Vendas</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  html,body{height:104px;overflow:hidden}
+  body{background:var(--menu);border-bottom:1px solid var(--linha);display:flex;flex-direction:column}
+
+  /* linha das abas */
+  .abas{height:50px;display:flex;align-items:flex-end;gap:6px;padding:8px 12px 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+  .abas::-webkit-scrollbar{height:5px}
+  .abas::-webkit-scrollbar-thumb{background:#DDD3C6;border-radius:5px}
+  .aba{flex:0 0 auto;width:220px;height:42px;display:flex;align-items:center;gap:8px;padding:0 6px 0 14px;border-radius:12px 12px 0 0;
+       background:#EFE8DF;cursor:pointer;border:1px solid transparent;border-bottom:0;position:relative}
+  .aba:hover{background:#E9E1D6}
+  .aba.ativa{background:#fff;border-color:var(--linha);box-shadow:0 -2px 8px rgba(87,81,75,.06)}
+  .aba.ativa::before{content:"";position:absolute;left:12px;right:12px;top:0;height:3px;border-radius:0 0 3px 3px;background:var(--laranja)}
+  .aba .gl{width:18px;height:18px;color:var(--grafite-2);flex-shrink:0}
+  .aba .gl svg{width:18px;height:18px}
+  .aba .tt{flex:1;min-width:0;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .aba .carga{width:15px;height:15px;border-radius:50%;border:2.5px solid var(--laranja-suave);border-top-color:var(--laranja);animation:gira .9s linear infinite;flex-shrink:0;display:none}
+  .aba.carregando .carga{display:block}
+  .aba.carregando .gl{display:none}
+  @keyframes gira{to{transform:rotate(360deg)}}
+  .aba .x{width:32px;height:32px;border:0;border-radius:9px;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--grafite-2);flex-shrink:0}
+  .aba .x:hover{background:#DCD2C5;color:var(--grafite)}
+  .aba .x svg{width:17px;height:17px}
+  .nova{flex:0 0 auto;height:38px;margin-bottom:4px;display:flex;align-items:center;gap:7px;padding:0 14px;border-radius:11px;border:1.5px dashed #D3C8BA;
+        background:transparent;cursor:pointer;font-size:15px;font-weight:650;color:var(--grafite-2)}
+  .nova:hover{border-color:var(--laranja);color:var(--laranja-texto);background:#fff}
+  .nova svg{width:18px;height:18px}
+
+  /* linha do endereço */
+  .endereco{height:54px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#fff;border-top:1px solid var(--linha)}
+  .nav{width:42px;height:40px;border:1px solid var(--linha);border-radius:11px;background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--grafite);flex-shrink:0}
+  .nav svg{width:20px;height:20px}
+  .nav:hover{border-color:#F3C9A8}
+  .nav:disabled{opacity:.35;cursor:default}
+  form{flex:1;display:flex;gap:8px;min-width:0}
+  input{flex:1;min-width:0;height:40px;border:1.5px solid var(--linha);border-radius:12px;padding:0 16px;font:inherit;font-size:17px;color:var(--grafite);background:#FBF8F4;user-select:text}
+  input:focus{outline:none;border-color:var(--laranja);background:#fff}
+  .ir{height:40px;padding:0 20px;border:0;border-radius:12px;background:var(--laranja);color:var(--grafite);font-size:16px;font-weight:700;cursor:pointer;flex-shrink:0}
+  button:focus-visible{outline:3px solid var(--laranja);outline-offset:1px}
+</style>
+</head>
+<body>
+  <div class="abas" id="abas"></div>
+  <div class="endereco">
+    <button class="nav" id="btVoltar" title="Voltar" disabled></button>
+    <button class="nav" id="btAvancar" title="Avançar" disabled></button>
+    <button class="nav" id="btAtualizar" title="Atualizar"></button>
+    <form id="form" autocomplete="off">
+      <input id="texto" placeholder="Digite um site ou o que quer pesquisar" spellcheck="false">
+      <button class="ir" type="submit">Ir</button>
+    </form>
+  </div>
+
+<script src="comum.js"></script>
+<script>
+const abasEl = document.getElementById('abas');
+const texto = document.getElementById('texto');
+document.getElementById('btVoltar').innerHTML = ICONES.voltar;
+document.getElementById('btAvancar').innerHTML = ICONES.avancar;
+document.getElementById('btAtualizar').innerHTML = ICONES.atualizar;
+document.getElementById('btVoltar').onclick = () => enviar({acao:'voltar'});
+document.getElementById('btAvancar').onclick = () => enviar({acao:'webAvancar'});
+document.getElementById('btAtualizar').onclick = () => enviar({acao:'recarregar'});
+document.getElementById('form').addEventListener('submit', e => {
+  e.preventDefault();
+  enviar({acao:'webIr', texto: texto.value});
+  texto.blur();
+});
+texto.addEventListener('focus', () => setTimeout(() => texto.select(), 0));
+
+function mostrarUrl(u){
+  if (!u || u.startsWith('about:')) return '';
+  if (u.startsWith('file:///')) { try { return decodeURIComponent(u.split('/').pop()); } catch(e) { return u; } }
+  return u;
+}
+
+function render(m){
+  abasEl.innerHTML = '';
+  (m.lista || []).forEach(a => {
+    const el = document.createElement('div');
+    el.className = 'aba' + (a.id === m.ativa ? ' ativa' : '') + (a.carregando ? ' carregando' : '');
+    el.title = a.titulo || a.url || 'Nova aba';
+    el.innerHTML = `<span class="gl">${ICONES.globo}</span><span class="carga"></span><span class="tt"></span><button class="x" title="Fechar aba">${ICONES.fechar}</button>`;
+    el.querySelector('.tt').textContent = a.titulo || mostrarUrl(a.url) || 'Nova aba';
+    el.addEventListener('click', ev => { if (!ev.target.closest('.x')) enviar({acao:'webMostrar', id:a.id}); });
+    el.querySelector('.x').addEventListener('click', ev => { ev.stopPropagation(); enviar({acao:'webFechar', id:a.id}); });
+    el.addEventListener('auxclick', ev => { if (ev.button === 1) enviar({acao:'webFechar', id:a.id}); });
+    abasEl.appendChild(el);
+    if (a.id === m.ativa) setTimeout(() => el.scrollIntoView({inline:'nearest', block:'nearest'}), 0);
+  });
+  const nova = document.createElement('button');
+  nova.className = 'nova';
+  nova.innerHTML = ICONES.mais + 'Nova aba';
+  nova.onclick = () => enviar({acao:'webNova'});
+  abasEl.appendChild(nova);
+
+  if (document.activeElement !== texto) texto.value = mostrarUrl(m.url);
+  document.getElementById('btVoltar').disabled = !m.voltar;
+  document.getElementById('btAvancar').disabled = !m.avancar;
+}
+aoReceber(m => { if (m && m.tipo === 'abas') render(m); });
+render({lista:[], ativa:'', url:''});
+</script>
+</body>
+</html>

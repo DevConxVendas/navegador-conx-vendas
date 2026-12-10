@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Meus arquivos · Navegador Conx Vendas</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  body{display:flex;flex-direction:column;min-height:100vh}
+  header{padding:clamp(22px,4vh,44px) clamp(26px,3.4vw,56px) clamp(10px,2vh,20px);display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  h1{font-size:clamp(30px,4.6vh,46px);font-weight:600;letter-spacing:-.015em}
+  .sub{font-size:clamp(16px,2.1vh,20px);color:var(--grafite-2);margin-top:6px}
+  .acoes{display:flex;gap:10px}
+  .bt{display:flex;align-items:center;gap:9px;border:1px solid var(--linha);background:#fff;border-radius:14px;padding:12px 18px;
+      font-size:17px;font-weight:600;cursor:pointer}
+  .bt svg{width:20px;height:20px}
+  .bt:hover{border-color:#F3C9A8}
+  .bt:focus-visible{outline:3px solid var(--laranja)}
+
+  .caminho{margin:0 clamp(26px,3.4vw,56px) 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:17px;color:var(--grafite-2)}
+  .caminho button{border:0;background:#EFE8DF;border-radius:10px;padding:7px 14px;cursor:pointer;font-weight:600;font-size:16px}
+  .caminho button:hover{background:#E6DDD1}
+  .caminho .atual{font-weight:650;color:var(--grafite)}
+
+  .lista{margin:0 clamp(26px,3.4vw,56px) 32px;background:#fff;border:1px solid var(--linha);border-radius:20px;overflow:hidden}
+  .linha{width:100%;display:grid;grid-template-columns:56px 1fr 190px 110px;align-items:center;gap:14px;padding:12px 20px;
+         border:0;border-bottom:1px solid #F0EAE2;background:transparent;cursor:pointer;text-align:left}
+  .linha:last-child{border-bottom:0}
+  .linha:hover{background:#FBF7F2}
+  .linha:focus-visible{outline:3px solid var(--laranja);outline-offset:-3px}
+  .linha .ic{width:46px;height:46px;border-radius:12px;background:var(--laranja-suave);color:var(--laranja-texto);display:grid;place-items:center}
+  .linha .ic svg{width:24px;height:24px}
+  .linha.pasta .ic{background:#EFE8DF;color:var(--grafite-2)}
+  .linha .nome{font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .linha .onde{font-size:14px;color:var(--grafite-2);font-weight:400;margin-top:2px}
+  .linha .data,.linha .tam{font-size:16px;color:var(--grafite-2)}
+  .linha .tam{text-align:right}
+  .cab{display:grid;grid-template-columns:56px 1fr 190px 110px;gap:14px;padding:12px 20px;font-size:13px;font-weight:700;letter-spacing:.07em;
+       text-transform:uppercase;color:#8A8178;border-bottom:1px solid var(--linha);background:#FCFAF7}
+  .cab .tam{text-align:right}
+
+  .vazio{padding:60px 30px;text-align:center}
+  .vazio .ic{width:84px;height:84px;margin:0 auto 18px;border-radius:24px;background:var(--laranja-suave);color:var(--laranja-texto);display:grid;place-items:center}
+  .vazio .ic svg{width:44px;height:44px}
+  .vazio h2{font-size:26px;font-weight:650}
+  .vazio p{font-size:19px;color:var(--grafite-2);margin-top:8px;line-height:1.45}
+  @media (max-width:1000px){ .linha,.cab{grid-template-columns:56px 1fr 110px} .data{display:none} }
+</style>
+</head>
+<body class="fundo-quente">
+  <header>
+    <div>
+      <h1>Meus arquivos</h1>
+      <p class="sub">Tudo o que você baixar nos sistemas aparece aqui. Clique para abrir.</p>
+    </div>
+    <div class="acoes">
+      <button class="bt" id="btAtualizar"></button>
+      <button class="bt" id="btWindows"></button>
+    </div>
+  </header>
+
+  <div class="caminho" id="caminho"></div>
+  <div class="lista" id="lista"></div>
+
+<script src="comum.js"></script>
+<script>
+let pastaAtual = '';
+document.getElementById('btAtualizar').innerHTML = ICONES.atualizar + 'Atualizar';
+document.getElementById('btAtualizar').onclick = () => listar(pastaAtual);
+document.getElementById('btWindows').innerHTML = ICONES.abrir + 'Abrir no Windows';
+document.getElementById('btWindows').onclick = () => enviar({acao:'abrirPasta', pasta: pastaAtual});
+
+function listar(p){ enviar({acao:'listar', pasta: p || ''}); }
+
+const VER_DENTRO = ['.pdf','.png','.jpg','.jpeg','.gif','.webp','.bmp','.txt','.mp4','.svg'];
+function iconeDe(it){
+  if (it.pasta) return ICONES.pasta;
+  if (it.ext === '.pdf') return ICONES.pdf;
+  if (['.png','.jpg','.jpeg','.gif','.webp','.bmp','.svg'].includes(it.ext)) return ICONES.imagem;
+  return ICONES.arquivo;
+}
+function tamanho(b){
+  if (!b) return '';
+  if (b < 1024) return b + ' B';
+  if (b < 1048576) return Math.round(b/1024) + ' KB';
+  return (b/1048576).toFixed(1).replace('.', ',') + ' MB';
+}
+function ondeAbre(it){
+  if (it.pasta) return 'Pasta';
+  if (VER_DENTRO.includes(it.ext)) return 'Abre aqui dentro';
+  if (['.doc','.docx'].includes(it.ext)) return 'Abre no Word';
+  if (['.xls','.xlsx','.csv'].includes(it.ext)) return 'Abre no Excel';
+  return 'Abre no programa do Windows';
+}
+
+function render(m){
+  pastaAtual = m.pasta || '';
+  // caminho
+  const cam = document.getElementById('caminho');
+  cam.innerHTML = '';
+  const partes = pastaAtual ? pastaAtual.split('/') : [];
+  if (partes.length) {
+    const b = document.createElement('button');
+    b.innerHTML = '← Voltar'; b.onclick = () => listar(partes.slice(0,-1).join('/'));
+    cam.appendChild(b);
+    const t = document.createElement('span');
+    t.innerHTML = 'Meus arquivos › ' + partes.map(esc).join(' › ').replace(/([^›]+)$/, '<span class="atual">$1</span>');
+    cam.appendChild(t);
+  }
+  // lista
+  const L = document.getElementById('lista');
+  const itens = m.itens || [];
+  if (!itens.length) {
+    L.innerHTML = `<div class="vazio"><div class="ic">${ICONES.pasta}</div><h2>${pastaAtual ? 'Pasta vazia' : 'Nenhum arquivo ainda'}</h2>
+      <p>Quando você baixar um contrato, uma ficha ou qualquer documento<br>nos sistemas, ele aparece aqui automaticamente.</p></div>`;
+    return;
+  }
+  L.innerHTML = '<div class="cab"><span></span><span>Nome</span><span>Modificado</span><span class="tam">Tamanho</span></div>';
+  itens.forEach(it => {
+    const b = document.createElement('button');
+    b.className = 'linha' + (it.pasta ? ' pasta' : '');
+    b.innerHTML = `<span class="ic">${iconeDe(it)}</span>
+      <span style="min-width:0"><div class="nome"></div><div class="onde">${ondeAbre(it)}</div></span>
+      <span class="data">${esc(it.data)}</span><span class="tam">${tamanho(it.tamanho)}</span>`;
+    b.querySelector('.nome').textContent = it.nome;
+    b.title = it.nome;
+    const rel = (pastaAtual ? pastaAtual + '/' : '') + it.nome;
+    b.onclick = () => it.pasta ? listar(rel) : enviar({acao:'abrirArquivo', caminho: rel});
+    L.appendChild(b);
+  });
+}
+
+aoReceber(m => {
+  if (!m) return;
+  if (m.tipo === 'arquivos') render(m);
+  if (m.tipo === 'atualizar') listar(pastaAtual);
+});
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') listar(pastaAtual); });
+listar('');
+</script>
+</body>
+</html>

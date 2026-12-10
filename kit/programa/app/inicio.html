@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Início · Navegador Conx Vendas</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  body{display:flex;flex-direction:column;min-height:100vh}
+  header{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;
+         padding:clamp(22px,4vh,44px) clamp(26px,3.4vw,56px) clamp(12px,2.4vh,24px)}
+  h1{font-size:clamp(30px,5vh,50px);font-weight:600;letter-spacing:-.015em}
+  h1 span{color:var(--laranja-texto)}
+  .sub{font-size:clamp(17px,2.3vh,22px);color:var(--grafite-2);margin-top:6px}
+
+  .avisos{margin:0 clamp(26px,3.4vw,56px) clamp(14px,2.4vh,24px);background:var(--grafite);color:#fff;border-radius:16px;
+          display:flex;align-items:center;gap:16px;padding:clamp(12px,1.8vh,18px) 22px;font-size:clamp(16px,2.1vh,20px);min-height:54px}
+  .avisos .etq{background:var(--laranja);color:var(--grafite);font-weight:700;font-size:.78em;letter-spacing:.06em;
+               text-transform:uppercase;padding:6px 12px;border-radius:999px;flex-shrink:0}
+  .avisos .tx{transition:opacity .5s}
+  .avisos.oculto{display:none}
+
+  main{flex:1;padding:0 clamp(26px,3.4vw,56px) clamp(24px,4vh,44px);display:grid;
+       grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:clamp(14px,2.2vh,24px);min-height:0}
+  .cartao{background:var(--cartao);border:1px solid var(--linha);border-radius:22px;cursor:pointer;text-align:left;
+          padding:clamp(16px,2.8vh,30px) clamp(18px,1.8vw,28px);display:flex;flex-direction:column;justify-content:space-between;
+          box-shadow:0 1px 2px rgba(31,31,31,.04),0 8px 24px rgba(87,81,75,.06);transition:transform .18s,box-shadow .18s,border-color .18s;min-height:140px}
+  .cartao:hover{transform:translateY(-3px);border-color:#F3C9A8;box-shadow:0 16px 36px rgba(201,79,0,.12)}
+  .cartao:focus-visible{outline:4px solid var(--laranja);outline-offset:4px}
+  .cartao .topo{display:flex;align-items:center;justify-content:space-between}
+  .ic{width:clamp(54px,8vh,80px);height:clamp(54px,8vh,80px);border-radius:20px;background:var(--laranja-suave);color:var(--laranja-texto);display:grid;place-items:center}
+  .ic svg{width:52%;height:52%}
+  .seta{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--linha);display:grid;place-items:center;color:var(--grafite-2);transition:all .18s}
+  .seta svg{width:21px;height:21px}
+  .cartao:hover .seta{background:var(--laranja);border-color:var(--laranja);color:var(--grafite)}
+  .cartao h2{font-size:clamp(24px,3.6vh,36px);font-weight:650;letter-spacing:-.01em;margin-top:clamp(8px,1.4vh,16px)}
+  .cartao p{font-size:clamp(16px,2.1vh,20px);color:var(--grafite-2);margin-top:4px}
+  @media (max-width:980px){ main{grid-template-columns:repeat(2,1fr) !important} }
+  main{overflow-y:auto}
+</style>
+</head>
+<body class="fundo-quente">
+  <header>
+    <div>
+      <h1 id="saudacao">Olá!</h1>
+      <p class="sub">Escolha um sistema aqui ou no menu à esquerda. Tudo abre aqui dentro.</p>
+    </div>
+    <div class="relogio"><div class="hora" id="hora"></div><div class="data" id="data"></div></div>
+  </header>
+
+  <div class="avisos" id="avisos"><span class="etq">Aviso</span><span class="tx" id="avisoTx"></span></div>
+
+  <main id="grade"></main>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true">
+    <div class="caixa">
+      <h3>Precisa de ajuda?</h3>
+      <p id="modalTx"></p>
+      <div class="botoes"><button class="btn primario" id="fechar">Entendi</button></div>
+    </div>
+  </div>
+
+<script src="comum.js"></script>
+<script>
+const NOME = nomeDaUrl();
+const PRIMEIRO = NOME.split(' ')[0] || '';
+
+function saudar(){
+  const h = new Date().getHours();
+  const s = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+  document.getElementById('saudacao').innerHTML = `${s}, <span>${esc(PRIMEIRO || 'corretor')}!</span>`;
+}
+saudar(); setInterval(saudar, 60000);
+relogio('hora','data');
+
+const grade = document.getElementById('grade');
+function cartao(icone, titulo, desc, aoClicar){
+  const b = document.createElement('button');
+  b.className = 'cartao';
+  b.innerHTML = `<div class="topo"><div class="ic">${ICONES[icone] || ICONES.globo}</div><div class="seta">${ICONES.seta}</div></div>
+                 <div><h2>${esc(titulo)}</h2><p>${esc(desc)}</p></div>`;
+  b.onclick = aoClicar;
+  grade.appendChild(b);
+}
+sistemasOrdenados().forEach(s => cartao(s.icone, s.nome, s.descricao, () => enviar({acao:'abrir', id:s.id})));
+cartao('globo', 'Navegador', 'Pesquisar e navegar na internet', () => enviar({acao:'navegador'}));
+cartao('pasta', 'Meus arquivos', 'Documentos e downloads', () => enviar({acao:'abrir', id:'arquivos'}));
+const total = grade.children.length;
+grade.style.gridTemplateColumns = 'repeat(' + (total <= 6 ? 3 : total <= 8 ? 4 : total <= 10 ? 5 : 4) + ',1fr)';
+if (total > 10) grade.style.gridAutoRows = 'minmax(150px,auto)';
+
+// ajuda (chamada pelo botão do menu)
+const modal = document.getElementById('modal');
+window.mostrarAjuda = () => {
+  document.getElementById('modalTx').textContent = CFG().mensagemAjuda || '';
+  modal.classList.add('aberto');
+  document.getElementById('fechar').focus();
+};
+document.getElementById('fechar').onclick = () => modal.classList.remove('aberto');
+modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('aberto'); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') modal.classList.remove('aberto'); });
+
+// avisos
+const caixa = document.getElementById('avisos'), tx = document.getElementById('avisoTx');
+const avisos = CFG().avisos || [];
+if (!avisos.length) caixa.classList.add('oculto');
+else {
+  let i = 0; tx.textContent = avisos[0];
+  if (avisos.length > 1) setInterval(() => {
+    tx.style.opacity = 0;
+    setTimeout(() => { i = (i + 1) % avisos.length; tx.textContent = avisos[i]; tx.style.opacity = 1; }, 500);
+  }, 8000);
+}
+</script>
+</body>
+</html>

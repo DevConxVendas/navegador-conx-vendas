@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Área do gestor · Navegador Conx Vendas</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  body{user-select:auto;padding-bottom:110px}
+  header{position:sticky;top:0;z-index:5;background:rgba(246,242,236,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--linha);
+         display:flex;align-items:center;justify-content:space-between;padding:16px clamp(24px,4vw,60px)}
+  .marca{display:flex;align-items:center;gap:16px}
+  .marca img{height:48px}
+  .marca .div{width:1px;height:38px;background:var(--linha)}
+  .marca h1{font-size:24px;font-weight:650}
+  .marca span{display:block;font-size:14px;color:var(--grafite-2);font-weight:400}
+  .sair{border:1px solid var(--linha);background:#fff;border-radius:12px;padding:11px 20px;font-size:16px;font-weight:650;cursor:pointer}
+  .sair:hover{border-color:#F3C9A8}
+
+  main{max-width:1180px;margin:0 auto;padding:28px clamp(24px,4vw,60px)}
+  section{background:#fff;border:1px solid var(--linha);border-radius:22px;padding:26px 28px;margin-bottom:22px}
+  h2{font-size:22px;font-weight:650;display:flex;align-items:center;gap:10px}
+  h2 svg{width:24px;height:24px;color:var(--laranja-texto)}
+  .ajuda{font-size:16px;color:var(--grafite-2);margin:6px 0 18px;line-height:1.45}
+
+  .sis{border:1px solid var(--linha);border-radius:16px;padding:16px 18px;margin-bottom:12px;background:#FCFAF7;display:grid;
+       grid-template-columns:64px 1fr auto;gap:16px;align-items:start}
+  .sis.sub{margin-left:46px;position:relative}
+  .sis.sub::before{content:"";position:absolute;left:-28px;top:-14px;height:52px;width:20px;border-left:2px solid #DDD3C6;border-bottom:2px solid #DDD3C6;border-bottom-left-radius:10px}
+  .previa{width:64px;height:64px;border-radius:18px;background:var(--laranja-suave);color:var(--laranja-texto);display:grid;place-items:center}
+  .previa svg{width:32px;height:32px}
+  .campos{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+  .campo label{display:block;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#8A8178;margin-bottom:4px}
+  .campo.largo{grid-column:1 / -1}
+  input[type=text],select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--linha);border-radius:11px;background:#fff;color:var(--grafite)}
+  input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var(--laranja)}
+  input.invalido{border-color:#D9534F;background:#FFF6F5}
+  textarea{resize:vertical;min-height:90px;line-height:1.45}
+  .opcoes{grid-column:1 / -1;display:flex;gap:22px;flex-wrap:wrap;margin-top:2px}
+  .opcoes label{display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer}
+  .opcoes input{width:20px;height:20px;accent-color:var(--laranja)}
+  .icones{display:flex;flex-wrap:wrap;gap:6px}
+  .icones button{width:40px;height:40px;border:1.5px solid var(--linha);border-radius:10px;background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--grafite-2)}
+  .icones button svg{width:20px;height:20px}
+  .icones button.on{border-color:var(--laranja);background:var(--laranja-suave);color:var(--laranja-texto)}
+  .ctrl{display:flex;flex-direction:column;gap:6px}
+  .ctrl button{width:42px;height:38px;border:1px solid var(--linha);background:#fff;border-radius:10px;cursor:pointer;font-size:17px;font-weight:700;color:var(--grafite-2)}
+  .ctrl button:hover{border-color:#F3C9A8}
+  .ctrl button.rem:hover{border-color:#D9534F;color:#B3261E}
+  .ctrl button:disabled{opacity:.3;cursor:default}
+  .add{display:flex;align-items:center;gap:8px;border:2px dashed #D3C8BA;background:transparent;border-radius:14px;padding:13px 20px;
+       font-size:16px;font-weight:650;color:var(--grafite-2);cursor:pointer}
+  .add:hover{border-color:var(--laranja);color:var(--laranja-texto)}
+  .add svg{width:20px;height:20px}
+
+  .duas{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .pessoa{display:flex;align-items:center;gap:14px;padding:12px 4px;border-bottom:1px solid #F0EAE2}
+  .pessoa:last-child{border-bottom:0}
+  .pessoa .av{width:42px;height:42px;border-radius:50%;background:var(--laranja-suave);color:var(--laranja-texto);display:grid;place-items:center;font-weight:700}
+  .pessoa .nm{flex:1;font-size:17px;font-weight:600}
+  .pessoa .nm small{display:block;font-size:13px;color:var(--grafite-2);font-weight:400}
+  .pessoa button{border:1px solid var(--linha);background:#fff;border-radius:10px;padding:8px 14px;font-size:14px;font-weight:650;cursor:pointer}
+  .pessoa button:hover{border-color:#D9534F;color:#B3261E}
+  .vazio{color:var(--grafite-2);font-size:16px;padding:8px 0}
+  .linha-bts{display:flex;gap:12px;flex-wrap:wrap}
+  .bt2{display:flex;align-items:center;gap:8px;border:1px solid var(--linha);background:#fff;border-radius:12px;padding:12px 18px;font-size:16px;font-weight:650;cursor:pointer}
+  .bt2:hover{border-color:#F3C9A8}
+  .bt2 svg{width:19px;height:19px}
+
+  .rodape{position:fixed;left:0;right:0;bottom:0;background:var(--grafite);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:20px;
+          padding:16px clamp(24px,4vw,60px);z-index:6}
+  .rodape .st{font-size:16px;color:#D8D1C9}
+  .rodape .st b{color:var(--laranja)}
+  .rodape .st.erro{color:#FFB4A9}
+  .rodape .st.ok{color:#9BE3B5}
+  .salvar{border:0;background:var(--laranja);color:var(--grafite);border-radius:13px;padding:14px 30px;font-size:18px;font-weight:750;cursor:pointer}
+  .salvar:disabled{opacity:.45;cursor:default}
+  @media (max-width:1000px){ .duas{grid-template-columns:1fr} .campos{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<header>
+  <div class="marca">
+    <img src="logo-conx-vendas.png" alt="Conx Vendas">
+    <div class="div"></div>
+    <h1>Área do gestor<span id="sub">Navegador Conx Vendas</span></h1>
+  </div>
+  <button class="sair" id="sair">Sair da área do gestor</button>
+</header>
+
+<main>
+  <section>
+    <h2 id="tSis"></h2>
+    <p class="ajuda">O que aparece no menu dos corretores, nesta ordem. Use <b>“Fica abaixo de”</b> para criar um subitem
+      (como a Carteira de leads abaixo do Omni). Marque <b>“Abrir ao entrar”</b> nos sistemas que precisam ficar ligados para receber notificações.</p>
+    <div id="sistemas"></div>
+    <button class="add" id="addSis"></button>
+  </section>
+
+  <div class="duas">
+    <section>
+      <h2 id="tAvisos"></h2>
+      <p class="ajuda">Frases da faixa escura na tela de Início. Uma por linha (até 10).</p>
+      <textarea id="avisos" rows="5"></textarea>
+    </section>
+    <section>
+      <h2 id="tAjuda"></h2>
+      <p class="ajuda">Com o número preenchido, o botão “Preciso de ajuda” abre a conversa no WhatsApp. Sem número, mostra a mensagem.</p>
+      <div class="campo" style="margin-bottom:12px"><label>WhatsApp do suporte (com 55 e DDD)</label><input type="text" id="zap" placeholder="5511999999999"></div>
+      <div class="campo"><label>Mensagem de ajuda</label><textarea id="msgAjuda" rows="3"></textarea></div>
+    </section>
+  </div>
+
+  <div class="duas">
+    <section>
+      <h2 id="tPessoas"></h2>
+      <p class="ajuda">Quem já entrou neste computador. Remova quem saiu da empresa.</p>
+      <div id="pessoas"></div>
+    </section>
+    <section>
+      <h2 id="tOutros"></h2>
+      <p class="ajuda">As alterações valem para <b>este computador</b>. Para levar para os outros: salve o arquivo aqui e abra-o na área do gestor
+        de cada computador (ou coloque-o na pasta do kit com o nome <b>config-escritorio.json</b> antes de instalar).</p>
+      <div class="linha-bts">
+        <button class="bt2" id="exportar"></button>
+        <button class="bt2" id="importar"></button>
+        <button class="bt2" id="restaurar"></button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="rodape">
+  <div class="st" id="status">Carregando...</div>
+  <button class="salvar" id="salvar" disabled>Salvar alterações</button>
+</div>
+
+<div class="modal" id="mConf" role="dialog" aria-modal="true">
+  <div class="caixa">
+    <h3 id="cTitulo"></h3>
+    <p id="cTexto"></p>
+    <label id="cOpcao" style="display:flex;align-items:center;gap:10px;justify-content:center;margin-top:16px;font-size:17px;cursor:pointer">
+      <input type="checkbox" id="cCheck" style="width:20px;height:20px;accent-color:#FF6600"> <span id="cOpTx"></span></label>
+    <div class="botoes"><button class="btn secundario" id="cNao">Cancelar</button><button class="btn primario" id="cSim">Confirmar</button></div>
+  </div>
+</div>
+
+<script src="comum.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+$('sub').textContent = 'Navegador Conx Vendas · versão ' + VERSAO;
+let ICONS = ['casa','nuvem','pessoas','play','conversa','sino','lista','globo','pasta','documento','calculadora','grafico','calendario','mapa','estrela','chave'];
+let sistemas = [];
+let alterado = false;
+
+$('tSis').innerHTML = ICONES.lista + 'Sistemas do menu';
+$('tAvisos').innerHTML = ICONES.sino + 'Avisos';
+$('tAjuda').innerHTML = ICONES.ajuda + 'Botão de ajuda';
+$('tPessoas').innerHTML = ICONES.pessoas + 'Corretores neste computador';
+$('tOutros').innerHTML = ICONES.trocar + 'Levar para outros computadores';
+$('addSis').innerHTML = ICONES.mais + 'Adicionar sistema';
+$('exportar').innerHTML = ICONES.abrir + 'Salvar configuração em arquivo';
+$('importar').innerHTML = ICONES.pasta + 'Abrir configuração de arquivo';
+$('restaurar').innerHTML = ICONES.atualizar + 'Voltar ao padrão';
+
+function status(t, tipo){ const s = $('status'); s.innerHTML = t; s.className = 'st' + (tipo ? ' ' + tipo : ''); }
+function marcar(){ alterado = true; $('salvar').disabled = false; status('Há alterações <b>não salvas</b>.'); }
+
+// ---------- sistemas ----------
+function ordenar(){
+  // principais na ordem atual, cada um seguido dos seus subitens
+  const r = [];
+  sistemas.filter(s => !s.pai).forEach(p => { r.push(p); sistemas.filter(s => s.pai === p.id).forEach(f => r.push(f)); });
+  sistemas.filter(s => s.pai && !sistemas.some(p => p.id === s.pai && !p.pai)).forEach(s => { s.pai = ''; r.push(s); });
+  sistemas = r;
+}
+function idDe(nome){
+  let b = nome.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30) || 'sistema';
+  let id = b, n = 2;
+  while (sistemas.some(s => s.id === id)) id = b + '-' + (n++);
+  return id;
+}
+function renderSis(){
+  ordenar();
+  const box = $('sistemas'); box.innerHTML = '';
+  sistemas.forEach((s, i) => {
+    const el = document.createElement('div');
+    el.className = 'sis' + (s.pai ? ' sub' : '');
+    const principais = sistemas.filter(x => !x.pai && x.id !== s.id);
+    const temFilhos = sistemas.some(x => x.pai === s.id);
+    el.innerHTML = `
+      <div class="previa">${ICONES[s.icone] || ICONES.globo}</div>
+      <div class="campos">
+        <div class="campo"><label>Nome no menu</label><input type="text" data-k="nome" maxlength="40"></div>
+        <div class="campo"><label>Descrição curta</label><input type="text" data-k="descricao" maxlength="60"></div>
+        <div class="campo largo"><label>Link (começa com https://)</label><input type="text" data-k="link" maxlength="600" spellcheck="false"></div>
+        <div class="campo"><label>Fica abaixo de</label><select data-k="pai" ${temFilhos ? 'disabled title="Este sistema já tem itens abaixo dele"' : ''}>
+          <option value="">— é um item principal —</option>
+          ${principais.map(p => `<option value="${esc(p.id)}">${esc(p.nome || '(sem nome)')}</option>`).join('')}
+        </select></div>
+        <div class="campo"><label>Ícone</label><div class="icones">${ICONS.map(ic => `<button type="button" data-ic="${ic}" title="${ic}" class="${ic === s.icone ? 'on' : ''}">${ICONES[ic] || ''}</button>`).join('')}</div></div>
+        <div class="opcoes">
+          <label><input type="checkbox" data-k="abrirAoEntrar"> Abrir ao entrar (fica ligado para receber notificações)</label>
+          <label><input type="checkbox" data-k="abrirFora"> Abrir fora, no Edge (se não funcionar dentro do Navegador Conx Vendas)</label>
+        </div>
+      </div>
+      <div class="ctrl">
+        <button title="Subir" data-m="-1" ${i === 0 ? 'disabled' : ''}>↑</button>
+        <button title="Descer" data-m="1" ${i === sistemas.length - 1 ? 'disabled' : ''}>↓</button>
+        <button title="Remover" class="rem">✕</button>
+      </div>`;
+    el.querySelectorAll('[data-k]').forEach(inp => {
+      const k = inp.dataset.k;
+      if (inp.type === 'checkbox') inp.checked = !!s[k]; else inp.value = s[k] || '';
+      inp.addEventListener(inp.tagName === 'SELECT' || inp.type === 'checkbox' ? 'change' : 'input', () => {
+        s[k] = inp.type === 'checkbox' ? inp.checked : inp.value;
+        if (k === 'link') inp.classList.toggle('invalido', !/^https:\/\/\S+\.\S+/i.test(inp.value.trim()));
+        marcar();
+        if (k === 'pai') renderSis();
+        if (k === 'nome') el.querySelector('.previa').title = inp.value;
+      });
+      if (k === 'link') inp.classList.toggle('invalido', !!s.link && !/^https:\/\/\S+\.\S+/i.test(s.link));
+    });
+    el.querySelectorAll('[data-ic]').forEach(b => b.onclick = () => { s.icone = b.dataset.ic; marcar(); renderSis(); });
+    el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => mover(s, +b.dataset.m));
+    el.querySelector('.rem').onclick = () => confirmar('Remover “' + (s.nome || 'sistema') + '”?',
+      temFilhos ? 'Os itens que ficam abaixo dele viram itens principais.' : 'Ele some do menu dos corretores depois que você salvar.', null,
+      () => { sistemas.forEach(x => { if (x.pai === s.id) x.pai = ''; }); sistemas = sistemas.filter(x => x !== s); marcar(); renderSis(); });
+    box.appendChild(el);
+  });
+}
+function mover(s, dir){
+  // move dentro do mesmo grupo (principais entre si, subitens dentro do mesmo pai)
+  const grupo = sistemas.filter(x => (x.pai || '') === (s.pai || ''));
+  const i = grupo.indexOf(s), j = i + dir;
+  if (j < 0 || j >= grupo.length) return;
+  const a = sistemas.indexOf(grupo[i]), b = sistemas.indexOf(grupo[j]);
+  [sistemas[a], sistemas[b]] = [sistemas[b], sistemas[a]];
+  marcar(); renderSis();
+}
+$('addSis').onclick = () => {
+  sistemas.push({id: idDe('novo-sistema'), nome:'', descricao:'', icone:'globo', link:'https://', pai:'', abrirFora:false, abrirAoEntrar:false});
+  marcar(); renderSis();
+  const ult = $('sistemas').lastElementChild; ult.scrollIntoView({behavior:'smooth', block:'center'}); ult.querySelector('input').focus();
+};
+
+// ---------- corretores ----------
+function renderPessoas(lista){
+  const box = $('pessoas'); box.innerHTML = '';
+  if (!lista.length) { box.innerHTML = '<div class="vazio">Ninguém entrou neste computador ainda.</div>'; return; }
+  lista.forEach(p => {
+    const el = document.createElement('div'); el.className = 'pessoa';
+    const d = p.ultimo ? new Date(p.ultimo) : null;
+    el.innerHTML = `<div class="av">${esc(iniciais(p.nome))}</div><div class="nm"></div><button>Remover</button>`;
+    el.querySelector('.nm').innerHTML = esc(p.nome) + (d && !isNaN(d) ? `<small>Último acesso: ${d.toLocaleDateString('pt-BR')} às ${d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</small>` : '');
+    el.querySelector('button').onclick = () => confirmar('Remover ' + p.nome + '?', 'O nome sai da tela de entrada deste computador. A pasta de arquivos dele continua na área de trabalho.',
+      'Apagar também os logins e o WhatsApp salvos dele neste computador',
+      apagar => enviar({acao:'adminRemover', nome:p.nome, apagarDados:apagar}));
+    box.appendChild(el);
+  });
+}
+
+// ---------- confirmação ----------
+let aoConfirmar = null;
+function confirmar(titulo, texto, opcao, fn){
+  $('cTitulo').textContent = titulo; $('cTexto').textContent = texto;
+  $('cOpcao').style.display = opcao ? 'flex' : 'none'; $('cOpTx').textContent = opcao || ''; $('cCheck').checked = false;
+  aoConfirmar = fn; $('mConf').classList.add('aberto'); $('cNao').focus();
+}
+$('cNao').onclick = () => $('mConf').classList.remove('aberto');
+$('cSim').onclick = () => { $('mConf').classList.remove('aberto'); if (aoConfirmar) aoConfirmar($('cCheck').checked); };
+
+// ---------- salvar e outros ----------
+['avisos','zap','msgAjuda'].forEach(id => $(id).addEventListener('input', marcar));
+function montar(){
+  return {
+    sistemas: sistemas.map(s => ({id:s.id, nome:(s.nome||'').trim(), descricao:(s.descricao||'').trim(), icone:s.icone, link:(s.link||'').trim(),
+                                  pai:s.pai||'', abrirFora:!!s.abrirFora, abrirAoEntrar:!!s.abrirAoEntrar})),
+    avisos: $('avisos').value.split('\n').map(x => x.trim()).filter(Boolean).slice(0,10),
+    whatsappSuporte: $('zap').value.replace(/\D/g,''),
+    mensagemAjuda: $('msgAjuda').value.trim()
+  };
+}
+$('salvar').onclick = () => {
+  const ruim = sistemas.find(s => !(s.nome||'').trim() || !/^https:\/\/\S+\.\S+/i.test((s.link||'').trim()));
+  if (ruim) { status('Confira o sistema “' + esc(ruim.nome || 'sem nome') + '”: precisa de nome e de um link começando com https://', 'erro'); return; }
+  status('Salvando...');
+  enviar({acao:'adminSalvar', config: montar()});
+};
+$('exportar').onclick = () => {
+  if (alterado) { status('Salve as alterações antes de levar para outros computadores.', 'erro'); return; }
+  enviar({acao:'adminExportar'});
+};
+$('importar').onclick = () => confirmar('Abrir configuração de arquivo?', 'A configuração deste computador será substituída pela do arquivo.', null, () => enviar({acao:'adminImportar'}));
+$('restaurar').onclick = () => confirmar('Voltar ao padrão?', 'Os sistemas, avisos e ajuda voltam a ser os da instalação.', null, () => enviar({acao:'adminRestaurar'}));
+$('sair').onclick = () => {
+  if (alterado) confirmar('Sair sem salvar?', 'As alterações feitas agora serão perdidas.', null, () => enviar({acao:'adminSair'}));
+  else enviar({acao:'adminSair'});
+};
+
+function carregar(m){
+  const c = m.config || {};
+  if (m.icones && m.icones.length) ICONS = m.icones;
+  sistemas = (c.sistemas || []).map(s => Object.assign({}, s));
+  $('avisos').value = (c.avisos || []).join('\n');
+  $('zap').value = c.whatsappSuporte || '';
+  $('msgAjuda').value = c.mensagemAjuda || '';
+  renderSis();
+  renderPessoas(m.perfis || []);
+  alterado = false; $('salvar').disabled = true;
+}
+aoReceber(m => {
+  if (!m) return;
+  if (m.tipo === 'adminDados') { carregar(m); if (!/Salvo|import/i.test($('status').textContent)) status('Tudo em dia. As alterações valem a partir da próxima entrada de cada corretor.'); }
+  if (m.tipo === 'adminSalvo') status('Salvo! Vale a partir da próxima vez que cada corretor entrar.', 'ok');
+  if (m.tipo === 'adminInfo') status(esc(m.msg), 'ok');
+  if (m.tipo === 'adminErro') status(esc(m.msg), 'erro');
+});
+enviar({acao:'adminDados'});
+</script>
+</body>
+</html>

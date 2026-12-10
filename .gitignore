@@ -1,0 +1,5 @@
+# componentes baixados do NuGet na instalação
+kit/componentes/
+# pacotes gerados
+dist/
+*.zip

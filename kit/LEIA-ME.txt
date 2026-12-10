@@ -1,0 +1,129 @@
+﻿NAVEGADOR CONX VENDAS  -  versão 1.0.1
+Guia de instalação, gestor e teste (Windows 11 Home)
+==================================================================
+
+NOVIDADES DA 1.0.1
+- Novo nome: "Navegador Conx Vendas" (antes "Portal do Corretor").
+- Ícone com o logo da Conx Vendas.
+- A versão aparece no canto da tela de entrada, no menu e na Área do
+  gestor. Use esse número para saber se um computador está atualizado.
+- O atalho do menu Iniciar agora se chama "Navegador Conx Vendas". O
+  atalho antigo é removido. Se o ícone antigo estava fixado na barra de
+  tarefas, desafixe e fixe de novo.
+
+HISTÓRICO
+
+Instalação (desde a 3.3)
+- Logo no início o instalador pergunta: "Criar usuário corporativo? (S/N)"
+  S = computador compartilhado do escritório: cria a conta "Corretor",
+      abre o Navegador Conx Vendas sozinho, organiza a área de trabalho e pode entrar
+      direto ao ligar (como antes).
+  N = computador pessoal ou sem conta nova: o Navegador Conx Vendas fica na conta de
+      quem está logado. Nada é criado e a área de trabalho não é mexida.
+      O instalador pergunta se o Navegador Conx Vendas deve abrir sozinho ao entrar.
+- No final, o instalador avisa se o "Controle Inteligente de
+  Aplicativos" do Windows está ligado (ele bloqueia o Navegador Conx Vendas) e abre a
+  tela para desligar.
+
+NOVIDADE DA 3.2
+- Guia em vídeo: na tela "Quem está usando?", o botão "Primeiro acesso?
+  Veja esse guia" abre o vídeo de primeiro acesso dentro do próprio
+  Navegador Conx Vendas, com botão grande de Fechar e "Assistir de novo" no final.
+- Para trocar o vídeo: substitua o arquivo
+  programa\app\guia\primeiro-acesso.mp4 no kit (mesmo nome, formato MP4)
+  e rode o 1-INSTALAR.bat nos computadores.
+- Os nomes e links que você já mudou na Área do gestor continuam.
+
+NOVIDADES DA 3.1
+- Navegador: item "Navegador" no menu. Abre uma barra com abas (cada uma
+  com X para fechar), "+ Nova aba" e um campo para digitar um site ou
+  pesquisar. Janelas que os sistemas abrem também viram abas ali.
+- Omni de Leads: abre sozinho, em segundo plano, assim que o corretor
+  entra, para os leads chegarem mesmo com ele em outro sistema. A bolinha
+  verde no menu mostra que ele está ligado. "Carteira de leads" fica logo
+  abaixo dele.
+- Nome na empresa: na primeira vez, o corretor digita só o nome pelo qual
+  é chamado (ex.: Beto). Sem sobrenome.
+- Área do gestor: link discreto no canto da tela de entrada.
+- O WhatsApp continua conectado ao trocar de corretor (correção da 3.0.1).
+
+
+INSTALAÇÃO (cerca de 5 minutos por computador)
+------------------------------------------------------------------
+1. Copie a pasta "Navegador-Conx-Vendas" inteira para o computador (extraia o ZIP).
+2. Entre na conta de ADMINISTRADOR.
+3. Dois cliques em 1-INSTALAR.bat > "Sim".
+4. Reinicie o computador.
+Na primeira instalação precisa de internet. Depois, copie o kit com a
+pasta "componentes" e os próximos computadores não baixam nada.
+Quem já tem a 3.0: rode o 1-INSTALAR.bat de novo. Nomes, arquivos,
+logins e WhatsApp continuam.
+
+
+ÁREA DO GESTOR
+------------------------------------------------------------------
+Na tela "Quem está usando?", clique em "Área do gestor" (canto inferior
+direito). Usuário: Conx Vendas. A senha é a que você definiu.
+
+O que dá para fazer:
+- Sistemas do menu: mudar nome, descrição, link e ícone; mudar a ordem;
+  colocar um item abaixo de outro ("Fica abaixo de"); marcar "Abrir ao
+  entrar" (fica ligado para notificações) ou "Abrir fora, no Edge";
+  adicionar e remover sistemas.
+- Avisos da tela de Início.
+- WhatsApp e mensagem do botão "Preciso de ajuda".
+- Remover corretores que saíram (e, se quiser, apagar os logins deles).
+- Levar a configuração para outros computadores.
+
+As alterações valem a partir da próxima vez que cada corretor entrar.
+
+LEVAR A CONFIGURAÇÃO PARA TODOS OS COMPUTADORES
+Opção A: na área do gestor, "Salvar configuração em arquivo" > grave no
+pendrive. Em cada computador: área do gestor > "Abrir configuração de
+arquivo".
+Opção B: salve o arquivo com o nome config-escritorio.json dentro da
+pasta do kit (ao lado do 1-INSTALAR.bat). Toda instalação a partir desse
+kit já sai configurada.
+
+TROCAR A SENHA DO GESTOR
+Rode TROCAR-SENHA-GESTOR.bat como administrador do Windows, em cada
+computador. Recomendo trocar a senha inicial.
+
+SEGURANÇA, COM FRANQUEZA
+A senha impede que um corretor curioso mexa no menu pelo Navegador Conx Vendas. Não é
+um cofre: alguém com conhecimento técnico e acesso ao computador
+consegue alterar os arquivos de configuração. Para o uso no escritório,
+é suficiente.
+
+
+ROTEIRO DE TESTE DA 3.1
+------------------------------------------------------------------
+[ ] Primeira vez: digitar só o nome na empresa (ex.: Beto) e entrar
+[ ] Omni de Leads aparece com bolinha verde; ao clicar, já está carregado
+[ ] Chega uma notificação de lead com você em OUTRO sistema
+[ ] Carteira de leads abre na lista de leads
+[ ] Navegador: abrir, pesquisar algo, abrir "+ Nova aba", trocar de aba,
+    fechar uma aba no X
+[ ] Um link do Sigavi ou do Omni que abre "nova janela" vira aba no
+    Navegador
+[ ] Área do gestor: entrar, mudar um aviso, salvar, sair, entrar como
+    corretor e conferir o aviso novo na tela de Início
+[ ] Trocar de corretor e voltar: WhatsApp continua conectado
+
+Se der erro, me mande uma foto da tela e estes arquivos:
+- C:\PortalConx\instalacao.log  (instalação)
+- C:\Users\Corretor\AppData\Local\PortalConx\registro.log  (uso)
+
+
+DESINSTALAR
+------------------------------------------------------------------
+Conta de administrador > DESINSTALAR.bat. Usuário Corretor, arquivos e
+logins são mantidos.
+
+
+IMPORTANTE
+------------------------------------------------------------------
+- Sem senha de corretor, um corretor consegue entrar no nome de outro.
+  Combine com a equipe que cada um usa só o próprio nome.
+- Ao sair da mesa, clicar em "Trocar de corretor".
+- Arquivos ficam em Área de trabalho > Arquivos dos Corretores.

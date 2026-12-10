@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Menu · Navegador Conx Vendas</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  body{background:var(--menu);border-right:1px solid var(--linha);display:flex;flex-direction:column;height:100vh;overflow:hidden}
+
+  .topo{padding:22px 22px 16px}
+  .topo img{height:46px;display:block}
+  .topo .sub{font-size:14px;color:var(--grafite-2);margin-top:6px;letter-spacing:.02em}
+  .topo .ver{font-size:12px;color:#9A9087;margin-top:1px}
+
+  .usuario{margin:0 14px 10px;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid var(--linha);
+           display:flex;align-items:center;gap:12px}
+  .usuario .av{width:44px;height:44px;border-radius:50%;background:var(--laranja-suave);color:var(--laranja-texto);
+               display:grid;place-items:center;font-weight:700;font-size:17px;flex-shrink:0}
+  .usuario .ola{font-size:13px;color:var(--grafite-2)}
+  .usuario .nm{font-size:17px;font-weight:650;line-height:1.2;word-break:break-word}
+
+  .lista{flex:1;overflow-y:auto;padding:4px 12px 8px}
+  .lista::-webkit-scrollbar{width:8px}
+  .lista::-webkit-scrollbar-thumb{background:#E0D7CB;border-radius:8px}
+  .rotulo{font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8A8178;margin:14px 10px 6px}
+
+  .item{width:100%;display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:14px;border:0;background:transparent;
+        cursor:pointer;text-align:left;position:relative;margin-bottom:2px;transition:background .15s}
+  .item:hover{background:#F1EBE3}
+  .item:focus-visible{outline:3px solid var(--laranja);outline-offset:1px}
+  .item .ic{width:40px;height:40px;border-radius:12px;background:#fff;border:1px solid var(--linha);color:var(--grafite-2);
+            display:grid;place-items:center;flex-shrink:0;transition:all .15s}
+  .item .ic svg{width:22px;height:22px}
+  .item .tx{font-size:18px;font-weight:600;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item.ativo{background:#fff;box-shadow:0 1px 2px rgba(31,31,31,.05),0 6px 16px rgba(87,81,75,.08)}
+  .item.ativo::before{content:"";position:absolute;left:-12px;top:10px;bottom:10px;width:5px;border-radius:0 5px 5px 0;background:var(--laranja)}
+  .item.ativo .ic{background:var(--laranja-suave);border-color:var(--laranja-suave);color:var(--laranja-texto)}
+  .item .carga{width:16px;height:16px;border-radius:50%;border:2.5px solid var(--laranja-suave);border-top-color:var(--laranja);
+               animation:gira .9s linear infinite;display:none;flex-shrink:0}
+  .item.carregando .carga{display:block}
+  @keyframes gira{to{transform:rotate(360deg)}}
+  .item .x{width:34px;height:34px;border-radius:10px;border:0;background:transparent;color:var(--grafite-2);display:grid;place-items:center;cursor:pointer;flex-shrink:0}
+  .item .x:hover{background:#E9E1D6;color:var(--grafite)}
+  .item .x svg{width:18px;height:18px}
+  .item.sub{padding-left:26px}
+  .item.sub .ic{width:32px;height:32px;border-radius:10px}
+  .item.sub .ic svg{width:18px;height:18px}
+  .item.sub .tx{font-size:16px;font-weight:550}
+  .item.sub::after{content:"";position:absolute;left:14px;top:-4px;height:50%;width:9px;border-left:2px solid #DDD3C6;border-bottom:2px solid #DDD3C6;border-bottom-left-radius:8px}
+  .item .badge{min-width:26px;height:26px;padding:0 8px;border-radius:13px;background:var(--grafite);color:#fff;font-size:14px;font-weight:700;
+               display:none;align-items:center;justify-content:center;flex-shrink:0}
+  .item .badge.on{display:flex}
+  .item .pulso{width:10px;height:10px;border-radius:50%;background:#2E9E5B;box-shadow:0 0 0 0 rgba(46,158,91,.5);animation:pulso 2s infinite;flex-shrink:0;display:none}
+  .item.vivo .pulso{display:block}
+  @keyframes pulso{70%{box-shadow:0 0 0 8px rgba(46,158,91,0)}100%{box-shadow:0 0 0 0 rgba(46,158,91,0)}}
+
+  .ferramentas{padding:10px 12px;border-top:1px solid var(--linha);display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .ferr{border:1px solid var(--linha);background:#fff;border-radius:12px;padding:8px 2px 7px;cursor:pointer;
+        display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12.5px;font-weight:600;color:var(--grafite-2)}
+  .ferr svg{width:20px;height:20px;color:var(--grafite)}
+  .ferr .aa{font-size:17px;font-weight:750;line-height:20px;color:var(--grafite)}
+  .ferr:hover{border-color:#F3C9A8}
+  .ferr:disabled{opacity:.4;cursor:default}
+  .ferr:focus-visible{outline:3px solid var(--laranja)}
+
+  .rodape{padding:8px 14px 16px;display:flex;flex-direction:column;gap:8px}
+  .acao{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:0;cursor:pointer;font-size:17px;font-weight:650;text-align:left}
+  .acao svg{width:22px;height:22px;flex-shrink:0}
+  .acao.ajuda{background:var(--grafite);color:#fff}
+  .acao.ajuda svg{color:var(--laranja)}
+  .acao.trocar{background:transparent;border:2px dashed #D9CFC2;color:var(--grafite-2)}
+  .acao:focus-visible{outline:3px solid var(--laranja);outline-offset:2px}
+
+  .toast{position:fixed;left:12px;right:12px;bottom:12px;background:var(--grafite);color:#fff;border-radius:14px;padding:14px 16px;
+         font-size:15px;line-height:1.35;box-shadow:0 12px 30px rgba(0,0,0,.25);transform:translateY(20px);opacity:0;visibility:hidden;transition:all .3s;z-index:5}
+  .toast.on{transform:none;opacity:1;visibility:visible}
+  .toast b{color:var(--laranja)}
+
+  .confirmar{position:fixed;inset:0;background:rgba(251,248,244,.97);display:none;flex-direction:column;justify-content:center;padding:24px;gap:14px;z-index:10;text-align:center}
+  .confirmar.on{display:flex}
+  .confirmar h3{font-size:24px;font-weight:650;line-height:1.25}
+  .confirmar p{font-size:16px;color:var(--grafite-2);line-height:1.4}
+  .confirmar .btn{width:100%;font-size:19px;padding:14px}
+
+  @media (max-height:820px){
+    .topo{padding:14px 20px 8px}.topo img{height:36px}.topo .sub{font-size:13px;margin-top:3px}
+    .usuario{padding:8px 12px;margin-bottom:4px}.usuario .av{width:38px;height:38px;font-size:15px}
+    .item{padding:5px 10px}.item .ic{width:34px;height:34px;border-radius:10px}.item .ic svg{width:19px;height:19px}
+    .item .tx{font-size:17px}
+    .rotulo{margin:8px 10px 3px;font-size:11.5px}
+    .acao{padding:9px 14px;font-size:16px}
+    .rodape{padding:6px 12px 10px;gap:6px}
+    .ferramentas{padding:8px 12px}
+  }
+</style>
+</head>
+<body>
+  <div class="topo">
+    <img src="logo-conx-vendas.png" alt="Conx Vendas">
+    <div class="sub">Navegador Conx Vendas</div>
+    <div class="ver" id="ver"></div>
+  </div>
+
+  <div class="usuario">
+    <div class="av" id="av"></div>
+    <div><div class="ola">Olá,</div><div class="nm" id="nm"></div></div>
+  </div>
+
+  <div class="lista">
+    <div id="fixos"></div>
+  </div>
+
+  <div class="ferramentas">
+    <button class="ferr" id="btVoltar" disabled title="Voltar uma página"></button>
+    <button class="ferr" id="btAtualizar" title="Recarregar a página"></button>
+    <button class="ferr" id="btMenos" title="Diminuir a letra"><span class="aa">A−</span>Letra</button>
+    <button class="ferr" id="btMais" title="Aumentar a letra"><span class="aa">A+</span>Letra</button>
+  </div>
+
+  <div class="rodape">
+    <button class="acao ajuda" id="btAjuda"></button>
+    <button class="acao trocar" id="btTrocar"></button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="confirmar" id="confirmar">
+    <h3>Trocar de corretor?</h3>
+    <p>Tudo o que está aberto será fechado. Seus logins continuam salvos.</p>
+    <button class="btn primario" id="simTrocar">Sim, trocar</button>
+    <button class="btn secundario" id="naoTrocar">Cancelar</button>
+  </div>
+
+<script src="comum.js"></script>
+<script>
+document.getElementById('ver').textContent = 'versão ' + VERSAO;
+const NOME = nomeDaUrl();
+document.getElementById('nm').textContent = NOME || 'Corretor';
+document.getElementById('av').textContent = iniciais(NOME) || 'C';
+
+const fixos = document.getElementById('fixos');
+const itens = {};
+
+function criarItem(id, titulo, icone, aoClicar){
+  const b = document.createElement('div');
+  b.className = 'item';
+  b.setAttribute('role','button');
+  b.tabIndex = 0;
+  b.innerHTML = `<span class="ic">${ICONES[icone] || ICONES.globo}</span><span class="tx"></span><span class="pulso" title="Aberto, recebendo notificações"></span><span class="carga"></span><span class="badge"></span>`;
+  b.querySelector('.tx').textContent = titulo;
+  b.title = titulo;
+  b.addEventListener('click', aoClicar);
+  b.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); aoClicar(); } });
+  itens[id] = b;
+  return b;
+}
+function rotulo(t){ const r = document.createElement('div'); r.className = 'rotulo'; r.textContent = t; fixos.appendChild(r); }
+
+fixos.appendChild(criarItem('inicio', 'Início', 'inicio', () => enviar({acao:'abrir', id:'inicio'})));
+rotulo('Sistemas');
+sistemasOrdenados().forEach(s => {
+  const el = criarItem(s.id, s.nome, s.icone, () => enviar({acao:'abrir', id:s.id}));
+  if (s.pai) el.classList.add('sub');
+  if (s.abrirAoEntrar && !s.abrirFora) el.classList.add('vivo');
+  fixos.appendChild(el);
+});
+rotulo('Internet e documentos');
+fixos.appendChild(criarItem('navegador', 'Navegador', 'globo', () => enviar({acao:'navegador'})));
+fixos.appendChild(criarItem('arquivos', 'Meus arquivos', 'pasta', () => enviar({acao:'abrir', id:'arquivos'})));
+
+// ferramentas
+const btVoltar = document.getElementById('btVoltar');
+btVoltar.innerHTML = ICONES.voltar + '<span>Voltar</span>';
+btVoltar.onclick = () => enviar({acao:'voltar'});
+const btAtualizar = document.getElementById('btAtualizar');
+btAtualizar.innerHTML = ICONES.atualizar + '<span>Atualizar</span>';
+btAtualizar.onclick = () => enviar({acao:'recarregar'});
+document.getElementById('btMais').onclick  = () => enviar({acao:'zoom', delta: 0.1});
+document.getElementById('btMenos').onclick = () => enviar({acao:'zoom', delta:-0.1});
+
+// ajuda
+const btAjuda = document.getElementById('btAjuda');
+btAjuda.innerHTML = ICONES.ajuda + 'Preciso de ajuda';
+btAjuda.onclick = () => enviar({acao:'ajuda'});
+
+// trocar de corretor
+const conf = document.getElementById('confirmar');
+const btTrocar = document.getElementById('btTrocar');
+btTrocar.innerHTML = ICONES.trocar + 'Trocar de corretor';
+btTrocar.onclick = () => { conf.classList.add('on'); document.getElementById('naoTrocar').focus(); };
+document.getElementById('naoTrocar').onclick = () => conf.classList.remove('on');
+document.getElementById('simTrocar').onclick = () => enviar({acao:'trocar'});
+
+// avisos do aplicativo
+let ativo = 'inicio';
+function marcarAtivo(id){
+  ativo = id;
+  Object.entries(itens).forEach(([k, el]) => el.classList.toggle('ativo', k === id));
+  if (itens[id]) itens[id].scrollIntoView({block:'nearest'});
+}
+let toastTimer;
+function toast(html){
+  const t = document.getElementById('toast');
+  t.innerHTML = html; t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 6000);
+}
+aoReceber(m => {
+  if (!m || !m.tipo) return;
+  switch (m.tipo) {
+    case 'ativo': marcarAtivo(m.id); break;
+    case 'navegador': {
+      const bd = itens.navegador && itens.navegador.querySelector('.badge');
+      if (bd) { bd.textContent = m.qtd; bd.classList.toggle('on', m.qtd > 0); bd.title = m.qtd + (m.qtd === 1 ? ' aba aberta' : ' abas abertas'); }
+      break;
+    }
+    case 'aviso': toast(esc(m.msg)); break;
+    case 'carregando':
+      if (itens[m.id]) itens[m.id].classList.toggle('carregando', !!m.sim);
+      break;
+    case 'voltar': btVoltar.disabled = !m.pode; break;
+    case 'zoom': toast('Tamanho da letra: <b>' + esc(m.pct) + '%</b>'); break;
+    case 'download': toast('Baixando <b>' + esc(m.arquivo || 'arquivo') + '</b>.<br>Ele vai aparecer em <b>Meus arquivos</b>.'); break;
+  }
+});
+marcarAtivo('inicio');
+</script>
+</body>
+</html>

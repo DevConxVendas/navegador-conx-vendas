@@ -1,0 +1,1202 @@
+﻿﻿// =====================================================================
+//  NAVEGADOR CONX VENDAS (versão 1.0.1) - aplicativo do corretor
+//  Janela única: menu lateral + sistemas, navegador com abas e arquivos
+//  abertos dentro do aplicativo.
+//
+//  Compilado no próprio computador pelo instalador, com o compilador
+//  que já vem no Windows (.NET Framework 4.x, C# 5).
+//  Motor dos sites: Microsoft Edge WebView2 (já vem no Windows 11).
+//
+//  Modos:
+//    PortalConxVendas.exe                  -> tela "Quem está usando?" (+ área do gestor)
+//    PortalConxVendas.exe --perfil "Nome"  -> portal do corretor
+// =====================================================================
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Web.Script.Serialization;
+using System.Windows.Forms;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.WinForms;
+
+[assembly: AssemblyTitle("Navegador Conx Vendas")]
+[assembly: AssemblyDescription("Navegador Conx Vendas")]
+[assembly: AssemblyProduct("Navegador Conx Vendas")]
+[assembly: AssemblyCompany("Conx Vendas")]
+[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyFileVersion("1.0.1.0")]
+
+namespace PortalConx
+{
+    static class Programa
+    {
+        public const string Raiz = @"C:\PortalConx";
+        public const string Host = "portal.conx";
+        public const string Origem = "https://portal.conx/";
+        public const string PaginaInicialWeb = "https://www.google.com/";
+        public static readonly Color CorFundo = Color.FromArgb(246, 242, 236);
+        public static readonly JavaScriptSerializer Json = new JavaScriptSerializer();
+        static Mutex mutex;
+
+        public static string PastaApp { get { return Path.Combine(Raiz, "app"); } }
+        public static string PastaDados { get { return Path.Combine(Raiz, "dados"); } }
+        public static string PastaLocal
+        {
+            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PortalConx"); }
+        }
+
+        [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
+        [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+        [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int cmd);
+        [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+
+        [STAThread]
+        static void Main(string[] args)
+        {
+            try { SetProcessDPIAware(); } catch { }
+            Json.MaxJsonLength = 8 * 1024 * 1024;
+            Application.EnableVisualStyles();
+            Application.SetCompatibleTextRenderingDefault(false);
+            Application.ThreadException += delegate(object s, ThreadExceptionEventArgs e) { Erro(e.Exception); };
+            AppDomain.CurrentDomain.UnhandledException += delegate(object s, UnhandledExceptionEventArgs e) { Erro(e.ExceptionObject as Exception); };
+
+            string nome = null;
+            bool reinicio = false;
+            for (int i = 0; i < args.Length; i++)
+            {
+                if (args[i] == "--perfil" && i + 1 < args.Length) nome = args[i + 1];
+                if (args[i] == "--reinicio") reinicio = true;
+            }
+
+            bool dono;
+            mutex = new Mutex(false, "Local\\PortalConx");
+            try { dono = mutex.WaitOne(reinicio ? 20000 : 0); }
+            catch (AbandonedMutexException) { dono = true; }
+            if (!dono) { TrazerParaFrente(); return; }
+
+            try
+            {
+                try { CoreWebView2Environment.GetAvailableBrowserVersionString(); }
+                catch (Exception)
+                {
+                    MessageBox.Show("Falta o componente Microsoft Edge WebView2 neste computador.\n\n" +
+                        "Peça ao responsável para rodar o instalador do Navegador Conx Vendas novamente.",
+                        "Navegador Conx Vendas", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                if (nome != null) nome = Nomes.Limpar(nome);
+                Form f;
+                if (string.IsNullOrEmpty(nome) || nome.Replace(" ", "").Length < 2) f = new FormEntrada();
+                else f = new FormPrincipal(nome);
+                Application.Run(f);
+            }
+            finally
+            {
+                try { mutex.ReleaseMutex(); } catch { }
+            }
+        }
+
+        public static void Reiniciar(string nome)
+        {
+            string a = "--reinicio";
+            if (!string.IsNullOrEmpty(nome)) a += " --perfil \"" + nome.Replace("\"", "") + "\"";
+            try { mutex.ReleaseMutex(); } catch { }
+            Process.Start(Application.ExecutablePath, a);
+            Application.Exit();
+        }
+
+        static void TrazerParaFrente()
+        {
+            try
+            {
+                Process atual = Process.GetCurrentProcess();
+                foreach (Process p in Process.GetProcessesByName(atual.ProcessName))
+                {
+                    if (p.Id == atual.Id || p.MainWindowHandle == IntPtr.Zero) continue;
+                    if (IsIconic(p.MainWindowHandle)) ShowWindow(p.MainWindowHandle, 9);
+                    SetForegroundWindow(p.MainWindowHandle);
+                    break;
+                }
+            }
+            catch { }
+        }
+
+        public static void Registrar(string msg)
+        {
+            try
+            {
+                Directory.CreateDirectory(PastaLocal);
+                File.AppendAllText(Path.Combine(PastaLocal, "registro.log"),
+                    DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + msg + Environment.NewLine, Encoding.UTF8);
+            }
+            catch { }
+        }
+
+        public static void Erro(Exception ex)
+        {
+            Registrar("ERRO: " + (ex == null ? "(desconhecido)" : ex.ToString()));
+            try
+            {
+                MessageBox.Show("Algo deu errado no Navegador Conx Vendas.\n\nFeche e abra de novo. Se continuar, chame o suporte.\n\n" +
+                    (ex == null ? "" : ex.Message), "Navegador Conx Vendas", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            catch { }
+        }
+
+        public static void Icone(Form f)
+        {
+            try { f.Icon = new Icon(Path.Combine(Raiz, "conx.ico")); } catch { }
+        }
+
+        public static async Task<CoreWebView2Environment> Ambiente(string pasta)
+        {
+            Directory.CreateDirectory(pasta);
+            CoreWebView2EnvironmentOptions op = new CoreWebView2EnvironmentOptions();
+            op.Language = "pt-BR";
+            // sistemas em segundo plano (Omni de Leads, WhatsApp) continuam recebendo notificações
+            op.AdditionalBrowserArguments = "--disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows";
+            return await CoreWebView2Environment.CreateAsync(null, pasta, op);
+        }
+
+        // páginas do próprio portal: recebem a configuração antes de carregar
+        public static async Task PrepararInterno(CoreWebView2 c)
+        {
+            c.SetVirtualHostNameToFolderMapping(Host, PastaApp, CoreWebView2HostResourceAccessKind.Allow);
+            c.Settings.AreDevToolsEnabled = false;
+            c.Settings.AreDefaultContextMenusEnabled = false;
+            c.Settings.IsZoomControlEnabled = false;
+            c.Settings.IsStatusBarEnabled = false;
+            await c.AddScriptToExecuteOnDocumentCreatedAsync(
+                "if (location.origin === 'https://portal.conx') { window.CONFIG = " + Config.Texto() + "; }");
+        }
+
+        public static Dictionary<string, object> Ler(CoreWebView2WebMessageReceivedEventArgs e)
+        {
+            try { return Json.Deserialize<Dictionary<string, object>>(e.WebMessageAsJson); }
+            catch { return null; }
+        }
+
+        public static string S(Dictionary<string, object> d, string k)
+        {
+            object v;
+            if (d != null && d.TryGetValue(k, out v) && v != null) return Convert.ToString(v, CultureInfo.InvariantCulture);
+            return "";
+        }
+
+        public static bool B(Dictionary<string, object> d, string k)
+        {
+            object v;
+            if (d == null || !d.TryGetValue(k, out v) || v == null) return false;
+            if (v is bool) return (bool)v;
+            return Convert.ToString(v, CultureInfo.InvariantCulture).ToLowerInvariant() == "true";
+        }
+
+        public static bool Interno(CoreWebView2WebMessageReceivedEventArgs e)
+        {
+            return e.Source != null && e.Source.StartsWith(Origem, StringComparison.OrdinalIgnoreCase);
+        }
+
+        public static void Responder(object s, object msg)
+        {
+            CoreWebView2 c = s as CoreWebView2;
+            try { if (c != null) c.PostWebMessageAsJson(Json.Serialize(msg)); } catch { }
+        }
+    }
+
+    // ------------------------------------------------------------------
+    //  Configuração do escritório (sistemas, avisos, ajuda)
+    //  padrão: app\config-padrao.json | editada pelo gestor: dados\config.json
+    // ------------------------------------------------------------------
+    static class Config
+    {
+        static string Editada { get { return Path.Combine(Programa.PastaDados, "config.json"); } }
+        static string Padrao { get { return Path.Combine(Programa.PastaApp, "config-padrao.json"); } }
+
+        public static readonly string[] Icones = { "casa", "nuvem", "pessoas", "play", "conversa", "sino", "lista",
+            "globo", "pasta", "documento", "calculadora", "grafico", "calendario", "mapa", "estrela", "chave" };
+        static readonly string[] Reservados = { "inicio", "arquivos", "navegador" };
+
+        public static Dictionary<string, object> Ler()
+        {
+            foreach (string arq in new[] { Editada, Padrao })
+            {
+                try
+                {
+                    if (!File.Exists(arq)) continue;
+                    var d = Programa.Json.Deserialize<Dictionary<string, object>>(File.ReadAllText(arq, Encoding.UTF8));
+                    string erro;
+                    var limpo = Validar(d, out erro);
+                    if (limpo != null) return limpo;
+                    Programa.Registrar("config inválida em " + arq + ": " + erro);
+                }
+                catch (Exception ex) { Programa.Registrar("config " + arq + ": " + ex.Message); }
+            }
+            var vazio = new Dictionary<string, object>();
+            vazio["sistemas"] = new List<object>();
+            vazio["avisos"] = new List<object>();
+            vazio["whatsappSuporte"] = "";
+            vazio["mensagemAjuda"] = "Chame a coordenação ou o responsável pelo suporte.";
+            return vazio;
+        }
+
+        public static string Texto() { return Programa.Json.Serialize(Ler()); }
+
+        public static List<Dictionary<string, object>> Sistemas(Dictionary<string, object> cfg)
+        {
+            var r = new List<Dictionary<string, object>>();
+            object v;
+            if (cfg != null && cfg.TryGetValue("sistemas", out v) && v is System.Collections.IEnumerable)
+                foreach (object o in (System.Collections.IEnumerable)v)
+                {
+                    var d = o as Dictionary<string, object>;
+                    if (d != null) r.Add(d);
+                }
+            return r;
+        }
+
+        public static Dictionary<string, object> Sistema(Dictionary<string, object> cfg, string id)
+        {
+            return Sistemas(cfg).FirstOrDefault(x => Programa.S(x, "id") == id);
+        }
+
+        static string Corta(string s, int max) { s = (s ?? "").Trim(); return s.Length > max ? s.Substring(0, max) : s; }
+
+        // confere tudo o que o gestor mandou antes de gravar
+        public static Dictionary<string, object> Validar(Dictionary<string, object> d, out string erro)
+        {
+            erro = null;
+            if (d == null) { erro = "configuração vazia"; return null; }
+            var saida = new Dictionary<string, object>();
+            var lista = new List<object>();
+            var ids = new HashSet<string>();
+            var entrada = Sistemas(d);
+            if (entrada.Count > 40) { erro = "no máximo 40 sistemas"; return null; }
+
+            foreach (var s in entrada)
+            {
+                string nome = Corta(Programa.S(s, "nome"), 40);
+                string link = Corta(Programa.S(s, "link"), 600);
+                if (nome.Length == 0) { erro = "há um sistema sem nome"; return null; }
+                Uri u;
+                if (!Uri.TryCreate(link, UriKind.Absolute, out u) || u.Scheme != "https")
+                { erro = "o link de \"" + nome + "\" precisa começar com https://"; return null; }
+                string id = Regex.Replace(Programa.S(s, "id").ToLowerInvariant(), "[^a-z0-9-]", "");
+                if (id.Length == 0) id = Nomes.Apelido(nome);
+                if (id.Length > 30) id = id.Substring(0, 30).Trim('-');
+                if (Reservados.Contains(id) || id.StartsWith("web-")) id = "s-" + id;
+                string baseId = id; int n = 2;
+                while (ids.Contains(id)) id = baseId + "-" + (n++);
+                ids.Add(id);
+                string icone = Programa.S(s, "icone");
+                if (!Icones.Contains(icone)) icone = "globo";
+                var x = new Dictionary<string, object>();
+                x["id"] = id;
+                x["nome"] = nome;
+                x["descricao"] = Corta(Programa.S(s, "descricao"), 60);
+                x["icone"] = icone;
+                x["link"] = u.AbsoluteUri;
+                x["pai"] = Regex.Replace(Programa.S(s, "pai").ToLowerInvariant(), "[^a-z0-9-]", "");
+                x["abrirFora"] = Programa.B(s, "abrirFora");
+                x["abrirAoEntrar"] = Programa.B(s, "abrirAoEntrar");
+                lista.Add(x);
+            }
+            // "fica abaixo de": só um nível, e o pai precisa existir
+            var principais = new HashSet<string>(lista.Cast<Dictionary<string, object>>()
+                .Where(x => (string)x["pai"] == "").Select(x => (string)x["id"]));
+            foreach (Dictionary<string, object> x in lista)
+                if ((string)x["pai"] != "" && (!principais.Contains((string)x["pai"]) || (string)x["pai"] == (string)x["id"])) x["pai"] = "";
+
+            saida["sistemas"] = lista;
+            var avisos = new List<object>();
+            object av;
+            if (d.TryGetValue("avisos", out av) && av is System.Collections.IEnumerable && !(av is string))
+                foreach (object o in (System.Collections.IEnumerable)av)
+                {
+                    string t = Corta(Convert.ToString(o, CultureInfo.InvariantCulture), 200);
+                    if (t.Length > 0 && avisos.Count < 10) avisos.Add(t);
+                }
+            saida["avisos"] = avisos;
+            saida["whatsappSuporte"] = Corta(Regex.Replace(Programa.S(d, "whatsappSuporte"), "[^0-9]", ""), 15);
+            string msg = Corta(Programa.S(d, "mensagemAjuda"), 400);
+            saida["mensagemAjuda"] = msg.Length > 0 ? msg : "Chame a coordenação ou o responsável pelo suporte.";
+            return saida;
+        }
+
+        public static bool Salvar(Dictionary<string, object> d, out string erro)
+        {
+            var limpo = Validar(d, out erro);
+            if (limpo == null) return false;
+            try
+            {
+                Directory.CreateDirectory(Programa.PastaDados);
+                File.WriteAllText(Editada, Programa.Json.Serialize(limpo), new UTF8Encoding(false));
+                return true;
+            }
+            catch (Exception ex) { erro = "não consegui gravar: " + ex.Message; return false; }
+        }
+
+        public static void Restaurar()
+        {
+            try { if (File.Exists(Editada)) File.Delete(Editada); } catch { }
+        }
+    }
+
+    // ------------------------------------------------------------------
+    //  Acesso do gestor (senha guardada embaralhada em C:\PortalConx\gestor.json)
+    // ------------------------------------------------------------------
+    static class Gestor
+    {
+        static int erros;
+        static DateTime bloqueadoAte = DateTime.MinValue;
+
+        public static string Verificar(string usuario, string senha)
+        {
+            if (DateTime.Now < bloqueadoAte)
+                return "Muitas tentativas. Aguarde " + (int)Math.Ceiling((bloqueadoAte - DateTime.Now).TotalSeconds) + " segundos.";
+            bool ok = false;
+            try
+            {
+                var g = Programa.Json.Deserialize<Dictionary<string, object>>(
+                    File.ReadAllText(Path.Combine(Programa.Raiz, "gestor.json"), Encoding.UTF8));
+                string u = Programa.S(g, "usuario");
+                byte[] sal = Convert.FromBase64String(Programa.S(g, "sal"));
+                byte[] esperado = Convert.FromBase64String(Programa.S(g, "hash"));
+                int iter = int.Parse(Programa.S(g, "iteracoes"), CultureInfo.InvariantCulture);
+                byte[] calc;
+                using (var k = new Rfc2898DeriveBytes(senha ?? "", sal, iter)) calc = k.GetBytes(esperado.Length);
+                int dif = calc.Length ^ esperado.Length;
+                for (int i = 0; i < Math.Min(calc.Length, esperado.Length); i++) dif |= calc[i] ^ esperado[i];
+                bool usuarioOk = string.Equals(Regex.Replace((usuario ?? "").Trim(), @"\s+", " "), u, StringComparison.OrdinalIgnoreCase);
+                ok = dif == 0 && usuarioOk;
+            }
+            catch (Exception ex)
+            {
+                Programa.Registrar("gestor: " + ex.Message);
+                return "Acesso do gestor não configurado neste computador. Rode o instalador de novo.";
+            }
+            if (ok) { erros = 0; return null; }
+            erros++;
+            Programa.Registrar("gestor: tentativa de acesso recusada");
+            if (erros >= 5) { bloqueadoAte = DateTime.Now.AddSeconds(60); erros = 0; return "Usuário ou senha incorretos. Aguarde 60 segundos para tentar de novo."; }
+            return "Usuário ou senha incorretos.";
+        }
+    }
+
+    // ------------------------------------------------------------------
+    //  Nomes dos corretores (nome na empresa)
+    // ------------------------------------------------------------------
+    static class Nomes
+    {
+        static readonly string[] Particulas = { "da", "de", "do", "das", "dos", "e" };
+
+        public static string Limpar(string n)
+        {
+            if (n == null) return "";
+            n = Regex.Replace(n, @"[^\p{L} '\-]", "");
+            n = Regex.Replace(n, @"\s+", " ").Trim();
+            if (n.Length > 30) n = n.Substring(0, 30).Trim();
+            CultureInfo br = new CultureInfo("pt-BR");
+            string[] partes = n.ToLower(br).Split(' ');
+            for (int i = 0; i < partes.Length; i++)
+            {
+                string p = partes[i];
+                if (p.Length == 0) continue;
+                if (i > 0 && Particulas.Contains(p)) continue;
+                partes[i] = char.ToUpper(p[0], br) + p.Substring(1);
+            }
+            return string.Join(" ", partes);
+        }
+
+        public static string Apelido(string n)
+        {
+            string d = (n ?? "").Normalize(NormalizationForm.FormD);
+            StringBuilder sb = new StringBuilder();
+            foreach (char c in d)
+                if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark) sb.Append(c);
+            string s = Regex.Replace(sb.ToString().ToLowerInvariant(), "[^a-z0-9]+", "-").Trim('-');
+            return s.Length == 0 ? "corretor" : s;
+        }
+    }
+
+    // ------------------------------------------------------------------
+    //  Quem já usou este computador (C:\PortalConx\dados\perfis.json)
+    // ------------------------------------------------------------------
+    static class Perfis
+    {
+        static string Arquivo { get { return Path.Combine(Programa.PastaDados, "perfis.json"); } }
+
+        public static List<Dictionary<string, object>> Ler()
+        {
+            var lista = new List<Dictionary<string, object>>();
+            try
+            {
+                if (!File.Exists(Arquivo)) return lista;
+                string txt = File.ReadAllText(Arquivo, Encoding.UTF8).Trim();
+                if (txt.StartsWith("["))
+                    lista = Programa.Json.Deserialize<List<Dictionary<string, object>>>(txt) ?? lista;
+                else if (txt.StartsWith("{"))
+                    lista.Add(Programa.Json.Deserialize<Dictionary<string, object>>(txt));
+            }
+            catch (Exception ex) { Programa.Registrar("perfis: " + ex.Message); }
+            return lista.Where(p => p != null && Programa.S(p, "nome").Length > 0).ToList();
+        }
+
+        static void Gravar(List<Dictionary<string, object>> lista)
+        {
+            Directory.CreateDirectory(Programa.PastaDados);
+            File.WriteAllText(Arquivo, Programa.Json.Serialize(lista), new UTF8Encoding(false));
+        }
+
+        public static string Canonico(string nome)
+        {
+            string ap = Nomes.Apelido(nome);
+            foreach (var p in Ler())
+                if (Nomes.Apelido(Programa.S(p, "nome")) == ap) return Programa.S(p, "nome");
+            return nome;
+        }
+
+        public static void Registrar(string nome)
+        {
+            try
+            {
+                string ap = Nomes.Apelido(nome);
+                var lista = Ler().Where(p => Nomes.Apelido(Programa.S(p, "nome")) != ap).ToList();
+                var novo = new Dictionary<string, object>();
+                novo["nome"] = nome;
+                novo["ultimo"] = DateTime.Now.ToString("s");
+                lista.Insert(0, novo);
+                if (lista.Count > 60) lista = lista.Take(60).ToList();
+                Gravar(lista);
+            }
+            catch (Exception ex) { Programa.Registrar("salvar perfis: " + ex.Message); }
+        }
+
+        public static void Remover(string nome, bool apagarDados)
+        {
+            string ap = Nomes.Apelido(nome);
+            try { Gravar(Ler().Where(p => Nomes.Apelido(Programa.S(p, "nome")) != ap).ToList()); }
+            catch (Exception ex) { Programa.Registrar("remover perfil: " + ex.Message); }
+            if (apagarDados)
+            {
+                try
+                {
+                    string pasta = Path.Combine(Path.Combine(Programa.PastaLocal, "perfis"), ap);
+                    if (Directory.Exists(pasta)) Directory.Delete(pasta, true);
+                }
+                catch (Exception ex) { Programa.Registrar("apagar dados de " + nome + ": " + ex.Message); }
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------
+    //  Tela "Quem está usando?" + Área do gestor
+    // ------------------------------------------------------------------
+    class FormEntrada : Form
+    {
+        WebView2 wv;
+        bool gestorLiberado;
+
+        public FormEntrada()
+        {
+            Text = "Navegador Conx Vendas";
+            Programa.Icone(this);
+            BackColor = Programa.CorFundo;
+            StartPosition = FormStartPosition.CenterScreen;
+            Size = new Size(1280, 800);
+            MinimumSize = new Size(900, 600);
+            WindowState = FormWindowState.Maximized;
+            wv = new WebView2();
+            wv.Dock = DockStyle.Fill;
+            wv.DefaultBackgroundColor = Programa.CorFundo;
+            Controls.Add(wv);
+            Shown += Iniciar;
+        }
+
+        async void Iniciar(object s, EventArgs e)
+        {
+            try
+            {
+                var env = await Programa.Ambiente(Path.Combine(Programa.PastaLocal, "recepcao"));
+                await wv.EnsureCoreWebView2Async(env);
+                CoreWebView2 c = wv.CoreWebView2;
+                await Programa.PrepararInterno(c);
+                c.NewWindowRequested += delegate(object a, CoreWebView2NewWindowRequestedEventArgs b) { b.Handled = true; };
+                c.NavigationCompleted += delegate(object a, CoreWebView2NavigationCompletedEventArgs b)
+                {
+                    c.ExecuteScriptAsync("window.receberPerfis && receberPerfis(" + Programa.Json.Serialize(Perfis.Ler()) + ")");
+                };
+                c.WebMessageReceived += Mensagem;
+                c.Navigate(Programa.Origem + "entrar.html");
+            }
+            catch (Exception ex) { Programa.Erro(ex); }
+        }
+
+        void EnviarDadosGestor(object s)
+        {
+            Programa.Responder(s, new { tipo = "adminDados", config = Config.Ler(), perfis = Perfis.Ler(), icones = Config.Icones });
+        }
+
+        void Mensagem(object s, CoreWebView2WebMessageReceivedEventArgs e)
+        {
+            if (!Programa.Interno(e)) return;
+            var d = Programa.Ler(e);
+            string acao = Programa.S(d, "acao");
+            string erro;
+
+            if (acao == "entrar")
+            {
+                string nome = Nomes.Limpar(Programa.S(d, "nome"));
+                if (nome.Replace(" ", "").Length < 2) return;
+                nome = Perfis.Canonico(nome);
+                Perfis.Registrar(nome);
+                Programa.Registrar("entrar: " + nome);
+                Programa.Reiniciar(nome);
+                return;
+            }
+            if (acao == "adminLogin")
+            {
+                string msg = Gestor.Verificar(Programa.S(d, "usuario"), Programa.S(d, "senha"));
+                if (msg != null) { Programa.Responder(s, new { tipo = "adminErro", msg = msg }); return; }
+                gestorLiberado = true;
+                Programa.Registrar("gestor: entrou");
+                wv.CoreWebView2.Navigate(Programa.Origem + "admin.html");
+                return;
+            }
+
+            // daqui para baixo, só com o gestor liberado
+            if (!gestorLiberado || !e.Source.StartsWith(Programa.Origem + "admin.html", StringComparison.OrdinalIgnoreCase)) return;
+            switch (acao)
+            {
+                case "adminDados":
+                    EnviarDadosGestor(s);
+                    break;
+                case "adminSalvar":
+                    {
+                        var cfg = d != null && d.ContainsKey("config") ? d["config"] as Dictionary<string, object> : null;
+                        if (Config.Salvar(cfg, out erro))
+                        {
+                            Programa.Registrar("gestor: configuração salva");
+                            Programa.Responder(s, new { tipo = "adminSalvo" });
+                            EnviarDadosGestor(s);
+                        }
+                        else Programa.Responder(s, new { tipo = "adminErro", msg = "Não salvei: " + erro });
+                    }
+                    break;
+                case "adminRestaurar":
+                    Config.Restaurar();
+                    Programa.Registrar("gestor: configuração restaurada para o padrão");
+                    Programa.Responder(s, new { tipo = "adminSalvo" });
+                    EnviarDadosGestor(s);
+                    break;
+                case "adminRemover":
+                    Perfis.Remover(Programa.S(d, "nome"), Programa.B(d, "apagarDados"));
+                    Programa.Registrar("gestor: removeu " + Programa.S(d, "nome"));
+                    EnviarDadosGestor(s);
+                    break;
+                case "adminExportar":
+                    using (SaveFileDialog dlg = new SaveFileDialog())
+                    {
+                        dlg.Title = "Salvar a configuração do Navegador Conx Vendas";
+                        dlg.Filter = "Configuração do Navegador Conx Vendas (*.json)|*.json";
+                        dlg.FileName = "config-escritorio.json";
+                        if (dlg.ShowDialog(this) == DialogResult.OK)
+                        {
+                            File.WriteAllText(dlg.FileName, Config.Texto(), new UTF8Encoding(false));
+                            Programa.Responder(s, new { tipo = "adminInfo", msg = "Configuração salva em " + dlg.FileName });
+                        }
+                    }
+                    break;
+                case "adminImportar":
+                    using (OpenFileDialog dlg = new OpenFileDialog())
+                    {
+                        dlg.Title = "Abrir uma configuração do Navegador Conx Vendas";
+                        dlg.Filter = "Configuração do Navegador Conx Vendas (*.json)|*.json";
+                        if (dlg.ShowDialog(this) == DialogResult.OK)
+                        {
+                            Dictionary<string, object> cfg = null;
+                            try { cfg = Programa.Json.Deserialize<Dictionary<string, object>>(File.ReadAllText(dlg.FileName, Encoding.UTF8)); }
+                            catch { }
+                            if (Config.Salvar(cfg, out erro))
+                            {
+                                Programa.Responder(s, new { tipo = "adminInfo", msg = "Configuração importada e salva." });
+                                EnviarDadosGestor(s);
+                            }
+                            else Programa.Responder(s, new { tipo = "adminErro", msg = "Arquivo inválido: " + erro });
+                        }
+                    }
+                    break;
+                case "adminSair":
+                    gestorLiberado = false;
+                    wv.CoreWebView2.Navigate(Programa.Origem + "entrar.html");
+                    break;
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------
+    //  Portal do corretor
+    // ------------------------------------------------------------------
+    class Aba
+    {
+        public string Id;
+        public string Tipo;      // interno | sistema | web
+        public WebView2 Wv;
+        public string Titulo = "Nova aba";
+        public string Url = "";
+        public bool Carregando;
+    }
+
+    class FormPrincipal : Form
+    {
+        readonly string nome;
+        readonly string pastaArquivos;
+        readonly Dictionary<string, object> cfg;
+        CoreWebView2Environment env;
+        WebView2 menu;
+        WebView2 barra;
+        Panel area;
+        readonly Dictionary<string, Aba> abas = new Dictionary<string, Aba>();
+        readonly List<string> historico = new List<string>();
+        readonly List<string> abasWeb = new List<string>();
+        string ativo;
+        string ultimaWeb;
+        int contador;
+        bool saindo;
+        bool encerrado;
+        const int MaxAbasWeb = 15;
+
+        static readonly string[] VerDentro = { ".pdf", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".txt", ".mp4", ".svg" };
+
+        public FormPrincipal(string nome)
+        {
+            this.nome = nome;
+            cfg = Config.Ler();
+            Text = "Navegador Conx Vendas · " + nome;
+            Programa.Icone(this);
+            BackColor = Programa.CorFundo;
+            StartPosition = FormStartPosition.CenterScreen;
+            Size = new Size(1280, 800);
+            MinimumSize = new Size(1000, 640);
+            WindowState = FormWindowState.Maximized;
+
+            pastaArquivos = Path.Combine(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
+                "Arquivos dos Corretores"), nome);
+            try { Directory.CreateDirectory(pastaArquivos); } catch { }
+
+            float escala = 1f;
+            using (Graphics g = CreateGraphics()) escala = g.DpiX / 96f;
+
+            area = new Panel();
+            area.Dock = DockStyle.Fill;
+            area.BackColor = Programa.CorFundo;
+            Controls.Add(area);
+
+            barra = new WebView2();
+            barra.Dock = DockStyle.Top;
+            barra.Height = (int)(104 * escala);
+            barra.Visible = false;
+            barra.DefaultBackgroundColor = Color.FromArgb(251, 248, 244);
+            area.Controls.Add(barra);
+
+            menu = new WebView2();
+            menu.Dock = DockStyle.Left;
+            menu.Width = (int)(272 * escala);
+            menu.DefaultBackgroundColor = Color.FromArgb(251, 248, 244);
+            Controls.Add(menu);
+            area.BringToFront();
+
+            Shown += Iniciar;
+            FormClosing += AoFechar;
+        }
+
+        async void Iniciar(object s, EventArgs e)
+        {
+            try
+            {
+                env = await Programa.Ambiente(Path.Combine(Path.Combine(Programa.PastaLocal, "perfis"), Nomes.Apelido(nome)));
+
+                await menu.EnsureCoreWebView2Async(env);
+                await Programa.PrepararInterno(menu.CoreWebView2);
+                menu.CoreWebView2.WebMessageReceived += Mensagem;
+                menu.CoreWebView2.NewWindowRequested += delegate(object a, CoreWebView2NewWindowRequestedEventArgs b) { b.Handled = true; };
+                try { menu.CoreWebView2.Profile.DefaultDownloadFolderPath = pastaArquivos; }
+                catch (Exception ex) { Programa.Registrar("pasta de downloads: " + ex.Message); }
+                menu.CoreWebView2.Navigate(Programa.Origem + "menu.html?nome=" + Uri.EscapeDataString(nome));
+
+                await barra.EnsureCoreWebView2Async(env);
+                await Programa.PrepararInterno(barra.CoreWebView2);
+                barra.CoreWebView2.WebMessageReceived += Mensagem;
+                barra.CoreWebView2.NavigationCompleted += delegate(object a, CoreWebView2NavigationCompletedEventArgs b) { AvisarAbas(); };
+                barra.CoreWebView2.Navigate(Programa.Origem + "barra.html");
+
+                await Abrir("inicio", false);
+
+                // sistemas marcados para abrir ao entrar (ex.: Omni de Leads, para as notificações)
+                foreach (var sis in Config.Sistemas(cfg))
+                {
+                    if (!Programa.B(sis, "abrirAoEntrar") || Programa.B(sis, "abrirFora")) continue;
+                    string id = Programa.S(sis, "id");
+                    if (abas.ContainsKey(id)) continue;
+                    Aba a = await NovaAba(id, "sistema");
+                    a.Wv.CoreWebView2.Navigate(Programa.S(sis, "link"));
+                    Programa.Registrar("aberto em segundo plano: " + id);
+                }
+            }
+            catch (Exception ex) { Programa.Erro(ex); }
+        }
+
+        // ---------- fechar com calma ----------
+        async void AoFechar(object s, FormClosingEventArgs e)
+        {
+            if (encerrado) return;
+            if (e.CloseReason == CloseReason.WindowsShutDown || e.CloseReason == CloseReason.TaskManagerClosing) return;
+            if (!saindo && e.CloseReason == CloseReason.UserClosing)
+            {
+                var r = MessageBox.Show("Deseja fechar o Navegador Conx Vendas?", "Navegador Conx Vendas", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                if (r != DialogResult.Yes) { e.Cancel = true; return; }
+            }
+            e.Cancel = true;
+            if (saindo) return;
+            saindo = true;
+            await EncerrarNavegador();
+            encerrado = true;
+            Close();
+        }
+
+        // fecha tudo e espera o motor terminar de gravar (o WhatsApp Web precisa disso)
+        async Task EncerrarNavegador()
+        {
+            await Task.Delay(80);
+            Hide();
+            TaskCompletionSource<bool> fim = new TaskCompletionSource<bool>();
+            try
+            {
+                if (env != null)
+                    env.BrowserProcessExited += delegate(object s, CoreWebView2BrowserProcessExitedEventArgs e) { fim.TrySetResult(true); };
+            }
+            catch (Exception ex) { Programa.Registrar("aviso de saída: " + ex.Message); }
+
+            foreach (Aba a in abas.Values.ToList())
+            {
+                try { area.Controls.Remove(a.Wv); a.Wv.Dispose(); } catch { }
+            }
+            abas.Clear();
+            try { area.Controls.Remove(barra); barra.Dispose(); } catch { }
+            try { Controls.Remove(menu); menu.Dispose(); } catch { }
+
+            if (env == null) return;
+            Task primeiro = await Task.WhenAny(fim.Task, Task.Delay(12000));
+            Programa.Registrar(primeiro == fim.Task ? "navegador encerrado com calma" : "navegador demorou para encerrar (12 s)");
+        }
+
+        // ---------- avisos para o menu e a barra ----------
+        void Avisar(WebView2 alvo, object msg)
+        {
+            try { if (alvo != null && !alvo.IsDisposed && alvo.CoreWebView2 != null) alvo.CoreWebView2.PostWebMessageAsJson(Programa.Json.Serialize(msg)); }
+            catch { }
+        }
+
+        void AvisarMenu(object msg) { Avisar(menu, msg); }
+
+        void AvisarAbas()
+        {
+            Aba atual = null;
+            if (ativo != null) abas.TryGetValue(ativo, out atual);
+            bool web = atual != null && atual.Tipo == "web";
+            var lista = abasWeb.Where(id => abas.ContainsKey(id)).Select(id => abas[id])
+                .Select(a => new { id = a.Id, titulo = a.Titulo, url = a.Url, carregando = a.Carregando }).ToList();
+            bool voltar = false, avancar = false;
+            try
+            {
+                if (web && atual.Wv.CoreWebView2 != null) { voltar = atual.Wv.CoreWebView2.CanGoBack; avancar = atual.Wv.CoreWebView2.CanGoForward; }
+            }
+            catch { }
+            Avisar(barra, new { tipo = "abas", lista = lista, ativa = web ? atual.Id : "", url = web ? atual.Url : "", voltar = voltar, avancar = avancar });
+            AvisarMenu(new { tipo = "navegador", qtd = lista.Count });
+        }
+
+        void AvisarVoltar()
+        {
+            Aba a;
+            bool pode = false;
+            if (ativo != null && abas.TryGetValue(ativo, out a) && a.Wv.CoreWebView2 != null) pode = a.Wv.CoreWebView2.CanGoBack;
+            AvisarMenu(new { tipo = "voltar", pode = pode });
+        }
+
+        // ---------- abas ----------
+        async Task<Aba> NovaAba(string id, string tipo)
+        {
+            WebView2 wv = new WebView2();
+            wv.Dock = DockStyle.Fill;
+            wv.Visible = false;
+            wv.DefaultBackgroundColor = tipo == "interno" ? Programa.CorFundo : Color.White;
+            area.Controls.Add(wv);
+            wv.BringToFront();
+            Aba a = new Aba { Id = id, Tipo = tipo, Wv = wv };
+            abas[id] = a;
+            await wv.EnsureCoreWebView2Async(env);
+            await Configurar(a);
+            return a;
+        }
+
+        async Task Configurar(Aba a)
+        {
+            CoreWebView2 c = a.Wv.CoreWebView2;
+            if (a.Tipo == "interno")
+            {
+                await Programa.PrepararInterno(c);
+                c.WebMessageReceived += Mensagem;
+            }
+            else
+            {
+                c.Settings.AreDevToolsEnabled = false;
+            }
+
+            c.NewWindowRequested += NovaJanela;
+            c.WindowCloseRequested += delegate(object s, object e)
+            {
+                BeginInvoke((Action)(() => Fechar(a.Id)));
+            };
+            c.DocumentTitleChanged += delegate(object s, object e)
+            {
+                string t = (c.DocumentTitle ?? "").Trim();
+                if (t.Length > 0) a.Titulo = t;
+                if (a.Tipo == "web") AvisarAbas();
+            };
+            c.SourceChanged += delegate(object s, CoreWebView2SourceChangedEventArgs e)
+            {
+                a.Url = c.Source ?? "";
+                if (a.Tipo == "web") AvisarAbas();
+            };
+            c.NavigationStarting += delegate(object s, CoreWebView2NavigationStartingEventArgs e)
+            {
+                a.Carregando = true;
+                AvisarMenu(new { tipo = "carregando", id = a.Tipo == "web" ? "navegador" : a.Id, sim = true });
+                if (a.Tipo == "web") AvisarAbas();
+            };
+            c.NavigationCompleted += delegate(object s, CoreWebView2NavigationCompletedEventArgs e)
+            {
+                a.Carregando = false;
+                AvisarMenu(new { tipo = "carregando", id = a.Tipo == "web" ? "navegador" : a.Id, sim = false });
+                if (a.Tipo == "web") AvisarAbas();
+                if (a.Id == ativo) AvisarVoltar();
+            };
+            c.HistoryChanged += delegate(object s, object e)
+            {
+                if (a.Id == ativo) { AvisarVoltar(); if (a.Tipo == "web") AvisarAbas(); }
+            };
+            c.PermissionRequested += delegate(object s, CoreWebView2PermissionRequestedEventArgs e)
+            {
+                if (a.Tipo == "sistema" &&
+                    (e.PermissionKind == CoreWebView2PermissionKind.Notifications ||
+                     e.PermissionKind == CoreWebView2PermissionKind.ClipboardRead ||
+                     e.PermissionKind == CoreWebView2PermissionKind.Microphone))
+                    e.State = CoreWebView2PermissionState.Allow;
+            };
+            c.DownloadStarting += delegate(object s, CoreWebView2DownloadStartingEventArgs e)
+            {
+                string arq = "";
+                try { arq = Path.GetFileName(e.ResultFilePath); } catch { }
+                AvisarMenu(new { tipo = "download", arquivo = arq });
+                Aba arqs;
+                if (abas.TryGetValue("arquivos", out arqs) && arqs.Wv.CoreWebView2 != null)
+                {
+                    try
+                    {
+                        e.DownloadOperation.StateChanged += delegate(object x, object y)
+                        {
+                            try { arqs.Wv.CoreWebView2.PostWebMessageAsJson("{\"tipo\":\"atualizar\"}"); } catch { }
+                        };
+                    }
+                    catch { }
+                }
+            };
+        }
+
+        void Mostrar(string id)
+        {
+            Aba a;
+            if (!abas.TryGetValue(id, out a)) return;
+            bool web = a.Tipo == "web";
+            barra.Visible = web;
+            a.Wv.Visible = true;
+            a.Wv.BringToFront();
+            foreach (Aba x in abas.Values) if (x != a) x.Wv.Visible = false;
+            ativo = id;
+            if (web) ultimaWeb = id;
+            historico.Remove(id);
+            historico.Add(id);
+            AvisarMenu(new { tipo = "ativo", id = web ? "navegador" : id });
+            AvisarVoltar();
+            AvisarAbas();
+            try { a.Wv.Focus(); } catch { }
+        }
+
+        async Task Abrir(string id, bool navegarPara)
+        {
+            await Abrir(id, null, navegarPara);
+        }
+
+        async Task Abrir(string id, string urlEspecial, bool navegarPara)
+        {
+            Aba a;
+            if (abas.TryGetValue(id, out a))
+            {
+                if (navegarPara && !string.IsNullOrEmpty(urlEspecial) && a.Wv.CoreWebView2 != null) a.Wv.CoreWebView2.Navigate(urlEspecial);
+                Mostrar(id);
+                return;
+            }
+            string url, tipo = "sistema";
+            if (id == "inicio") { tipo = "interno"; url = Programa.Origem + "inicio.html?nome=" + Uri.EscapeDataString(nome); }
+            else if (id == "arquivos") { tipo = "interno"; url = Programa.Origem + "arquivos.html"; }
+            else
+            {
+                var sis = Config.Sistema(cfg, id);
+                if (sis == null) return;
+                url = Programa.S(sis, "link");
+                if (Programa.B(sis, "abrirFora")) { Process.Start(url); return; }
+                if (!string.IsNullOrEmpty(urlEspecial)) url = urlEspecial;
+            }
+            a = await NovaAba(id, tipo);
+            a.Wv.CoreWebView2.Navigate(url);
+            Mostrar(id);
+        }
+
+        // ---------- navegador com abas ----------
+        void LimitarAbasWeb()
+        {
+            while (abasWeb.Count >= MaxAbasWeb)
+            {
+                string velha = abasWeb.FirstOrDefault(x => x != ativo);
+                if (velha == null) break;
+                Fechar(velha);
+                AvisarMenu(new { tipo = "aviso", msg = "Você tinha muitas abas abertas. Fechei a mais antiga." });
+            }
+        }
+
+        async Task<Aba> NovaAbaWeb()
+        {
+            LimitarAbasWeb();
+            string id = "web-" + (++contador);
+            abasWeb.Add(id);
+            Aba a = await NovaAba(id, "web");
+            return a;
+        }
+
+        async Task AbrirWeb(string url)
+        {
+            Aba a = await NovaAbaWeb();
+            a.Url = url;
+            a.Wv.CoreWebView2.Navigate(url);
+            Mostrar(a.Id);
+        }
+
+        async Task MostrarNavegador()
+        {
+            string id = ultimaWeb != null && abas.ContainsKey(ultimaWeb) ? ultimaWeb : abasWeb.LastOrDefault(x => abas.ContainsKey(x));
+            if (id != null) Mostrar(id);
+            else await AbrirWeb(Programa.PaginaInicialWeb);
+        }
+
+        static string Endereco(string texto)
+        {
+            texto = (texto ?? "").Trim();
+            if (texto.Length == 0) return Programa.PaginaInicialWeb;
+            if (Regex.IsMatch(texto, "^https?://", RegexOptions.IgnoreCase)) return texto;
+            if (!texto.Contains(" ") && Regex.IsMatch(texto, @"^[\w\-]+(\.[\w\-]+)+(:\d+)?([/?#].*)?$")) return "https://" + texto;
+            return "https://www.google.com/search?q=" + Uri.EscapeDataString(texto);
+        }
+
+        void Fechar(string id)
+        {
+            Aba a;
+            if (!abas.TryGetValue(id, out a) || a.Tipo != "web") return;
+            int pos = abasWeb.IndexOf(id);
+            abas.Remove(id);
+            abasWeb.Remove(id);
+            historico.Remove(id);
+            area.Controls.Remove(a.Wv);
+            try { a.Wv.Dispose(); } catch { }
+            if (ultimaWeb == id) ultimaWeb = null;
+            if (ativo == id)
+            {
+                ativo = null;
+                if (abasWeb.Count > 0) Mostrar(abasWeb[Math.Max(0, Math.Min(pos, abasWeb.Count) - 1)]);
+                else
+                {
+                    string volta = historico.LastOrDefault(x => abas.ContainsKey(x));
+                    Mostrar(volta ?? "inicio");
+                }
+            }
+            AvisarAbas();
+        }
+
+        // links que abrem "em nova janela" dentro dos sites viram abas do navegador
+        async void NovaJanela(object s, CoreWebView2NewWindowRequestedEventArgs e)
+        {
+            string uri = e.Uri ?? "";
+            string esquema = uri.Contains(":") ? uri.Substring(0, uri.IndexOf(':')).ToLowerInvariant() : "";
+            if (esquema != "" && esquema != "http" && esquema != "https" && esquema != "about" && esquema != "blob" && esquema != "data" && esquema != "file")
+            {
+                e.Handled = true;
+                try { Process.Start(uri); } catch { }
+                return;
+            }
+            CoreWebView2Deferral adiar = e.GetDeferral();
+            try
+            {
+                Aba a = await NovaAbaWeb();
+                a.Url = uri;
+                e.NewWindow = a.Wv.CoreWebView2;
+                e.Handled = true;
+                Mostrar(a.Id);
+            }
+            catch (Exception ex) { Programa.Registrar("nova janela: " + ex.Message); }
+            finally { adiar.Complete(); }
+        }
+
+        // ---------- pedidos das páginas do portal ----------
+        async void Mensagem(object s, CoreWebView2WebMessageReceivedEventArgs e)
+        {
+            if (!Programa.Interno(e) || saindo) return;
+            var d = Programa.Ler(e);
+            if (d == null) return;
+            CoreWebView2 origem = s as CoreWebView2;
+            string acao = Programa.S(d, "acao");
+            string id = Programa.S(d, "id");
+            Aba a;
+            Aba web = null;
+            if (ativo != null && abas.TryGetValue(ativo, out a) && a.Tipo == "web") web = a;
+            try
+            {
+                switch (acao)
+                {
+                    case "abrir":
+                        if (!Regex.IsMatch(id, "^[a-z0-9-]{1,40}$")) return;
+                        await Abrir(id, false);
+                        break;
+                    case "navegador":
+                        await MostrarNavegador();
+                        break;
+                    case "webNova":
+                        await AbrirWeb(Endereco(Programa.S(d, "texto")));
+                        break;
+                    case "webMostrar":
+                        if (abas.TryGetValue(id, out a) && a.Tipo == "web") Mostrar(id);
+                        break;
+                    case "webFechar":
+                        Fechar(id);
+                        break;
+                    case "webIr":
+                        if (web != null) web.Wv.CoreWebView2.Navigate(Endereco(Programa.S(d, "texto")));
+                        else await AbrirWeb(Endereco(Programa.S(d, "texto")));
+                        break;
+                    case "webAvancar":
+                        if (web != null && web.Wv.CoreWebView2.CanGoForward) web.Wv.CoreWebView2.GoForward();
+                        break;
+                    case "voltar":
+                        if (ativo != null && abas.TryGetValue(ativo, out a) && a.Wv.CoreWebView2 != null && a.Wv.CoreWebView2.CanGoBack)
+                            a.Wv.CoreWebView2.GoBack();
+                        break;
+                    case "recarregar":
+                        if (ativo != null && abas.TryGetValue(ativo, out a) && a.Wv.CoreWebView2 != null) a.Wv.CoreWebView2.Reload();
+                        break;
+                    case "zoom":
+                        if (ativo != null && abas.TryGetValue(ativo, out a))
+                        {
+                            double delta;
+                            double.TryParse(Programa.S(d, "delta"), NumberStyles.Float, CultureInfo.InvariantCulture, out delta);
+                            double z = delta == 0 ? 1.0 : Math.Max(0.75, Math.Min(2.0, a.Wv.ZoomFactor + delta));
+                            a.Wv.ZoomFactor = z;
+                            AvisarMenu(new { tipo = "zoom", pct = (int)Math.Round(z * 100) });
+                        }
+                        break;
+                    case "ajuda":
+                        {
+                            string num = Programa.S(cfg, "whatsappSuporte");
+                            if (num.Length >= 10 && Config.Sistema(cfg, "whatsapp") != null)
+                                await Abrir("whatsapp", "https://web.whatsapp.com/send?phone=" + num, true);
+                            else
+                            {
+                                await Abrir("inicio", false);
+                                if (abas.TryGetValue("inicio", out a)) await a.Wv.CoreWebView2.ExecuteScriptAsync("window.mostrarAjuda && mostrarAjuda()");
+                            }
+                        }
+                        break;
+                    case "trocar":
+                        if (saindo) return;
+                        saindo = true;
+                        Programa.Registrar("trocar: " + nome);
+                        await EncerrarNavegador();
+                        encerrado = true;
+                        Programa.Reiniciar(null);
+                        break;
+                    case "listar":
+                        if (origem != null) Listar(origem, Programa.S(d, "pasta"));
+                        break;
+                    case "abrirArquivo":
+                        await AbrirArquivo(Programa.S(d, "caminho"));
+                        break;
+                    case "abrirPasta":
+                        string p = Resolver(Programa.S(d, "pasta")) ?? pastaArquivos;
+                        Process.Start("explorer.exe", "\"" + p + "\"");
+                        break;
+                }
+            }
+            catch (Exception ex) { Programa.Registrar("mensagem " + acao + ": " + ex.Message); }
+        }
+
+        // ---------- Meus arquivos ----------
+        string Resolver(string rel)
+        {
+            rel = (rel ?? "").Replace('/', '\\').TrimStart('\\');
+            string baseDir = Path.GetFullPath(pastaArquivos).TrimEnd('\\') + "\\";
+            string full = Path.GetFullPath(Path.Combine(pastaArquivos, rel));
+            if (!(full.TrimEnd('\\') + "\\").StartsWith(baseDir, StringComparison.OrdinalIgnoreCase)) return null;
+            return full;
+        }
+
+        void Listar(CoreWebView2 c, string rel)
+        {
+            Directory.CreateDirectory(pastaArquivos);
+            string p = Resolver(rel);
+            if (p == null || !Directory.Exists(p)) { p = pastaArquivos; rel = ""; }
+            var itens = new List<object>();
+            DirectoryInfo di = new DirectoryInfo(p);
+            foreach (DirectoryInfo x in di.GetDirectories().OrderBy(y => y.Name))
+            {
+                if ((x.Attributes & FileAttributes.Hidden) != 0) continue;
+                itens.Add(new { nome = x.Name, pasta = true, data = x.LastWriteTime.ToString("dd/MM/yyyy HH:mm"), tamanho = 0L, ext = "" });
+            }
+            foreach (FileInfo f in di.GetFiles().OrderByDescending(y => y.LastWriteTime))
+            {
+                if ((f.Attributes & FileAttributes.Hidden) != 0) continue;
+                string ext = f.Extension.ToLowerInvariant();
+                if (ext == ".crdownload" || ext == ".tmp" || ext == ".partial" || f.Name.StartsWith("~$")) continue;
+                itens.Add(new { nome = f.Name, pasta = false, data = f.LastWriteTime.ToString("dd/MM/yyyy HH:mm"), tamanho = f.Length, ext = ext });
+            }
+            c.PostWebMessageAsJson(Programa.Json.Serialize(new { tipo = "arquivos", pasta = rel.Replace('\\', '/').Trim('/'), dono = nome, itens = itens }));
+        }
+
+        async Task AbrirArquivo(string rel)
+        {
+            string full = Resolver(rel);
+            if (full == null || !File.Exists(full)) return;
+            string ext = Path.GetExtension(full).ToLowerInvariant();
+            if (VerDentro.Contains(ext)) await AbrirWeb(new Uri(full).AbsoluteUri);
+            else Process.Start(full);   // Word, Excel etc. abrem no programa deles
+        }
+    }
+}

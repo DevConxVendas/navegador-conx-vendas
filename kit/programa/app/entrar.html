@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Navegador Conx Vendas</title>
+<style>
+  :root{
+    --laranja:#FF6600; --laranja-texto:#C94F00; --laranja-suave:#FFF0E5;
+    --grafite:#1F1F1F; --grafite-2:#57514B; --fundo:#F6F2EC; --cartao:#FFFFFF; --linha:#E7E0D6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    background:var(--fundo);color:var(--grafite);
+    display:flex;flex-direction:column;min-height:100vh;-webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+    background:
+      radial-gradient(1200px 600px at 100% -10%, rgba(255,102,0,.07), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, rgba(201,79,0,.05), transparent 60%);
+  }
+  header{display:flex;align-items:center;justify-content:space-between;padding:clamp(18px,3.2vh,36px) clamp(28px,4vw,64px) 0}
+  .marca{display:flex;align-items:center;gap:18px}
+  .marca img{height:clamp(40px,6.4vh,64px)}
+  .marca .divisor{width:1px;height:clamp(28px,4vh,40px);background:var(--linha)}
+  .marca .nome{font-size:clamp(17px,2.1vh,21px);color:var(--grafite-2);font-weight:500}
+  .relogio{text-align:right;line-height:1.1}
+  .relogio .hora{font-size:clamp(34px,5.4vh,54px);font-weight:600;font-variant-numeric:tabular-nums}
+  .relogio .data{font-size:clamp(16px,2vh,20px);color:var(--grafite-2);margin-top:4px}
+
+  main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+       padding:clamp(10px,2vh,24px) clamp(28px,4vw,64px) clamp(20px,4vh,48px);gap:clamp(16px,3vh,32px)}
+  h1{font-size:clamp(32px,5.2vh,52px);font-weight:600;letter-spacing:-.015em;text-align:center}
+  h1 span{color:var(--laranja-texto)}
+  .sub{font-size:clamp(18px,2.4vh,23px);color:var(--grafite-2);text-align:center;margin-top:-10px}
+
+  .pessoas{display:grid;grid-template-columns:repeat(auto-fit,minmax(clamp(250px,19vw,300px),1fr));
+           gap:clamp(12px,1.8vh,18px);width:min(1320px,100%)}
+  .pessoas.poucos{width:auto;grid-template-columns:repeat(var(--n),clamp(250px,19vw,300px))}
+  .pessoa{
+    background:var(--cartao);border:1px solid var(--linha);border-radius:18px;
+    padding:clamp(12px,1.8vh,18px) 18px;display:flex;align-items:center;gap:16px;text-align:left;
+    cursor:pointer;font:inherit;color:inherit;min-height:clamp(78px,10vh,96px);
+    box-shadow:0 1px 2px rgba(31,31,31,.04),0 8px 24px rgba(87,81,75,.06);
+    transition:transform .18s,box-shadow .18s,border-color .18s;
+  }
+  .pessoa:hover{transform:translateY(-2px);border-color:#F3C9A8;box-shadow:0 14px 32px rgba(201,79,0,.12)}
+  .pessoa:focus-visible{outline:4px solid var(--laranja);outline-offset:4px}
+  .avatar{
+    width:clamp(52px,6.6vh,64px);height:clamp(52px,6.6vh,64px);border-radius:50%;flex-shrink:0;
+    background:var(--laranja-suave);color:var(--laranja-texto);
+    display:grid;place-items:center;font-size:clamp(20px,2.6vh,25px);font-weight:650;letter-spacing:.02em;
+  }
+  .pessoa .n{font-size:clamp(19px,2.4vh,23px);font-weight:600;line-height:1.2;word-break:break-word}
+
+  .novo{
+    background:var(--grafite);color:#fff;border-radius:22px;
+    padding:clamp(20px,3vh,30px) clamp(24px,3vw,40px);width:min(760px,100%);
+  }
+  .novo label{display:block;font-size:clamp(19px,2.5vh,24px);font-weight:600;margin-bottom:14px}
+  .novo label small{display:block;font-weight:400;color:#CFC8C0;font-size:.8em;margin-top:4px}
+  .linha{display:flex;gap:14px}
+  .novo input{
+    flex:1;font:inherit;font-size:clamp(22px,3vh,28px);padding:14px 20px;border-radius:14px;border:2px solid transparent;
+    background:#fff;color:var(--grafite);min-width:0;
+  }
+  .novo input:focus{outline:none;border-color:var(--laranja)}
+  .novo button{
+    font:inherit;font-size:clamp(20px,2.6vh,24px);font-weight:650;background:var(--laranja);color:var(--grafite);
+    border:0;border-radius:14px;padding:0 34px;cursor:pointer;
+  }
+  .novo button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+  .erro{color:#FFB98A;font-size:18px;margin-top:10px}
+  .erro:empty{display:none}
+
+  body.carregando main{visibility:hidden}
+  .aviso-abrindo{position:fixed;inset:0;background:rgba(246,242,236,.94);display:none;place-items:center;z-index:5}
+  .aviso-abrindo.on{display:grid}
+  .aviso-abrindo div{text-align:center}
+  .aviso-abrindo h2{font-size:clamp(30px,4.6vh,44px);font-weight:600}
+  .aviso-abrindo p{font-size:22px;color:var(--grafite-2);margin-top:10px}
+  .spinner{width:56px;height:56px;border-radius:50%;border:5px solid var(--laranja-suave);border-top-color:var(--laranja);
+           margin:0 auto 22px;animation:gira 1s linear infinite}
+  @keyframes gira{to{transform:rotate(360deg)}}
+  .versao{position:fixed;left:24px;bottom:22px;font-size:14px;color:#9A9087}
+  .gestor-link{position:fixed;right:22px;bottom:16px;border:0;background:transparent;color:#9A9087;font:inherit;font-size:14px;cursor:pointer;padding:8px 10px;border-radius:8px}
+  .gestor-link:hover{color:var(--grafite);background:#EFE8DF}
+  .modal{position:fixed;inset:0;background:rgba(31,31,31,.55);display:none;place-items:center;z-index:20;padding:20px}
+  .modal.aberto{display:grid}
+  .modal .caixa{background:#fff;border-radius:24px;padding:36px 40px;max-width:480px;width:100%;box-shadow:0 30px 80px rgba(0,0,0,.25);text-align:center}
+  .modal h3{font-size:28px;font-weight:650}
+  .modal p{font-size:17px;color:var(--grafite-2);margin:8px 0 18px}
+  .modal input{width:100%;font:inherit;font-size:19px;padding:13px 16px;border-radius:12px;border:1.5px solid var(--linha);margin-bottom:10px;background:#FBF8F4}
+  .modal input:focus{outline:none;border-color:var(--laranja);background:#fff}
+  .g-erro{color:#B3261E;font-size:16px;min-height:22px;margin:2px 0 6px}
+  .botoes{display:flex;gap:12px;justify-content:center;margin-top:10px}
+  .btn{border:0;border-radius:14px;padding:14px 30px;font:inherit;font-size:19px;font-weight:650;cursor:pointer}
+  .btn.primario{background:var(--laranja);color:var(--grafite)}
+  .btn.secundario{background:#EFE8DF;color:var(--grafite)}
+  /* botão do guia */
+  .guia-bt{display:flex;align-items:center;gap:16px;border:1.5px solid var(--linha);background:#fff;border-radius:18px;padding:12px 26px 12px 14px;
+           cursor:pointer;font:inherit;color:var(--grafite);text-align:left;box-shadow:0 8px 24px rgba(87,81,75,.07);transition:transform .18s,border-color .18s,box-shadow .18s}
+  .guia-bt:hover{transform:translateY(-2px);border-color:#F3C9A8;box-shadow:0 14px 32px rgba(201,79,0,.12)}
+  .guia-bt:focus-visible{outline:4px solid var(--laranja);outline-offset:4px}
+  .guia-bt .play{width:54px;height:54px;border-radius:50%;background:var(--laranja);color:var(--grafite);display:grid;place-items:center;flex-shrink:0;
+                 box-shadow:0 0 0 6px var(--laranja-suave)}
+  .guia-bt .play svg{width:26px;height:26px;margin-left:3px}
+  .guia-bt b{display:block;font-size:clamp(18px,2.3vh,21px);font-weight:650}
+  .guia-bt small{display:block;font-size:15px;color:var(--grafite-2);margin-top:2px}
+
+  /* player do guia */
+  .player{position:fixed;inset:0;z-index:30;background:rgba(20,18,16,.94);display:none;flex-direction:column;align-items:center;justify-content:center;
+          gap:16px;padding:24px}
+  .player.aberto{display:flex}
+  .player .topo{width:min(1500px,94vw);display:flex;align-items:center;justify-content:space-between;color:#fff}
+  .player .topo h3{font-size:clamp(20px,2.8vh,28px);font-weight:650}
+  .player .topo h3 span{color:var(--laranja)}
+  .player .fechar{display:flex;align-items:center;gap:10px;border:0;border-radius:14px;padding:12px 22px;background:#fff;color:var(--grafite);
+                  font:inherit;font-size:18px;font-weight:700;cursor:pointer}
+  .player .fechar svg{width:20px;height:20px}
+  .player .fechar:focus-visible{outline:4px solid var(--laranja);outline-offset:3px}
+  .player .tela{position:relative;width:min(1500px,94vw);max-height:80vh;aspect-ratio:1920/1008;background:#000;border-radius:16px;overflow:hidden;
+                box-shadow:0 30px 80px rgba(0,0,0,.5)}
+  .player video{width:100%;height:100%;display:block;object-fit:contain;background:#000}
+  .player .fim{position:absolute;inset:0;background:rgba(20,18,16,.82);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff;text-align:center}
+  .player .fim.on{display:flex}
+  .player .fim h4{font-size:clamp(24px,3.4vh,34px);font-weight:650}
+  .player .fim p{font-size:19px;color:#D8D1C9}
+  .player .fim .bts{display:flex;gap:14px}
+  .player .fim button{border:0;border-radius:14px;padding:14px 28px;font:inherit;font-size:19px;font-weight:700;cursor:pointer}
+  .player .fim .de-novo{background:#fff;color:var(--grafite)}
+  .player .fim .ok{background:var(--laranja);color:var(--grafite)}
+</style>
+</head>
+<body class="carregando">
+
+<header>
+  <div class="marca">
+    <img src="logo-conx-vendas.png" alt="Conx Vendas">
+    <div class="divisor"></div>
+    <div class="nome">Navegador Conx Vendas</div>
+  </div>
+  <div class="relogio"><div class="hora" id="hora">--:--</div><div class="data" id="data"></div></div>
+</header>
+
+<main>
+  <div>
+    <h1 id="titulo">Quem está usando <span>este computador?</span></h1>
+  </div>
+  <p class="sub" id="sub">Clique no seu nome.</p>
+
+  <div class="pessoas" id="pessoas"></div>
+
+  <form class="novo" id="form" autocomplete="off">
+    <label for="nome" id="rotulo">Primeira vez neste computador?
+      <small>Digite seu <b>nome na empresa</b>, do jeito que todos te chamam aqui.</small>
+    </label>
+    <div class="linha">
+      <input id="nome" maxlength="30" placeholder="Nome na empresa (ex.: Beto)" spellcheck="false">
+      <button type="submit">Entrar</button>
+    </div>
+    <div class="erro" id="erro"></div>
+  </form>
+
+  <button class="guia-bt" id="guiaBt" type="button">
+    <span class="play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
+    <span><b>Primeiro acesso? Veja esse guia</b><small>Vídeo de 5 minutos mostrando como usar o Navegador Conx Vendas</small></span>
+  </button>
+</main>
+
+<div class="player" id="player" role="dialog" aria-modal="true" aria-label="Guia de primeiro acesso">
+  <div class="topo">
+    <h3>Guia de <span>primeiro acesso</span></h3>
+    <button class="fechar" id="guiaFechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>Fechar</button>
+  </div>
+  <div class="tela">
+    <video id="guiaVideo" controls preload="metadata" poster="guia/capa.jpg" playsinline>
+      <source src="guia/primeiro-acesso.mp4" type="video/mp4">
+    </video>
+    <div class="fim" id="guiaFim">
+      <h4>Pronto! Agora é com você.</h4>
+      <p>Clique no seu nome, ou digite seu nome na empresa, para começar.</p>
+      <div class="bts"><button class="de-novo" id="guiaDeNovo">Assistir de novo</button><button class="ok" id="guiaOk">Começar a usar</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="versao" id="versao"></div>
+<button class="gestor-link" id="gestorLink">Área do gestor</button>
+
+<div class="modal" id="mGestor" role="dialog" aria-modal="true">
+  <form class="caixa" id="fGestor" autocomplete="off">
+    <h3>Área do gestor</h3>
+    <p>Somente para quem administra o Navegador Conx Vendas.</p>
+    <input id="gUsuario" placeholder="Usuário" spellcheck="false">
+    <input id="gSenha" type="password" placeholder="Senha">
+    <div class="g-erro" id="gErro"></div>
+    <div class="botoes">
+      <button type="button" class="btn secundario" id="gCancelar">Cancelar</button>
+      <button type="submit" class="btn primario">Entrar</button>
+    </div>
+  </form>
+</div>
+
+<div class="aviso-abrindo" id="abrindo">
+  <div><div class="spinner"></div><h2 id="abrindoTxt">Abrindo...</h2><p>Só um instante.</p></div>
+</div>
+
+<script src="comum.js"></script>
+<script>
+let PERFIS = [];
+const MAX_NA_TELA = 12;
+
+function arrumarNome(s){
+  return s.replace(/[^\p{L} '\-]/gu,'').replace(/\s+/g,' ').trim()
+          .toLowerCase().replace(/(^|[\s\-'])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase())
+          .replace(/\b(Da|De|Do|Das|Dos|E)\b/g, m => m.toLowerCase());
+}
+function semAcento(s){ return s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(); }
+
+const caixa = document.getElementById('pessoas');
+window.receberPerfis = function(lista){
+  PERFIS = Array.isArray(lista) ? lista.filter(p => p && p.nome) : [];
+  const perfis = PERFIS.slice()
+    .sort((a,b) => String(b.ultimo||'').localeCompare(String(a.ultimo||'')))
+    .slice(0, MAX_NA_TELA);
+  caixa.innerHTML = '';
+  caixa.classList.remove('poucos');
+  if (!perfis.length) {
+    caixa.style.display = 'none';
+    document.getElementById('sub').style.display = 'none';
+    document.getElementById('titulo').innerHTML = 'Olá! <span>Vamos começar?</span>';
+    document.getElementById('rotulo').firstChild.textContent = 'Qual é o seu nome na empresa?';
+  } else {
+    caixa.style.display = '';
+    perfis.forEach(p => {
+      const b = document.createElement('button');
+      b.className = 'pessoa';
+      b.innerHTML = `<div class="avatar">${esc(iniciais(p.nome))}</div><div class="n">${esc(p.nome)}</div>`;
+      b.onclick = () => entrar(p.nome);
+      caixa.appendChild(b);
+    });
+    if (perfis.length < 4) { caixa.classList.add('poucos'); caixa.style.setProperty('--n', perfis.length); }
+  }
+  document.body.classList.remove('carregando');
+};
+// se o aplicativo não mandar a lista (ex.: aberto fora dele), mostra a tela assim mesmo
+setTimeout(() => { if (document.body.classList.contains('carregando')) receberPerfis([]); }, 1500);
+
+function entrar(nome){
+  document.getElementById('abrindoTxt').textContent = 'Abrindo, ' + nome.split(' ')[0] + '...';
+  document.getElementById('abrindo').classList.add('on');
+  enviar({acao:'entrar', nome: nome});
+  setTimeout(() => { document.getElementById('abrindo').classList.remove('on'); }, 9000);
+}
+
+document.getElementById('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const erro = document.getElementById('erro');
+  const nome = arrumarNome(document.getElementById('nome').value);
+  if (nome.replace(/[^\p{L}]/gu,'').length < 2) {
+    erro.textContent = 'Digite seu nome na empresa, por favor.';
+    return;
+  }
+  // se já existe alguém com o mesmo nome (com ou sem acento), usa o mesmo perfil
+  const igual = PERFIS.find(p => p && semAcento(p.nome) === semAcento(nome));
+  erro.textContent = '';
+  entrar(igual ? igual.nome : nome);
+});
+
+relogio('hora','data');
+document.getElementById('versao').textContent = 'Navegador Conx Vendas · versão ' + VERSAO;
+
+// guia de primeiro acesso (vídeo dentro do aplicativo)
+const player = document.getElementById('player'), video = document.getElementById('guiaVideo'), fimGuia = document.getElementById('guiaFim');
+function abrirGuia(){
+  fimGuia.classList.remove('on');
+  player.classList.add('aberto');
+  try { video.currentTime = 0; } catch (e) {}
+  const p = video.play(); if (p && p.catch) p.catch(() => {});
+  document.getElementById('guiaFechar').focus();
+}
+function fecharGuia(){
+  video.pause();
+  player.classList.remove('aberto');
+  const campo = document.getElementById('nome'); if (campo) campo.focus();
+}
+document.getElementById('guiaBt').onclick = abrirGuia;
+document.getElementById('guiaFechar').onclick = fecharGuia;
+document.getElementById('guiaOk').onclick = fecharGuia;
+document.getElementById('guiaDeNovo').onclick = abrirGuia;
+video.addEventListener('ended', () => fimGuia.classList.add('on'));
+video.addEventListener('play', () => fimGuia.classList.remove('on'));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && player.classList.contains('aberto')) fecharGuia(); });
+
+// área do gestor
+const mG = document.getElementById('mGestor');
+document.getElementById('gestorLink').onclick = () => { mG.classList.add('aberto'); document.getElementById('gErro').textContent=''; document.getElementById('gUsuario').focus(); };
+document.getElementById('gCancelar').onclick = () => { mG.classList.remove('aberto'); document.getElementById('gSenha').value=''; };
+document.getElementById('fGestor').addEventListener('submit', e => {
+  e.preventDefault();
+  document.getElementById('gErro').textContent = 'Conferindo...';
+  enviar({acao:'adminLogin', usuario: document.getElementById('gUsuario').value, senha: document.getElementById('gSenha').value});
+  document.getElementById('gSenha').value = '';
+});
+aoReceber(m => { if (m && m.tipo === 'adminErro') document.getElementById('gErro').textContent = m.msg; });
+</script>
+</body>
+</html>

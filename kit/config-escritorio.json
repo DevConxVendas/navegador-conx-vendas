@@ -1,0 +1,80 @@
+{
+  "sistemas": [
+    {
+      "id": "sigavi",
+      "nome": "Sigavi",
+      "descricao": "Acesso ao Sigavi",
+      "icone": "casa",
+      "link": "https://conx.sigavi360.com.br/",
+      "pai": "",
+      "abrirFora": false,
+      "abrirAoEntrar": false
+    },
+    {
+      "id": "omni",
+      "nome": "Salesforce (Inicio)",
+      "descricao": "Omni de Leads",
+      "icone": "sino",
+      "link": "https://grupoconx.my.site.com/conxv2/s/",
+      "pai": "",
+      "abrirFora": false,
+      "abrirAoEntrar": true
+    },
+    {
+      "id": "carteira",
+      "nome": "Salesforce (Leads)",
+      "descricao": "Carteira de Leads",
+      "icone": "lista",
+      "link": "https://grupoconx.my.site.com/conxv2/s/lead-list",
+      "pai": "omni",
+      "abrirFora": false,
+      "abrirAoEntrar": false
+    },
+    {
+      "id": "anapro",
+      "nome": "Anapro",
+      "descricao": "Tabelas e unidades",
+      "icone": "pessoas",
+      "link": "https://login.anapro.com.br/",
+      "pai": "",
+      "abrirFora": false,
+      "abrirAoEntrar": false
+    },
+    {
+      "id": "conxflix",
+      "nome": "Conxflix",
+      "descricao": "Vídeos e treinamentos",
+      "icone": "play",
+      "link": "https://conxflix-300814955821.us-west1.run.app/",
+      "pai": "",
+      "abrirFora": false,
+      "abrirAoEntrar": false
+    },
+    {
+      "id": "whatsapp",
+      "nome": "WhatsApp",
+      "descricao": "Conversas com clientes",
+      "icone": "conversa",
+      "link": "https://web.whatsapp.com/",
+      "pai": "",
+      "abrirFora": false,
+      "abrirAoEntrar": false
+    },
+    {
+      "id": "chatgpt",
+      "nome": "ChatGPT",
+      "descricao": "IA",
+      "icone": "nuvem",
+      "link": "https://chatgpt.com/",
+      "pai": "",
+      "abrirFora": false,
+      "abrirAoEntrar": false
+    }
+  ],
+  "avisos": [
+    "Bem-vindo à Conx Vendas. Ótimos negócios hoje!",
+    "Deixe o Omni de Leads aberto: os leads novos chegam por lá."
+  ],
+  "whatsappSuporte": "",
+  "mensagemAjuda": "Chame a coordenação ou o responsável pelo suporte aqui do escritório. Ninguém nasce sabendo, e é para isso que estamos aqui!"
+}

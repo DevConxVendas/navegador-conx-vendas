@@ -1,0 +1,42 @@
+/* Paleta Conx Vendas — versão sóbria e acolhedora */
+:root{
+  --laranja:#FF6600;        /* laranja do logo */
+  --laranja-texto:#C94F00;  /* laranja para texto (contraste) */
+  --laranja-suave:#FFF0E5;
+  --grafite:#1F1F1F;
+  --grafite-2:#57514B;
+  --fundo:#F6F2EC;
+  --menu:#FBF8F4;
+  --cartao:#FFFFFF;
+  --linha:#E7E0D6;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+  background:var(--fundo);color:var(--grafite);
+  -webkit-font-smoothing:antialiased;user-select:none;
+}
+button{font:inherit;color:inherit}
+.fundo-quente::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background:
+    radial-gradient(1200px 600px at 100% -10%, rgba(255,102,0,.07), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(201,79,0,.05), transparent 60%);
+}
+.relogio{text-align:right;line-height:1.1}
+.relogio .hora{font-size:clamp(30px,5vh,50px);font-weight:600;font-variant-numeric:tabular-nums}
+.relogio .data{font-size:clamp(15px,1.9vh,19px);color:var(--grafite-2);margin-top:4px}
+
+/* janela de aviso (ajuda, confirmações) */
+.modal{position:fixed;inset:0;background:rgba(31,31,31,.55);display:none;place-items:center;z-index:20;padding:20px}
+.modal.aberto{display:grid}
+.modal .caixa{background:#fff;border-radius:24px;padding:40px 44px;max-width:620px;width:100%;
+  box-shadow:0 30px 80px rgba(0,0,0,.25);text-align:center}
+.modal h3{font-size:30px;font-weight:650}
+.modal p{font-size:21px;color:var(--grafite-2);margin-top:14px;line-height:1.45}
+.modal .botoes{display:flex;gap:14px;justify-content:center;margin-top:28px;flex-wrap:wrap}
+.btn{border:0;border-radius:14px;padding:15px 34px;font-size:21px;font-weight:650;cursor:pointer}
+.btn.primario{background:var(--laranja);color:var(--grafite)}
+.btn.secundario{background:#EFE8DF;color:var(--grafite)}
+.btn:focus-visible{outline:4px solid var(--grafite);outline-offset:3px}
