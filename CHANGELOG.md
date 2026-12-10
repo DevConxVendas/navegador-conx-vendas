@@ -6,7 +6,7 @@
 - Novidade nova: som de notificação, selo no botão Início e marca na faixa do menu recolhido.
 - Imagens e vídeos ficam guardados no computador (abrem rápido e sem internet depois).
 
-## 1.1.1 — 10/12/2026 (canal teste)
+## 1.1.1 — 10/12/2026 (estável)
 - Menu lateral recolhe sozinho fora do Início e reaparece com o mouse na borda esquerda.
 - Usuário da Área do gestor passa a ser "conxvendas" (senha mantida; a atualização converte sozinha).
 - Aviso novo na tela de Início para conferir que a atualização automática chegou.
