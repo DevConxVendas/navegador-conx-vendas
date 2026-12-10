@@ -107,7 +107,8 @@ def main(agora=None):
                 continue
             rel = os.path.relpath(caminho, RAPIDO).replace(os.sep, "/")
             impressao = sha(caminho)[:6]
-            id_ = f"{PREFIXO}{slug(base, 40)}-{impressao}"
+            # o mesmo arquivo pode estar em rapido/ e em rapido/teste/: ids diferentes
+            id_ = f"{PREFIXO}{'teste-' if so_teste else ''}{slug(base, 40)}-{impressao}"
             anterior = registro.get(rel)
             if anterior and anterior.get("id") == id_:
                 inicio = datetime.datetime.fromisoformat(anterior["inicio"])

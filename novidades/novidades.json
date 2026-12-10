@@ -3,14 +3,14 @@
   "avisos": [],
   "novidades": [
     {
-      "id": "rapido-oferta-ativa-villa-pompeia-ae12a2",
+      "id": "rapido-teste-oferta-ativa-villa-pompeia-ae12a2",
       "etiqueta": "OFERTA ATIVA",
       "titulo": "Villa Pompeia",
       "midia": {
         "arquivo": "arquivos/rapido-oferta-ativa-villa-pompeia-ae12a2.png"
       },
-      "inicio": "2026-12-10T14:19",
-      "fim": "2026-12-11T14:19",
+      "inicio": "2026-12-10T14:20",
+      "fim": "2026-12-11T14:20",
       "botao": {
         "texto": "Abrir o Omni de Leads",
         "sistema": "omni"
