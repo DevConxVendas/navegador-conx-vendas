@@ -1,6 +1,9 @@
-﻿NAVEGADOR CONX VENDAS  -  versão 1.2.0
+﻿NAVEGADOR CONX VENDAS  -  versão 1.2.1
 Guia de instalação, gestor e teste (Windows 11 Home)
 ==================================================================
+
+NOVIDADES DA 1.2.1
+- A novidade que acabou de chegar aparece no quadro grande do mural.
 
 NOVIDADES DA 1.2.0  -  MURAL DE NOVIDADES
 - A tela de Início mostra só a faixa de avisos e o Mural de novidades

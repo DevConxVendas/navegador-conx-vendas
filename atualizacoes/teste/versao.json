@@ -1,12 +1,10 @@
 {
-  "versao": "1.2.0.0",
-  "pacote": "pacotes/Navegador-Conx-Vendas-1.2.0.zip",
-  "sha256": "c61ac0a07d3bc17c62e99b5b5065fbed7374ca488a8f9d6634243a9d3ba6addf",
-  "tamanho": 6960059,
+  "versao": "1.2.1.0",
+  "pacote": "pacotes/Navegador-Conx-Vendas-1.2.1.zip",
+  "sha256": "3eb77781f2494d2a48098e85c90971f2ed4c11de341d1afe039b3906d9e4312a",
+  "tamanho": 6960331,
   "data": "2026-12-10",
   "notas": [
-    "Mural de novidades na tela de Início (imagem ou vídeo, texto e botão opcional)",
-    "Avisos e novidades lançados sob demanda, sem atualizar o aplicativo",
-    "Som de notificação e selo no Início quando chega novidade"
+    "Mural: a novidade que chega ocupa o quadro grande"
   ]
 }

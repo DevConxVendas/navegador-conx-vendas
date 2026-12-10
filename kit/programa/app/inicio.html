@@ -129,6 +129,7 @@ mostrarAvisos(CFG().avisos || []);
 
 // ---------- mural ----------
 let novidades = [], atual = null, assinatura = '';
+let conhecidos = null, chegadas = [];   // chegadas: ids que chegaram sem ter sido vistos, a mais nova primeiro
 const box = document.getElementById('mural');
 
 function acaoDe(n){
@@ -186,7 +187,16 @@ aoReceber(m => {
   const sig = JSON.stringify(m.novidades || []);
   if (sig === assinatura && m.carregado) return;   // nada mudou: não reinicia o vídeo
   assinatura = sig;
-  novidades = m.novidades || [];
+  const lista = m.novidades || [], ids = lista.map(n => n.id), naoVistas = m.naoVistas || [];
+  // novidade = ainda não vista pelo corretor, ou que apareceu agora com a tela aberta
+  const novas = ids.filter(id => !chegadas.includes(id) &&
+    (naoVistas.includes(id) || (conhecidos && !conhecidos.has(id))));
+  chegadas = novas.concat(chegadas).filter(id => ids.includes(id));
+  conhecidos = new Set(ids);
+  // as que chegaram vão para a frente; o resto segue a ordem do mural
+  novidades = chegadas.map(id => lista.find(n => n.id === id))
+    .concat(lista.filter(n => !chegadas.includes(n.id)));
+  if (novas.length) atual = novas[0];   // a mais nova ocupa o quadro grande
   if (novidades.length || m.carregado) render();
 });
 enviar({acao:'mural'});

@@ -35,8 +35,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyDescription("Navegador Conx Vendas")]
 [assembly: AssemblyProduct("Navegador Conx Vendas")]
 [assembly: AssemblyCompany("Conx Vendas")]
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.2.1.0")]
+[assembly: AssemblyFileVersion("1.2.1.0")]
 
 namespace PortalConx
 {
@@ -1369,7 +1369,9 @@ namespace PortalConx
             Aba a;
             if (!abas.TryGetValue("inicio", out a)) return;
             object avisos = temAvisosMural ? (object)avisosMural : cfg.ContainsKey("avisos") ? cfg["avisos"] : new List<object>();
-            Avisar(a.Wv, new { tipo = "mural", avisos = avisos, novidades = mural, carregado = muralCarregado });
+            // o que o corretor ainda não viu vai para o quadro grande
+            var naoVistas = mural.Select(x => (string)x["id"]).Where(x => !vistos.Contains(x)).ToList();
+            Avisar(a.Wv, new { tipo = "mural", avisos = avisos, novidades = mural, naoVistas = naoVistas, carregado = muralCarregado });
         }
 
         void MarcarVistos()

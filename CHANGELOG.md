@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 1.2.1 — 10/12/2026 (canal teste)
+- Mural: a novidade que chega (ou que o corretor ainda não viu) passa a ocupar o quadro grande e vai para a frente da fila.
+
 ## 1.2.0 — 10/12/2026 (canal teste)
 - Tela de Início vira o **Mural de novidades**: só a faixa de avisos e o quadro com imagem ou vídeo curto, título, texto e botão opcional.
 - Avisos e novidades lançados sob demanda pelo arquivo `novidades/novidades.json` (sem atualizar o aplicativo); o Navegador confere a cada 5 minutos.
