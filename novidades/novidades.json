@@ -1,6 +1,8 @@
 {
   "_como_usar": "Veja MURAL.md. 'avisos' = frases da faixa escura do Início. 'novidades' = quadros do mural (imagem ou vídeo curto em arquivos/).",
-  "avisos": [],
+  "avisos": [
+    "Próxima oferta ativa: terça-feira"
+  ],
   "novidades": [
     {
       "id": "rapido-dica-boas-praticas-de-uso-do-salesforce-49e627",
