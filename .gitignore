@@ -3,6 +3,8 @@ kit/componentes/
 # pacotes gerados
 dist/
 *.zip
+# ...menos os pacotes publicados, que os computadores baixam
+!atualizacoes/pacotes/*.zip
 
 # senha do gestor (embaralhada) — só no kit do pendrive, nunca no repositório
 kit/programa/gestor-padrao.json

@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 1.1.0 — 10/12/2026
+- Atualização automática pelo GitHub: ao ligar o computador e a cada 3 horas, com o aplicativo fechado.
+- Canais estável e teste, escolhidos na instalação e trocáveis na Área do gestor.
+- Área do gestor > Atualizações: versão instalada, canal, última verificação, "Verificar agora" e "Instalar agora".
+- Volta sozinho para a versão anterior se uma atualização falhar.
+- A versão mostrada nas telas passa a vir do próprio programa.
+
 ## 1.0.1 — 10/12/2026
 - Novo nome: Navegador Conx Vendas (antes Portal do Corretor) e ícone da Conx Vendas.
 - Versão visível na tela de entrada, no menu e na Área do gestor.

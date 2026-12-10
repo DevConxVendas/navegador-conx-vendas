@@ -1,6 +1,6 @@
 // Ícones e funções comuns às telas do Navegador Conx Vendas
 (function(){
-  window.VERSAO = '1.0.1';
+  window.VERSAO = window.VERSAO_APP || '1.1.0';
   const sv = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
   window.ICONES = {
     inicio:   sv('<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>'),

@@ -14,11 +14,13 @@ abertos dentro do aplicativo, navegador com abas, "Meus arquivos", perfis por co
 | `kit/programa/app/` | Telas (HTML/CSS/JS) e configuração padrão |
 | `kit/programa/ferramentas/` | Scripts que rodam no PC (ajustes, atualizador) |
 | `kit/instalar.ps1` | Instalador (também usado em modo silencioso pelas atualizações) |
-| `ferramentas-dev/` | Scripts para empacotar e publicar versões |
+| `kit/programa/ferramentas/atualizador.ps1` | Atualizador automático (roda no PC como SYSTEM) |
+| `atualizacoes/` | Versões publicadas: `estavel/` e `teste/` (versao.json) e `pacotes/` |
+| `ferramentas-dev/publicar.py` | Empacota e publica uma versão — veja [PUBLICAR.md](PUBLICAR.md) |
 
 ## Versões
 
-- Código: este repositório (privado).
-- Pacotes publicados: [navegador-conx-vendas-atualizacoes](https://github.com/DevConxVendas/navegador-conx-vendas-atualizacoes) (público), de onde os computadores baixam as atualizações.
+O código e as versões publicadas ficam neste repositório. Os computadores baixam as atualizações da pasta
+`atualizacoes/` — veja [PUBLICAR.md](PUBLICAR.md).
 
 Histórico em [CHANGELOG.md](CHANGELOG.md).

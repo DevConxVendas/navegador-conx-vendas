@@ -1,6 +1,10 @@
 ﻿# =====================================================================
-#  NAVEGADOR CONX VENDAS  -  versão 1.0.1
+#  NAVEGADOR CONX VENDAS  -  instalador
 #  Instalação no Windows 11 Home  -  rodar como ADMINISTRADOR
+#
+#  Modo normal: 1-INSTALAR.bat (faz as perguntas).
+#  Modo atualização: -Atualizacao (usado pelo atualizador automático, sem
+#  perguntas, repete as escolhas da primeira instalação).
 #
 #  Serve para computador novo e para quem já tem a versão 1 ou 2.
 #  Não apaga a lista de corretores nem os arquivos deles.
@@ -15,8 +19,10 @@
 #   7. Abre o Navegador Conx Vendas sozinho quando o Corretor entra no Windows
 #   8. Atalho "Navegador Conx Vendas" no menu Iniciar
 #   9. (Opcional) Entrar direto na conta Corretor ao ligar
+#  10. Atualização automática pelo GitHub (canal estável ou teste)
 #  O que acontece fica registrado em C:\PortalConx\instalacao.log
 # =====================================================================
+param([switch]$Atualizacao)
 
 $ErrorActionPreference = 'Stop'
 $Destino   = 'C:\PortalConx'
@@ -28,6 +34,21 @@ $SID_ADM   = '*S-1-5-32-544'
 $SID_SYS   = '*S-1-5-18'
 $SID_USR   = '*S-1-5-32-545'
 $Log       = Join-Path $env:TEMP 'portalconx-instalacao.log'
+$BaseAtualizacoes = 'https://raw.githubusercontent.com/DevConxVendas/navegador-conx-vendas/main/atualizacoes/'
+$ArqDecisoes = Join-Path $Destino 'atualizacao.json'
+
+# versão deste kit (lida do próprio código do aplicativo)
+$VersaoKit = '?'
+try {
+    $m = [regex]::Match((Get-Content (Join-Path $PSScriptRoot 'programa\fonte\PortalConx.cs') -Raw -Encoding UTF8), 'AssemblyFileVersion\("(\d+\.\d+\.\d+)')
+    if ($m.Success) { $VersaoKit = $m.Groups[1].Value }
+} catch {}
+
+# no modo atualização não há ninguém para responder: usa o padrão
+function Perguntar($texto, $padrao) {
+    if ($Atualizacao) { return $padrao }
+    return (Read-Host $texto)
+}
 
 function Titulo($t){ Write-Host ""; Write-Host "== $t ==" -ForegroundColor DarkYellow; Add-Content $Log "== $t" }
 function Info($t){ Write-Host $t; Add-Content $Log $t }
@@ -37,44 +58,65 @@ trap {
     Write-Host "ERRO: $_" -ForegroundColor Red
     Add-Content $Log "ERRO: $_"
     try { Copy-Item $Log (Join-Path $Destino 'instalacao.log') -Force } catch {}
-    Read-Host "A instalação parou. Tire uma foto desta tela e pressione Enter para sair"
+    if (-not $Atualizacao) { Read-Host "A instalação parou. Tire uma foto desta tela e pressione Enter para sair" }
     exit 1
 }
 
-Set-Content $Log ("Instalação iniciada em " + (Get-Date)) -Encoding UTF8
+Set-Content $Log ("Instalação da versão $VersaoKit iniciada em " + (Get-Date) + $(if ($Atualizacao) { ' (atualização automática)' } else { '' })) -Encoding UTF8
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $ProgressPreference = 'SilentlyContinue'
 
 $admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 if (-not $admin) {
     Write-Host "Este instalador precisa ser aberto como administrador." -ForegroundColor Red
-    Read-Host "Pressione Enter para sair"; exit 1
+    Perguntar "Pressione Enter para sair" '' | Out-Null; exit 1
 }
 if (-not (Test-Path (Join-Path $Origem 'fonte\PortalConx.cs'))) {
     throw "Não encontrei a pasta 'programa' ao lado do instalador. Extraia o ZIP inteiro antes de instalar."
 }
 
 # --- Tipo de instalação -------------------------------------------------
-Write-Host ""
-Write-Host "NAVEGADOR CONX VENDAS - versão 1.0.1 - instalação" -ForegroundColor DarkYellow
-Write-Host ""
-Write-Host "Usuário corporativo = cria a conta 'Corretor' no Windows (para computadores"
-Write-Host "compartilhados do escritório). Responda N para instalar só na conta que você"
-Write-Host "já usa (computador pessoal ou sem conta nova)."
-$Corporativo = (Read-Host "Criar usuário corporativo? (S/N)") -match '^[sS]'
-
-# conta que vai usar o Portal quando não houver usuário corporativo:
-# a pessoa logada na tela (mesmo que o instalador tenha pedido senha de outro administrador)
 $ContaUso = $null
-if (-not $Corporativo) {
-    try { $ContaUso = (Get-CimInstance Win32_ComputerSystem).UserName } catch {}
-    if (-not $ContaUso) { $ContaUso = "$env:USERDOMAIN\$env:USERNAME" }
-    $AbrirAoLigar = (Read-Host "Abrir o Navegador Conx Vendas sozinho quando $ContaUso entrar no Windows? (S/N)") -match '^[sS]'
+$AbrirAoLigar = $false
+$Canal = $null
+if ($Atualizacao) {
+    # repete as escolhas da primeira instalação
+    $dec = $null
+    try { $dec = Get-Content $ArqDecisoes -Raw -Encoding UTF8 | ConvertFrom-Json } catch {}
+    if ($dec) {
+        $Corporativo  = [bool]$dec.corporativo
+        $ContaUso     = [string]$dec.contaUso
+        $AbrirAoLigar = [bool]$dec.abrirAoLigar
+    } else {
+        $Corporativo = [bool](Get-LocalUser -Name $Usuario -ErrorAction SilentlyContinue)
+    }
+    Add-Content $Log ("Atualização silenciosa | corporativo: $Corporativo | conta: $ContaUso")
+} else {
+    Write-Host ""
+    Write-Host "NAVEGADOR CONX VENDAS - versão $VersaoKit - instalação" -ForegroundColor DarkYellow
+    Write-Host ""
+    Write-Host "Usuário corporativo = cria a conta 'Corretor' no Windows (para computadores"
+    Write-Host "compartilhados do escritório). Responda N para instalar só na conta que você"
+    Write-Host "já usa (computador pessoal ou sem conta nova)."
+    $Corporativo = (Read-Host "Criar usuário corporativo? (S/N)") -match '^[sS]'
+
+    # conta que vai usar o Navegador quando não houver usuário corporativo:
+    # a pessoa logada na tela (mesmo que o instalador tenha pedido senha de outro administrador)
+    if (-not $Corporativo) {
+        try { $ContaUso = (Get-CimInstance Win32_ComputerSystem).UserName } catch {}
+        if (-not $ContaUso) { $ContaUso = "$env:USERDOMAIN\$env:USERNAME" }
+        $AbrirAoLigar = (Read-Host "Abrir o Navegador Conx Vendas sozinho quando $ContaUso entrar no Windows? (S/N)") -match '^[sS]'
+    }
+
+    Write-Host ""
+    Write-Host "Atualizações automáticas: E = estável (recomendado para o escritório)"
+    Write-Host "                          T = teste (recebe as versões novas primeiro)"
+    $Canal = if ((Read-Host "Canal de atualização? (E/T)") -match '^[tT]') { 'teste' } else { 'estavel' }
+    Add-Content $Log ("Usuário corporativo: $Corporativo | conta: $ContaUso | canal: $Canal")
 }
-Add-Content $Log ("Usuário corporativo: " + $Corporativo + $(if ($ContaUso) { "  | conta: $ContaUso" } else { "" }))
 
 # --- 1. Arquivos -------------------------------------------------------
-Titulo "1/9  Copiando o Navegador Conx Vendas para $Destino"
+Titulo "1/10  Copiando o Navegador Conx Vendas para $Destino"
 Get-Process -Name 'PortalConxVendas' -ErrorAction SilentlyContinue | Stop-Process -Force
 Start-Sleep -Seconds 1
 New-Item -ItemType Directory -Path $Destino -Force | Out-Null
@@ -91,8 +133,26 @@ icacls $dados /grant "$($SID_USR):(OI)(CI)M" | Out-Null
 # acesso do gestor: senha guardada embaralhada; o corretor só consegue ler
 $gestor = Join-Path $Destino 'gestor.json'
 $gestorPadrao = Join-Path $Destino 'gestor-padrao.json'
-if (-not (Test-Path $gestor)) { Move-Item $gestorPadrao $gestor -Force; Info "Acesso do gestor criado (usuário: Conx Vendas)." }
-else { Remove-Item $gestorPadrao -Force -ErrorAction SilentlyContinue; Info "Acesso do gestor mantido (senha atual preservada)." }
+if (Test-Path $gestor) {
+    Remove-Item $gestorPadrao -Force -ErrorAction SilentlyContinue
+    Info "Acesso do gestor mantido (senha atual preservada)."
+} elseif (Test-Path $gestorPadrao) {
+    Move-Item $gestorPadrao $gestor -Force
+    Info "Acesso do gestor criado (usuário: Conx Vendas)."
+} else {
+    Info "Aviso: este kit não traz o acesso do gestor. Use o kit do pendrive ou TROCAR-SENHA-GESTOR.bat."
+}
+
+# canal de atualização (o gestor pode trocar depois pela Área do gestor)
+if ($Canal) {
+    [IO.File]::WriteAllText((Join-Path $dados 'canal.txt'), $Canal, (New-Object Text.UTF8Encoding($false)))
+}
+# decisões desta instalação, para as atualizações repetirem
+if (-not $Atualizacao) {
+    $dec = [ordered]@{ base = $BaseAtualizacoes; corporativo = [bool]$Corporativo; contaUso = $ContaUso;
+                       abrirAoLigar = [bool]$AbrirAoLigar; instaladoEm = (Get-Date -Format 's') }
+    [IO.File]::WriteAllText($ArqDecisoes, ($dec | ConvertTo-Json), (New-Object Text.UTF8Encoding($false)))
+}
 
 # configuração do escritório levada de outro computador (opcional)
 $cfgKit = Join-Path $PSScriptRoot 'config-escritorio.json'
@@ -103,11 +163,13 @@ if (Test-Path $cfgKit) {
 Info "OK"
 
 # --- 2. Usuário Corretor ----------------------------------------------
-Titulo "2/9  Usuário corporativo"
+Titulo "2/10  Usuário corporativo"
 if (-not $Corporativo) {
     Info "Não criado. O Navegador Conx Vendas fica na conta $ContaUso."
 } elseif (Get-LocalUser -Name $Usuario -ErrorAction SilentlyContinue) {
     Info "Já existe. Mantido como está."
+} elseif ($Atualizacao) {
+    Info "Usuário Corretor não encontrado; na atualização ele não é recriado."
 } else {
     Write-Host "Defina uma senha para o usuário '$Usuario' (ou aperte Enter para deixar sem senha)."
     $senha = Read-Host "Senha" -AsSecureString
@@ -121,7 +183,7 @@ if (-not $Corporativo) {
 }
 
 # --- 3. WebView2 Runtime ----------------------------------------------
-Titulo "3/9  Motor de exibição dos sites (WebView2)"
+Titulo "3/10  Motor de exibição dos sites (WebView2)"
 $guid = '{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
 $temRuntime = $false
 foreach ($k in "HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\$guid", "HKLM:\SOFTWARE\Microsoft\EdgeUpdate\Clients\$guid") {
@@ -137,7 +199,7 @@ if (-not $temRuntime) {
 }
 
 # --- 4. Componentes do WebView2 (NuGet) --------------------------------
-Titulo "4/9  Componentes do WebView2"
+Titulo "4/10  Componentes do WebView2"
 $precisos = 'Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll','WebView2Loader.dll'
 $temCache = ($precisos | Where-Object { -not (Test-Path (Join-Path $Cache $_)) }).Count -eq 0
 if ($temCache) {
@@ -168,7 +230,7 @@ if ($temCache) {
 }
 
 # --- 5. Monta o aplicativo --------------------------------------------
-Titulo "5/9  Montando o aplicativo PortalConxVendas.exe"
+Titulo "5/10  Montando o aplicativo PortalConxVendas.exe"
 $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 if (-not (Test-Path $csc)) { throw "Compilador do .NET Framework não encontrado em $csc" }
 $argsCsc = @(
@@ -192,7 +254,7 @@ if ($codigo -ne 0 -or -not (Test-Path $Exe)) {
 Info "OK"
 
 # --- 6. Sobras da versão 2 ----------------------------------------------
-Titulo "6/9  Limpando a versão anterior"
+Titulo "6/10  Limpando a versão anterior"
 Remove-Item 'HKLM:\SOFTWARE\Classes\conxportal' -Recurse -Force -ErrorAction SilentlyContinue
 $pol = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge'
 foreach ($n in 'HideFirstRunExperience','AutoLaunchProtocolsFromOrigins','ExternalProtocolDialogShowAlwaysOpenCheckbox','StartupBoostEnabled','BackgroundModeEnabled') {
@@ -205,7 +267,7 @@ foreach ($l in 'Portal Conx.lnk','Portal Conx Vendas.lnk') { Remove-Item "$env:P
 Info "OK"
 
 # --- 7. Abrir ao entrar no Windows ---------------------------------------
-Titulo "7/9  Abrir o Navegador Conx Vendas ao entrar no Windows"
+Titulo "7/10  Abrir o Navegador Conx Vendas ao entrar no Windows"
 $config = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Seconds 0)
 $tarefa   = 'Portal Conx Vendas - abrir ao entrar'
 $tarefaAj = 'Portal Conx Vendas - ajuste visual'
@@ -235,7 +297,7 @@ if ($Corporativo) {
 }
 
 # --- 8. Atalho no menu Iniciar -----------------------------------------
-Titulo "8/9  Atalho 'Navegador Conx Vendas' no menu Iniciar"
+Titulo "8/10  Atalho 'Navegador Conx Vendas' no menu Iniciar"
 $ws  = New-Object -ComObject WScript.Shell
 $lnk = $ws.CreateShortcut("$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Navegador Conx Vendas.lnk")
 $lnk.TargetPath       = $Exe
@@ -246,11 +308,13 @@ $lnk.Save()
 Info "OK"
 
 # --- 9. Entrar direto ao ligar (opcional) ------------------------------
-Titulo "9/9  Entrar direto na conta Corretor ao ligar"
+Titulo "9/10  Entrar direto na conta Corretor ao ligar"
 $wl = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon'
 $atual = Get-ItemProperty $wl -ErrorAction SilentlyContinue
 if (-not $Corporativo) {
     Info "Não se aplica (sem usuário corporativo)."
+} elseif ($Atualizacao) {
+    Info "Mantido como está (atualização)."
 } elseif ($atual.AutoAdminLogon -eq '1' -and $atual.DefaultUserName -eq $Usuario) {
     Info "Já está ativado."
 } else {
@@ -265,7 +329,42 @@ if (-not $Corporativo) {
     } else { Info "Mantido como está." }
 }
 
+# --- 10. Atualização automática -----------------------------------------
+Titulo "10/10  Atualização automática"
+$tAtual = 'Navegador Conx Vendas - atualizar'
+$tAgora = 'Navegador Conx Vendas - atualizar agora'
+$existe = Get-ScheduledTask -TaskName $tAtual -ErrorAction SilentlyContinue
+if ($Atualizacao -and $existe) {
+    Info "Tarefas de atualização mantidas."
+} else {
+    $acaoAt  = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument '-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "C:\PortalConx\ferramentas\atualizador.ps1"'
+    $acaoAg  = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument '-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "C:\PortalConx\ferramentas\atualizador.ps1" -Agora'
+    $pSys    = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
+    $cfgAt   = New-ScheduledTaskSettingsSet -StartWhenAvailable -RunOnlyIfNetworkAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 1) -MultipleInstances IgnoreNew
+    $gIni    = New-ScheduledTaskTrigger -AtStartup
+    $gIni.Delay = 'PT2M'
+    $gDia    = New-ScheduledTaskTrigger -Daily -At '07:00'
+    $gDia.Repetition = (New-ScheduledTaskTrigger -Once -At '07:00' -RepetitionInterval (New-TimeSpan -Hours 3) -RepetitionDuration (New-TimeSpan -Hours 21)).Repetition
+    Unregister-ScheduledTask -TaskName $tAtual -Confirm:$false -ErrorAction SilentlyContinue
+    Unregister-ScheduledTask -TaskName $tAgora -Confirm:$false -ErrorAction SilentlyContinue
+    Register-ScheduledTask -TaskName $tAtual -Action $acaoAt -Trigger @($gIni, $gDia) -Principal $pSys -Settings $cfgAt | Out-Null
+    Register-ScheduledTask -TaskName $tAgora -Action $acaoAg -Principal $pSys -Settings $cfgAt | Out-Null
+    # deixa o botão "Atualizar agora" (Área do gestor) acionar a tarefa sem ser administrador
+    try {
+        $svc = New-Object -ComObject Schedule.Service
+        $svc.Connect()
+        $t = $svc.GetFolder('\').GetTask($tAgora)
+        $sd = $t.GetSecurityDescriptor(4)
+        if ($sd -notmatch ';;;AU\)') { $t.SetSecurityDescriptor($sd + '(A;;GRGX;;;AU)', 0) }
+        Info "OK - verifica ao ligar e a cada 3 horas (canal: $(if ($Canal) { $Canal } else { 'mantido' }))."
+    } catch {
+        Info "Atualização automática ligada. Aviso: o botão 'Atualizar agora' pode não funcionar neste PC ($($_.Exception.Message))."
+    }
+}
+
 Copy-Item $Log (Join-Path $Destino 'instalacao.log') -Force -ErrorAction SilentlyContinue
+if ($Atualizacao) { exit 0 }
+
 Write-Host ""
 Write-Host "Instalação concluída!" -ForegroundColor Green
 if ($Corporativo) { Write-Host "Reinicie o computador para ver o Navegador Conx Vendas." }

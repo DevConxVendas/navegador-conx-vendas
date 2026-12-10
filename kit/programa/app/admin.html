@@ -66,6 +66,16 @@
   .bt2:hover{border-color:#F3C9A8}
   .bt2 svg{width:19px;height:19px}
 
+  .atual{display:grid;grid-template-columns:200px 260px 1fr;gap:14px}
+  .atual .cel{border:1px solid var(--linha);border-radius:14px;padding:12px 16px;background:#FCFAF7}
+  .atual .cel small{display:block;font-size:12.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#8A8178;margin-bottom:6px}
+  .atual .cel b{font-size:19px;font-weight:650;display:block}
+  .atual .cel span{display:block;font-size:15px;color:var(--grafite-2);margin-top:4px;line-height:1.4}
+  .atual select{font-size:16px;padding:8px 10px}
+  .bt2.destaque{background:var(--laranja);border-color:var(--laranja);color:var(--grafite)}
+  .aviso-at{margin-top:14px;font-size:16px;line-height:1.45;color:var(--grafite-2)}
+  .aviso-at b{color:var(--grafite)}
+  @media (max-width:1000px){ .atual{grid-template-columns:1fr} }
   .rodape{position:fixed;left:0;right:0;bottom:0;background:var(--grafite);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:20px;
           padding:16px clamp(24px,4vw,60px);z-index:6}
   .rodape .st{font-size:16px;color:#D8D1C9}
@@ -109,6 +119,23 @@
       <div class="campo"><label>Mensagem de ajuda</label><textarea id="msgAjuda" rows="3"></textarea></div>
     </section>
   </div>
+
+  <section>
+    <h2 id="tAtual"></h2>
+    <p class="ajuda">O Navegador Conx Vendas se atualiza sozinho pelo GitHub da Conx Vendas: ao ligar o computador e a cada 3 horas,
+      sempre com o aplicativo fechado. No canal <b>Teste</b>, este computador recebe as versões novas antes dos outros.</p>
+    <div class="atual">
+      <div class="cel"><small>Versão instalada</small><b id="aVersao">—</b></div>
+      <div class="cel"><small>Canal</small>
+        <select id="aCanal"><option value="estavel">Estável (escritório)</option><option value="teste">Teste (recebe antes)</option></select></div>
+      <div class="cel larga"><small>Última verificação automática</small><b id="aUltima">—</b><span id="aMsg"></span></div>
+    </div>
+    <div class="linha-bts" style="margin-top:16px">
+      <button class="bt2" id="aVerificar"></button>
+      <button class="bt2 destaque" id="aInstalar" style="display:none"></button>
+    </div>
+    <div class="aviso-at" id="aResultado"></div>
+  </section>
 
   <div class="duas">
     <section>
@@ -161,6 +188,47 @@ $('addSis').innerHTML = ICONES.mais + 'Adicionar sistema';
 $('exportar').innerHTML = ICONES.abrir + 'Salvar configuração em arquivo';
 $('importar').innerHTML = ICONES.pasta + 'Abrir configuração de arquivo';
 $('restaurar').innerHTML = ICONES.atualizar + 'Voltar ao padrão';
+$('tAtual').innerHTML = ICONES.atualizar + 'Atualizações';
+$('aVerificar').innerHTML = ICONES.atualizar + 'Verificar agora';
+$('aInstalar').innerHTML = ICONES.avancar + 'Instalar agora';
+
+// ---------- atualizações ----------
+const RES = { 'em-dia':'Em dia', 'atualizado':'Atualizado', 'aguardando':'Aguardando o aplicativo fechar', 'sem-conexao':'Sem conexão', 'erro':'Erro' };
+function renderAtual(a){
+  if (!a) return;
+  $('aVersao').textContent = a.versaoApp || VERSAO;
+  $('aCanal').value = a.canalAtual === 'teste' ? 'teste' : 'estavel';
+  if (a.ultimaVerificacao) {
+    const d = new Date(a.ultimaVerificacao);
+    $('aUltima').textContent = (RES[a.resultado] || a.resultado || '—') + (isNaN(d) ? '' : ' · ' + d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));
+    $('aMsg').textContent = a.mensagem || '';
+  } else {
+    $('aUltima').textContent = 'Ainda não verificou';
+    $('aMsg').textContent = a.tarefa === false ? 'A atualização automática não está instalada neste computador. Rode o instalador da versão 1.1.0 ou mais nova.' : 'A primeira verificação acontece alguns minutos depois de ligar o computador.';
+  }
+  $('aVerificar').disabled = false;
+  $('aInstalar').dataset.tarefa = a.tarefa === false ? 'nao' : 'sim';
+}
+$('aCanal').addEventListener('change', () => enviar({acao:'adminCanal', canal: $('aCanal').value}));
+$('aVerificar').onclick = () => {
+  $('aVerificar').disabled = true; $('aInstalar').style.display = 'none';
+  $('aResultado').innerHTML = 'Consultando o GitHub...';
+  enviar({acao:'adminVerificar'});
+};
+$('aInstalar').onclick = () => confirmar('Instalar a atualização agora?',
+  'O Navegador Conx Vendas vai fechar, instalar a versão nova e abrir de novo sozinho em 1 a 3 minutos. Não desligue o computador.', null,
+  () => enviar({acao:'adminAtualizarAgora'}));
+function renderVerificacao(r){
+  $('aVerificar').disabled = false;
+  if (!r || !r.ok) { $('aResultado').innerHTML = esc((r && r.msg) || 'Não consegui verificar agora.'); return; }
+  if (r.nova) {
+    $('aResultado').innerHTML = `Versão <b>${esc(r.disponivel)}</b> disponível no canal ${r.canal === 'teste' ? 'Teste' : 'Estável'} (instalada: ${esc(r.instalada)}).` + (r.notas ? `<br>Novidades: ${esc(r.notas)}` : '');
+    if ($('aInstalar').dataset.tarefa !== 'nao') $('aInstalar').style.display = '';
+    else $('aResultado').innerHTML += '<br>Para instalar, rode o instalador da versão 1.1.0 ou mais nova neste computador.';
+  } else {
+    $('aResultado').innerHTML = `Tudo em dia: a versão <b>${esc(r.instalada)}</b> é a mais recente do canal ${r.canal === 'teste' ? 'Teste' : 'Estável'}.`;
+  }
+}
 
 function status(t, tipo){ const s = $('status'); s.innerHTML = t; s.className = 'st' + (tipo ? ' ' + tipo : ''); }
 function marcar(){ alterado = true; $('salvar').disabled = false; status('Há alterações <b>não salvas</b>.'); }
@@ -306,6 +374,7 @@ function carregar(m){
   $('msgAjuda').value = c.mensagemAjuda || '';
   renderSis();
   renderPessoas(m.perfis || []);
+  renderAtual(m.atualizacao);
   alterado = false; $('salvar').disabled = true;
 }
 aoReceber(m => {
@@ -314,6 +383,8 @@ aoReceber(m => {
   if (m.tipo === 'adminSalvo') status('Salvo! Vale a partir da próxima vez que cada corretor entrar.', 'ok');
   if (m.tipo === 'adminInfo') status(esc(m.msg), 'ok');
   if (m.tipo === 'adminErro') status(esc(m.msg), 'erro');
+  if (m.tipo === 'adminVerificacao') renderVerificacao(m.resultado);
+  if (m.tipo === 'adminFechando') { status('Iniciando a atualização. O Navegador Conx Vendas vai fechar e abrir de novo sozinho.', 'ok'); $('aResultado').innerHTML = '<b>Fechando para atualizar...</b>'; }
 });
 enviar({acao:'adminDados'});
 </script>

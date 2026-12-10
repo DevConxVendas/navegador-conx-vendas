@@ -1,6 +1,24 @@
-﻿NAVEGADOR CONX VENDAS  -  versão 1.0.1
+﻿NAVEGADOR CONX VENDAS  -  versão 1.1.0
 Guia de instalação, gestor e teste (Windows 11 Home)
 ==================================================================
+
+NOVIDADES DA 1.1.0  -  ATUALIZAÇÃO AUTOMÁTICA
+- Depois desta instalação, o Navegador Conx Vendas se atualiza sozinho
+  pelo GitHub da Conx Vendas: ao ligar o computador e a cada 3 horas,
+  sempre com o aplicativo fechado. Não precisa mais de pendrive.
+- Na instalação, escolha o canal:
+    E = estável  (computadores do escritório)
+    T = teste    (1 ou 2 máquinas que recebem as versões novas antes)
+  Dá para trocar depois na Área do gestor > Atualizações.
+- Área do gestor > Atualizações: versão instalada, canal, última
+  verificação, "Verificar agora" e "Instalar agora" (o aplicativo fecha,
+  atualiza e abre de novo sozinho em 1 a 3 minutos).
+- Se uma atualização falhar, o computador volta sozinho para a versão
+  anterior. O registro fica em C:\PortalConx\dados\atualizacao.log.
+- A configuração do escritório (sistemas, links, avisos) chega junto com
+  cada versão e substitui as mudanças feitas localmente na Área do gestor.
+- Precisa de internet e de que o computador fique ligado de vez em quando
+  com o aplicativo fechado (ao ligar de manhã já basta).
 
 NOVIDADES DA 1.0.1
 - Novo nome: "Navegador Conx Vendas" (antes "Portal do Corretor").

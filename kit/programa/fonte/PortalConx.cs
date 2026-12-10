@@ -1,5 +1,5 @@
 ﻿﻿// =====================================================================
-//  NAVEGADOR CONX VENDAS (versão 1.0.1) - aplicativo do corretor
+//  NAVEGADOR CONX VENDAS - aplicativo do corretor
 //  Janela única: menu lateral + sistemas, navegador com abas e arquivos
 //  abertos dentro do aplicativo.
 //
@@ -18,6 +18,7 @@ using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
@@ -34,8 +35,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyDescription("Navegador Conx Vendas")]
 [assembly: AssemblyProduct("Navegador Conx Vendas")]
 [assembly: AssemblyCompany("Conx Vendas")]
-[assembly: AssemblyVersion("1.0.1.0")]
-[assembly: AssemblyFileVersion("1.0.1.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
 
 namespace PortalConx
 {
@@ -50,6 +51,10 @@ namespace PortalConx
         static Mutex mutex;
 
         public static string PastaApp { get { return Path.Combine(Raiz, "app"); } }
+        public static string Versao
+        {
+            get { Version v = Assembly.GetExecutingAssembly().GetName().Version; return v.Major + "." + v.Minor + "." + v.Build; }
+        }
         public static string PastaDados { get { return Path.Combine(Raiz, "dados"); } }
         public static string PastaLocal
         {
@@ -179,7 +184,8 @@ namespace PortalConx
             c.Settings.IsZoomControlEnabled = false;
             c.Settings.IsStatusBarEnabled = false;
             await c.AddScriptToExecuteOnDocumentCreatedAsync(
-                "if (location.origin === 'https://portal.conx') { window.CONFIG = " + Config.Texto() + "; }");
+                "if (location.origin === 'https://portal.conx') { window.CONFIG = " + Config.Texto() +
+                "; window.VERSAO_APP = " + Json.Serialize(Versao) + "; }");
         }
 
         public static Dictionary<string, object> Ler(CoreWebView2WebMessageReceivedEventArgs e)
@@ -350,6 +356,143 @@ namespace PortalConx
         public static void Restaurar()
         {
             try { if (File.Exists(Editada)) File.Delete(Editada); } catch { }
+        }
+    }
+
+    // ------------------------------------------------------------------
+    //  Atualizações (o atualizador roda como SYSTEM; aqui só consultamos e acionamos)
+    // ------------------------------------------------------------------
+    static class Atualizacao
+    {
+        const string PadraoBase = "https://raw.githubusercontent.com/DevConxVendas/navegador-conx-vendas/main/atualizacoes/";
+        public const string TarefaAgora = "Navegador Conx Vendas - atualizar agora";
+
+        static string ArqCanal { get { return Path.Combine(Programa.PastaDados, "canal.txt"); } }
+
+        public static string Canal()
+        {
+            try { if (File.ReadAllText(ArqCanal, Encoding.UTF8).Trim().ToLowerInvariant() == "teste") return "teste"; }
+            catch { }
+            return "estavel";
+        }
+
+        public static bool DefinirCanal(string canal)
+        {
+            try
+            {
+                File.WriteAllText(ArqCanal, canal == "teste" ? "teste" : "estavel", new UTF8Encoding(false));
+                return true;
+            }
+            catch (Exception ex) { Programa.Registrar("canal: " + ex.Message); return false; }
+        }
+
+        static string Base()
+        {
+            try
+            {
+                var d = Programa.Json.Deserialize<Dictionary<string, object>>(
+                    File.ReadAllText(Path.Combine(Programa.Raiz, "atualizacao.json"), Encoding.UTF8));
+                string b = Programa.S(d, "base");
+                if (b.StartsWith("https://")) return b.EndsWith("/") ? b : b + "/";
+            }
+            catch { }
+            return PadraoBase;
+        }
+
+        public static Dictionary<string, object> Status()
+        {
+            var r = new Dictionary<string, object>();
+            try
+            {
+                string arq = Path.Combine(Programa.PastaDados, "atualizacao-status.json");
+                if (File.Exists(arq))
+                    r = Programa.Json.Deserialize<Dictionary<string, object>>(File.ReadAllText(arq, Encoding.UTF8)) ?? r;
+            }
+            catch { }
+            r["versaoApp"] = Programa.Versao;
+            r["canalAtual"] = Canal();
+            r["tarefa"] = TarefaExiste();
+            return r;
+        }
+
+        static bool TarefaExiste()
+        {
+            try
+            {
+                var psi = new ProcessStartInfo("schtasks.exe", "/Query /TN \"" + TarefaAgora + "\"");
+                psi.CreateNoWindow = true; psi.UseShellExecute = false;
+                psi.RedirectStandardOutput = true; psi.RedirectStandardError = true;
+                using (var p = Process.Start(psi)) { p.WaitForExit(5000); return p.ExitCode == 0; }
+            }
+            catch { return false; }
+        }
+
+        static Version V(string t)
+        {
+            try { return new Version(Regex.Replace(t ?? "", "[^0-9.]", "").Trim('.')); } catch { return new Version(0, 0); }
+        }
+
+        // consulta o GitHub sem instalar nada
+        public static async Task<Dictionary<string, object>> Verificar()
+        {
+            var r = new Dictionary<string, object>();
+            string canal = Canal();
+            r["canal"] = canal;
+            r["instalada"] = Programa.Versao;
+            try
+            {
+                ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072; // TLS 1.2
+                string b = Base();
+                Version melhor = new Version(0, 0);
+                string notas = "";
+                foreach (string c in canal == "teste" ? new[] { "teste", "estavel" } : new[] { "estavel" })
+                {
+                    try
+                    {
+                        string txt = await Task.Run(() =>
+                        {
+                            using (var wc = new WebClient()) { wc.Encoding = Encoding.UTF8; return wc.DownloadString(b + c + "/versao.json?t=" + DateTime.UtcNow.Ticks); }
+                        });
+                        var d = Programa.Json.Deserialize<Dictionary<string, object>>(txt);
+                        Version v = V(Programa.S(d, "versao"));
+                        if (v > melhor)
+                        {
+                            melhor = v;
+                            object n;
+                            notas = d != null && d.TryGetValue("notas", out n) && n is System.Collections.IEnumerable && !(n is string)
+                                ? string.Join(" · ", ((System.Collections.IEnumerable)n).Cast<object>().Select(x => Convert.ToString(x)))
+                                : Programa.S(d, "notas");
+                        }
+                    }
+                    catch (Exception ex) { Programa.Registrar("verificar " + c + ": " + ex.Message); }
+                }
+                if (melhor.Major == 0 && melhor.Minor == 0) { r["ok"] = false; r["msg"] = "Não consegui consultar o GitHub agora. Confira a internet."; return r; }
+                r["ok"] = true;
+                r["disponivel"] = melhor.Major + "." + melhor.Minor + "." + Math.Max(0, melhor.Build);
+                r["nova"] = melhor > V(Programa.Versao);
+                r["notas"] = notas;
+            }
+            catch (Exception ex) { r["ok"] = false; r["msg"] = ex.Message; }
+            return r;
+        }
+
+        // aciona a tarefa do Windows que instala (ela espera o aplicativo fechar)
+        public static string Acionar()
+        {
+            try
+            {
+                var psi = new ProcessStartInfo("schtasks.exe", "/Run /TN \"" + TarefaAgora + "\"");
+                psi.CreateNoWindow = true; psi.UseShellExecute = false;
+                psi.RedirectStandardOutput = true; psi.RedirectStandardError = true;
+                using (var p = Process.Start(psi))
+                {
+                    string err = p.StandardError.ReadToEnd();
+                    p.WaitForExit(10000);
+                    if (p.ExitCode == 0) return null;
+                    return "O Windows não deixou iniciar a atualização (" + err.Trim() + "). Ela acontece sozinha ao ligar o computador.";
+                }
+            }
+            catch (Exception ex) { return ex.Message; }
         }
     }
 
@@ -545,10 +688,10 @@ namespace PortalConx
 
         void EnviarDadosGestor(object s)
         {
-            Programa.Responder(s, new { tipo = "adminDados", config = Config.Ler(), perfis = Perfis.Ler(), icones = Config.Icones });
+            Programa.Responder(s, new { tipo = "adminDados", config = Config.Ler(), perfis = Perfis.Ler(), icones = Config.Icones, atualizacao = Atualizacao.Status() });
         }
 
-        void Mensagem(object s, CoreWebView2WebMessageReceivedEventArgs e)
+        async void Mensagem(object s, CoreWebView2WebMessageReceivedEventArgs e)
         {
             if (!Programa.Interno(e)) return;
             var d = Programa.Ler(e);
@@ -635,6 +778,31 @@ namespace PortalConx
                             }
                             else Programa.Responder(s, new { tipo = "adminErro", msg = "Arquivo inválido: " + erro });
                         }
+                    }
+                    break;
+                case "adminCanal":
+                    if (Atualizacao.DefinirCanal(Programa.S(d, "canal")))
+                    {
+                        Programa.Registrar("gestor: canal de atualização = " + Atualizacao.Canal());
+                        Programa.Responder(s, new { tipo = "adminInfo", msg = "Canal de atualização: " + (Atualizacao.Canal() == "teste" ? "Teste" : "Estável") + "." });
+                    }
+                    else Programa.Responder(s, new { tipo = "adminErro", msg = "Não consegui salvar o canal." });
+                    EnviarDadosGestor(s);
+                    break;
+                case "adminVerificar":
+                    {
+                        var r = await Atualizacao.Verificar();
+                        Programa.Responder(s, new { tipo = "adminVerificacao", resultado = r });
+                    }
+                    break;
+                case "adminAtualizarAgora":
+                    {
+                        string msg = Atualizacao.Acionar();
+                        if (msg != null) { Programa.Responder(s, new { tipo = "adminErro", msg = msg }); break; }
+                        Programa.Registrar("gestor: atualização acionada");
+                        Programa.Responder(s, new { tipo = "adminFechando" });
+                        await Task.Delay(2500);
+                        Application.Exit();
                     }
                     break;
                 case "adminSair":
