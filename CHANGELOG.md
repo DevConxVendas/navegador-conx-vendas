@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 1.2.5.1 — 10/12/2026 (canal teste)
+- Versão de teste do fluxo de atualização: só muda o número (versões com 4 partes passam a ser aceitas).
+
 ## 1.2.5 — 10/12/2026 (estável)
 - Correção: a atualização automática não substitui mais o menu que o gestor ajustou no computador (antes, cada atualização voltava o menu para o padrão do escritório).
 - Reinstalação pelo .exe/kit pergunta antes de trocar o menu (Enter mantém) e guarda uma cópia do menu anterior em C:\PortalConx\dados.

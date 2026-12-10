@@ -40,7 +40,7 @@ $ArqDecisoes = Join-Path $Destino 'atualizacao.json'
 # versão deste kit (lida do próprio código do aplicativo)
 $VersaoKit = '?'
 try {
-    $m = [regex]::Match((Get-Content (Join-Path $PSScriptRoot 'programa\fonte\PortalConx.cs') -Raw -Encoding UTF8), 'AssemblyFileVersion\("(\d+\.\d+\.\d+)')
+    $m = [regex]::Match((Get-Content (Join-Path $PSScriptRoot 'programa\fonte\PortalConx.cs') -Raw -Encoding UTF8), 'AssemblyFileVersion\("(\d+\.\d+\.\d+(?:\.[1-9]\d*)?)')
     if ($m.Success) { $VersaoKit = $m.Groups[1].Value }
 } catch {}
 

@@ -58,10 +58,13 @@ PASTAS_FORA = {"componentes", "__pycache__"}
 
 def versao_do_codigo():
     fonte = open(os.path.join(KIT, "programa", "fonte", "PortalConx.cs"), encoding="utf-8-sig").read()
-    m = re.search(r'AssemblyFileVersion\("(\d+)\.(\d+)\.(\d+)', fonte)
+    m = re.search(r'AssemblyFileVersion\("(\d+)\.(\d+)\.(\d+)(?:\.(\d+))?', fonte)
     if not m:
         sys.exit("Não achei AssemblyFileVersion no código.")
-    return ".".join(m.groups())
+    partes = [p for p in m.groups() if p is not None]
+    if len(partes) == 4 and partes[3] == "0":
+        partes = partes[:3]
+    return ".".join(partes)   # 1.2.5 ou 1.2.5.1
 
 
 def montar_zip(destino, incluir_gestor, extras=None):
@@ -165,7 +168,7 @@ def instaladores_do_canal(canal):
     global KIT
     import tempfile
     dados = json.load(open(os.path.join(ATUAL, canal, "versao.json"), encoding="utf-8"))
-    v = ".".join(dados["versao"].split(".")[:3])
+    v = re.sub(r"\.0$", "", dados["versao"])
     kit_atual = KIT
     with tempfile.TemporaryDirectory() as tmp:
         with zipfile.ZipFile(os.path.join(ATUAL, dados["pacote"])) as z:
@@ -192,7 +195,7 @@ def publicar(canal, notas):
     montar_zip(pacote, incluir_gestor=False)
     dados = {
         # 4 partes (1.1.1.0): o atualizador da 1.1.0 compara com a versão do arquivo .exe, que tem 4 partes
-        "versao": v + ".0",
+        "versao": v if v.count(".") == 3 else v + ".0",
         "pacote": f"pacotes/{nome}",
         "sha256": sha256(pacote),
         "tamanho": os.path.getsize(pacote),
@@ -222,7 +225,7 @@ def mostrar(gerados):
 def promover():
     """A versão testada vai para o estável: mesmo conteúdo, nomes .stable."""
     dados = json.load(open(os.path.join(ATUAL, "teste", "versao.json"), encoding="utf-8"))
-    v = ".".join(dados["versao"].split(".")[:3])
+    v = re.sub(r"\.0$", "", dados["versao"])
     origem = os.path.join(ATUAL, dados["pacote"])
     nome = nome_pacote(v, "estavel")
     if os.path.basename(origem) != nome:

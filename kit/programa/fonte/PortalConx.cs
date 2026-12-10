@@ -35,8 +35,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyDescription("Navegador Conx Vendas")]
 [assembly: AssemblyProduct("Navegador Conx Vendas")]
 [assembly: AssemblyCompany("Conx Vendas")]
-[assembly: AssemblyVersion("1.2.5.0")]
-[assembly: AssemblyFileVersion("1.2.5.0")]
+[assembly: AssemblyVersion("1.2.5.1")]
+[assembly: AssemblyFileVersion("1.2.5.1")]
 
 namespace PortalConx
 {
@@ -53,7 +53,7 @@ namespace PortalConx
         public static string PastaApp { get { return Path.Combine(Raiz, "app"); } }
         public static string Versao
         {
-            get { Version v = Assembly.GetExecutingAssembly().GetName().Version; return v.Major + "." + v.Minor + "." + v.Build; }
+            get { Version v = Assembly.GetExecutingAssembly().GetName().Version; return v.Major + "." + v.Minor + "." + v.Build + (v.Revision > 0 ? "." + v.Revision : ""); }
         }
         // versão com o canal: 1.2.1.dev (ainda em teste) ou 1.2.1.stable (já liberada para o escritório)
         public static string VersaoExibida { get { return Versao + "." + Atualizacao.SufixoVersao(); } }
@@ -743,7 +743,7 @@ namespace PortalConx
                 }
                 if (melhor.Major == 0 && melhor.Minor == 0) { r["ok"] = false; r["msg"] = "Não consegui consultar o GitHub agora. Confira a internet."; return r; }
                 r["ok"] = true;
-                r["disponivel"] = melhor.Major + "." + melhor.Minor + "." + Math.Max(0, melhor.Build);
+                r["disponivel"] = melhor.Major + "." + melhor.Minor + "." + Math.Max(0, melhor.Build) + (melhor.Revision > 0 ? "." + melhor.Revision : "");
                 r["nova"] = melhor > V(Programa.Versao);
                 r["instalada"] = Programa.VersaoExibida;   // já com o estável recém-consultado
                 r["notas"] = notas;
