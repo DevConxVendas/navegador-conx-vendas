@@ -16,20 +16,6 @@
         "sistema": "omni"
       },
       "somenteTeste": true
-    },
-    {
-      "id": "rapido-oferta-ativa-villa-pompeia-ae12a2",
-      "etiqueta": "OFERTA ATIVA",
-      "titulo": "Villa Pompeia",
-      "midia": {
-        "arquivo": "arquivos/rapido-oferta-ativa-villa-pompeia-ae12a2.png"
-      },
-      "inicio": "2026-12-10T14:17",
-      "fim": "2026-12-11T14:17",
-      "botao": {
-        "texto": "Abrir o Omni de Leads",
-        "sistema": "omni"
-      }
     }
   ]
 }
