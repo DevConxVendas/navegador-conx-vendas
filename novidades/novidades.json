@@ -1,17 +1,5 @@
 {
   "_como_usar": "Veja MURAL.md. 'avisos' = frases da faixa escura do Início. 'novidades' = quadros do mural (imagem ou vídeo curto em arquivos/).",
   "avisos": [],
-  "novidades": [
-    {
-      "id": "rapido-teste-mural-rapido-feb76a",
-      "etiqueta": "Teste",
-      "titulo": "Mural rápido",
-      "midia": {
-        "arquivo": "arquivos/rapido-teste-mural-rapido-feb76a.jpg"
-      },
-      "inicio": "2026-12-10T13:47",
-      "fim": "2026-12-11T13:47",
-      "somenteTeste": true
-    }
-  ]
+  "novidades": []
 }
