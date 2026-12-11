@@ -3,21 +3,5 @@
   "avisos": [
     "Próxima oferta ativa: terça-feira"
   ],
-  "novidades": [
-    {
-      "id": "rapido-dica-boas-praticas-de-uso-do-salesforce-49e627",
-      "etiqueta": "DICA",
-      "titulo": "Boas práticas de uso do Salesforce",
-      "midia": {
-        "arquivo": "arquivos/rapido-dica-boas-praticas-de-uso-do-salesforce-49e627.png"
-      },
-      "inicio": "2026-12-10T14:37",
-      "fim": "2026-12-11T14:37",
-      "botao": {
-        "texto": "Abrir o PDF",
-        "arquivo": "arquivos/rapido-dica-boas-praticas-de-uso-do-salesforce-da86fd.pdf",
-        "link": "https://raw.githubusercontent.com/DevConxVendas/navegador-conx-vendas/main/novidades/arquivos/rapido-dica-boas-praticas-de-uso-do-salesforce-da86fd.pdf"
-      }
-    }
-  ]
+  "novidades": []
 }
