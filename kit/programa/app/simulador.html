@@ -80,12 +80,16 @@ details.av summary{font-weight:700;cursor:pointer;min-height:40px;display:flex;a
 .prop .x:hover{background:var(--bg);color:var(--lar-t)}
 .prop.atual b::after{content:" · em edição";color:var(--lar-t);font-weight:600;font-size:13px}
 .vazio-salvas{color:var(--mute);font-size:14px;margin:4px 0 0}
-.ato{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 44px;gap:10px;margin:0 0 10px}
-.ato button{font:inherit;font-size:20px;border:0;border-radius:12px;background:none;color:var(--mute);cursor:pointer}
-.ato button:hover:not(:disabled){background:var(--bg);color:var(--lar-t)}
-.atos-acoes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:4px}
-.atos-acoes .mais{font-size:14px}
-#totalAtos{margin:12px 0 0}
+.fl-cab,.fl{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.6fr) minmax(0,1fr) 40px;gap:8px;align-items:center}
+.fl-cab{font-size:13px;color:var(--mute);font-weight:600;margin-bottom:6px}
+.fl{margin:0 0 8px}
+.fl input,.fl select{padding:0 10px}
+.fl button{font:inherit;font-size:20px;height:44px;border:0;border-radius:12px;background:none;color:var(--mute);cursor:pointer}
+.fl button:hover{background:var(--bg);color:var(--lar-t)}
+.fl-acoes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:6px}
+.fl-acoes .mais{font-size:14px}
+#totalFluxo{margin:12px 0 18px;font-size:14px}
+#totalFluxo b{color:var(--ink)}
 </style>
 <main class="wrap">
 <form class="form" id="f" autocomplete="off">
@@ -95,13 +99,6 @@ details.av summary{font-weight:700;cursor:pointer;min-height:40px;display:flex;a
     <h2><span>1</span>Imóvel</h2>
     <div class="campo"><label for="cliente">Nome do cliente</label><input type="text" id="cliente" autocomplete="off"><small>A proposta fica salva com esse nome. A próxima com o mesmo nome substitui a anterior.</small></div>
     <div class="campo"><label for="valor">Valor da unidade (R$)</label><input type="text" inputmode="decimal" id="valor"></div>
-    <div class="rot">Entrada em atos</div>
-    <div id="atos"></div>
-    <div class="atos-acoes">
-      <button type="button" class="mais" id="maisAto">+ Adicionar parcela</button>
-      <button type="button" class="mais" id="dividirAtos">Ato + 30/60/90</button>
-    </div>
-    <p class="dica" id="totalAtos"></p>
   </div>
 
   <div class="passo">
@@ -134,13 +131,16 @@ details.av summary{font-weight:700;cursor:pointer;min-height:40px;display:flex;a
   </div>
 
   <div class="passo">
-    <h2><span>4</span>Fluxo com a construtora</h2>
+    <h2><span>4</span>Fluxo de pagamento</h2>
+    <div class="fl-cab"><span>Tipo</span><span>Qtd</span><span>Valor da parcela</span><span></span></div>
+    <div id="fluxoRows"></div>
+    <div class="fl-acoes">
+      <button type="button" class="mais" id="maisFluxo">+ Adicionar pagamento</button>
+      <button type="button" class="mais" id="sugerirFluxo">Montar fluxo sugerido</button>
+    </div>
+    <p class="dica" id="totalFluxo"></p>
     <div class="duas">
       <div class="campo"><label for="meses">Meses até a entrega</label><input type="text" inputmode="numeric" id="meses"></div>
-      <div class="campo"><label for="baloes">Nº de intermediárias</label><input type="text" inputmode="numeric" id="baloes"></div>
-    </div>
-    <div class="duas">
-      <div class="campo"><label for="pbal">% em intermediárias</label><input type="text" inputmode="decimal" id="pbal"></div>
       <div class="campo"><label for="incc">INCC (% ao ano)</label><input type="text" inputmode="decimal" id="incc"></div>
     </div>
   </div>
@@ -171,6 +171,16 @@ details.av summary{font-weight:700;cursor:pointer;min-height:40px;display:flex;a
 .det span{color:var(--mute);font-size:15px}
 .det span small{display:block;font-size:13px;margin-top:2px}
 .det b{font-size:17px;white-space:nowrap}
+.fluxo{background:var(--card);border-radius:18px;padding:22px 24px;box-shadow:0 1px 2px rgb(0 0 0/.04),0 12px 32px rgb(0 0 0/.05)}
+.fluxo h3{font-size:18px;margin:0 0 6px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.fluxo h3 small{font-size:14px;color:var(--mute);font-weight:500}
+.fluxo .l{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.fluxo .l span small{display:block;color:var(--mute);font-size:13px}
+.fluxo .l b{white-space:nowrap}
+.fluxo .soma{border-bottom:0;border-top:2px solid var(--ink);margin-top:6px;padding-top:12px;font-size:16px}
+.fluxo .falta b{color:#c0392b}
+.fluxo .ok b{color:var(--ok)}
+.fluxo .vazio{color:var(--mute);font-size:15px;margin:6px 0 0}
 @media(max-width:520px){.comp .duas{grid-template-columns:minmax(0,1fr)}.det{padding:4px 18px}.det div{flex-wrap:wrap;gap:4px 16px}.form{padding:8px 18px 22px}}
 .avisos{margin:0;padding:0 4px;list-style:none;display:grid;gap:10px}
 .avisos li{position:relative;padding-left:22px;font-size:15px;color:var(--mute);line-height:1.5}
@@ -193,6 +203,7 @@ th:first-child,td:first-child{text-align:left}
     <div class="barra" id="barra" role="img" aria-label="Composição do valor do imóvel"></div>
     <div class="leg" id="leg"></div>
   </div>
+  <div class="fluxo" id="fluxoBox"></div>
   <div class="nums" id="nums"></div>
   <div class="det" id="det"></div>
   <ul class="avisos" id="avisos"></ul>
@@ -216,8 +227,8 @@ th:first-child,td:first-child{text-align:left}
   <details><summary>Como o simulador calcula</summary>
   <ul>
     <li><b>Modalidade automática:</b> MCMV se a renda e o valor cabem numa faixa; senão Pró-Cotista se algum comprador tem 3+ anos de FGTS; senão SBPE (SFH até R$ 2,25 milhões, SFI acima).</li>
-    <li><b>Entrada em atos:</b> a entrada pode ser dividida em ato (na assinatura) e parcelas a 30, 60, 90 dias ou mais. Para o banco, conta o total.</li>
-    <li><b>Renda para fechar só com o banco:</b> a menor renda familiar com que financiamento, subsídio, FGTS e entrada cobrem a unidade inteira, sem parcelas com a construtora.</li>
+    <li><b>Fluxo de pagamento:</b> tudo o que o cliente paga direto (ato, mensais, semestrais, anuais e nas chaves). O banco financia o restante, até o limite dele. O INCC estimado corrige as parcelas até a entrega.</li>
+    <li><b>Renda para fechar só com banco e ato:</b> a menor renda familiar com que financiamento, subsídio, FGTS e o ato cobrem a unidade, sem mensais, anuais ou chaves.</li>
     <li><b>Composição de renda:</b> soma a renda de todos os compradores. A idade do mais velho define o prazo máximo (idade + prazo até 80 anos e 6 meses).</li>
     <li><b>Registrado × autônomo:</b> registrado usa o FGTS e, com 3+ anos de fundo, tem taxa com redutor no MCMV e acesso ao Pró-Cotista. Autônomo comprova renda por extratos ou IR e, em regra, não tem FGTS novo.</li>
     <li><b>MCMV:</b> tabela da Credilar de 23/04 (renda entre duas linhas: vale a de baixo). A tabela é a 420 meses; para outro prazo ou SAC, o valor financiado é recalculado pela mesma parcela máxima.</li>
@@ -245,8 +256,8 @@ const CHAVE_LISTA = 'conx-propostas-v1:' + CORRETOR.toLowerCase();
 const MAX_SALVAS = 30;
 const NOMES_MODAL = {mcmv:'Minha Casa, Minha Vida', pro:'Pró-Cotista FGTS', sbpe:'SBPE'};
 
-const novoEstado = () => ({cliente:'', valor:'', atos:[{dias:0, valor:''}], dep:'0', temImovel:false, modal:'auto', amort:'price', prazo:420, taxa:'11,49',
-  meses:'30', baloes:'2', pbal:'30', incc:'6', comps:[{renda:'', vinc:'clt', nasc:'', fgts3:false, saldo:''}]});
+const novoEstado = () => ({cliente:'', valor:'', fluxo:[{tipo:'ato', qtd:'1', valor:''}], dep:'0', temImovel:false, modal:'auto', amort:'price', prazo:420, taxa:'11,49',
+  meses:'30', incc:'6', comps:[{renda:'', vinc:'clt', nasc:'', fgts3:false, saldo:''}]});
 let S = null;
 
 function idadeMeses(iso){
@@ -275,27 +286,43 @@ function compHTML(c,k){
     ${aut?'<p class="dica" style="margin:4px 0 0">Autônomo comprova renda com extratos dos últimos 6 meses, IR ou pró-labore.</p>':''}
   </div>`;
 }
-const PRAZOS_ATO = [[0,'No ato'],[30,'30 dias'],[60,'60 dias'],[90,'90 dias'],[120,'120 dias'],[150,'150 dias'],[180,'180 dias']];
-const nomeAto = d => (PRAZOS_ATO.find(p=>p[0]===d)||[0,d+' dias'])[1];
-function desenharAtos(){
-  if(!S.atos.length) S.atos.push({dias:0, valor:''});
-  $('atos').innerHTML = S.atos.map((a,k) => `<div class="ato" data-k="${k}">
-    <select aria-label="Quando paga">${PRAZOS_ATO.map(p=>`<option value="${p[0]}" ${p[0]===a.dias?'selected':''}>${p[1]}</option>`).join('')}</select>
-    <input type="text" inputmode="decimal" aria-label="Valor (R$)" placeholder="Valor (R$)" data-atoval value="${esc(a.valor)}">
-    <button type="button" data-tirarato="${k}" aria-label="Remover parcela" ${S.atos.length<2?'disabled':''}>×</button></div>`).join('');
+// tipos de pagamento do fluxo: mês em que cai a parcela k (1, 2, ...)
+const TIPOS = {
+  ato:       {nome:'Ato',        mes:k => k-1},                 // 1ª no ato, demais a cada 30 dias
+  mensal:    {nome:'Mensais',    mes:k => k},
+  semestral: {nome:'Semestrais', mes:k => 6*k},
+  anual:     {nome:'Anuais',     mes:k => 12*k},
+  chaves:    {nome:'Nas chaves', mes:() => null}                // na entrega
+};
+function desenharFluxo(){
+  if(!S.fluxo.length) S.fluxo.push({tipo:'ato', qtd:'1', valor:''});
+  $('fluxoRows').innerHTML = S.fluxo.map((f,k) => `<div class="fl" data-k="${k}">
+    <select aria-label="Tipo de pagamento">${Object.entries(TIPOS).map(([v,t])=>`<option value="${v}" ${v===f.tipo?'selected':''}>${t.nome}</option>`).join('')}</select>
+    <input type="text" inputmode="numeric" aria-label="Quantidade de parcelas" placeholder="Qtd" data-fq value="${esc(f.qtd)}">
+    <input type="text" inputmode="decimal" aria-label="Valor da parcela (R$)" placeholder="R$" data-fv value="${esc(f.valor)}">
+    <button type="button" data-tirarfl="${k}" aria-label="Remover pagamento">×</button></div>`).join('');
+}
+function linhasFluxo(){
+  const entrega = Math.max(1, Math.round(lerNum(S.meses)||1)), incc = lerNum(S.incc)/100;
+  return S.fluxo.map(f => {
+    const qtd = Math.max(0, Math.round(lerNum(f.qtd))), val = lerNum(f.valor), t = TIPOS[f.tipo] || TIPOS.ato;
+    let corr = 0, ultimo = 0;
+    for(let k=1;k<=qtd;k++){ const m = t.mes(k) ?? entrega; ultimo = Math.max(ultimo, m); corr += val*Math.pow(1+incc, Math.min(m,entrega)/12); }
+    return {tipo:f.tipo, nome:t.nome, qtd, val, total:qtd*val, corr, passa: f.tipo!=='chaves' && f.tipo!=='ato' && ultimo > entrega};
+  }).filter(l => l.qtd>0 && l.val>0);
 }
 function desenharComps(){ $('comps').innerHTML = S.comps.map(compHTML).join(''); $('maisComp').hidden = S.comps.length>=4; }
 function marcarSegs(){
   document.querySelectorAll('.seg[data-campo]:not([data-comp])').forEach(g => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', S[g.dataset.campo]===b.dataset.v)));
 }
 function preencher(){
-  ['cliente','valor','taxa','meses','baloes','pbal','incc'].forEach(c => $(c).value = S[c] ?? '');
+  ['cliente','valor','taxa','meses','incc'].forEach(c => $(c).value = S[c] ?? '');
   $('dep').value = S.dep; $('temImovel').checked = S.temImovel; $('prazo').value = S.prazo;
-  desenharComps(); desenharAtos(); marcarSegs();
+  desenharComps(); desenharFluxo(); marcarSegs();
 }
 function lerForm(){
-  ['cliente','valor','taxa','meses','baloes','pbal','incc'].forEach(c => S[c] = $(c).value);
-  document.querySelectorAll('.ato').forEach(el => { const a = S.atos[+el.dataset.k]; a.dias = +el.querySelector('select').value; a.valor = el.querySelector('input').value; });
+  ['cliente','valor','taxa','meses','incc'].forEach(c => S[c] = $(c).value);
+  document.querySelectorAll('.fl').forEach(el => { const f = S.fluxo[+el.dataset.k]; f.tipo = el.querySelector('select').value; f.qtd = el.querySelector('[data-fq]').value; f.valor = el.querySelector('[data-fv]').value; });
   S.dep = $('dep').value; S.temImovel = $('temImovel').checked; S.prazo = +$('prazo').value;
   document.querySelectorAll('.comp').forEach(el => {
     const c = S.comps[+el.dataset.k];
@@ -307,7 +334,7 @@ function lerForm(){
 function perfil(){
   const comps = S.comps.map(c => ({renda:lerNum(c.renda), vinc:c.vinc, idade:idadeMeses(c.nasc), fgts3:c.fgts3, saldo:lerNum(c.saldo)}));
   return {
-    valor: lerNum(S.valor), entrada: S.atos.reduce((t,a)=>t+lerNum(a.valor),0), dep: +S.dep, temImovel: S.temImovel,
+    valor: lerNum(S.valor), entrada: linhasFluxo().reduce((t,l)=>t+l.total,0), ato: linhasFluxo().filter(l=>l.tipo==='ato').reduce((t,l)=>t+l.total,0), dep: +S.dep, temImovel: S.temImovel,
     renda: comps.reduce((a,c)=>a+c.renda,0),
     idade: Math.max(...comps.map(c=>c.idade)),
     cotista: comps.some(c=>c.fgts3),
@@ -387,21 +414,15 @@ function rendaMinima(m, P, amort, prazo){
   return Math.ceil(hi/100)*100;
 }
 
-function fluxo(saldo){
-  const meses = Math.max(1, Math.round(lerNum(S.meses)||1));
-  const nb = Math.max(0, Math.round(lerNum(S.baloes)));
-  const pb = nb ? Math.min(100, Math.max(0, lerNum(S.pbal)))/100 : 0;
-  const mensal = saldo*(1-pb)/meses, balao = nb ? saldo*pb/nb : 0;
-  return {meses, nb, mensal, balao, final: mensal*Math.pow(1+lerNum(S.incc)/100, meses/12)};
-}
 
 /* ---------- tela ---------- */
-let resumo = '';
+let resumo = '', ultimoNecessario = 0;
 function calcular(){
   lerForm();
   const P = perfil();
   guardar(P);
-  $('totalAtos').textContent = `Entrada total: ${brl(P.entrada)}` + (S.atos.length>1 ? ` em ${S.atos.length} parcelas (${S.atos.map(a=>nomeAto(a.dias).replace('No ato','Ato')).join(' / ')})` : '');
+  const LF = linhasFluxo();
+  $('totalFluxo').innerHTML = LF.length ? `Total do fluxo: <b>${brl(P.entrada)}</b>` : 'Informe tipo, quantidade e valor de cada pagamento.';
   $('prazoTxt').textContent = `${S.prazo} meses · ${Math.round(S.prazo/12)} anos`;
   let m = S.modal, motivo = null, avisos = [];
   if(m==='auto') m = !elegivel('mcmv',P) ? 'mcmv' : !elegivel('pro',P) ? 'pro' : 'sbpe';
@@ -414,7 +435,7 @@ function calcular(){
     ? `<b>Prazo ajustado para ${efetivo} meses</b> (${Math.round(efetivo/12)} anos): ${r.motivosPrazo.join('; ')}.`
     : `<b>O prazo escolhido pode não ser aprovado.</b> Ele depende de:<ul><li>idade do comprador mais velho (idade + prazo até 80 anos e 6 meses);</li><li>limite da modalidade (Pró-Cotista até 360 meses);</li><li>análise de crédito do banco, que pode exigir prazo menor.</li></ul>`;
 
-  const capa = {}, nums = []; let seg = [], evol = '';
+  const capa = {}, nums = []; let seg = [], evol = '', fluxoHTML = '';
   if(!P.valor || !P.renda){
     capa.enq = 'Nova simulação'; capa.man = 'Preencha o <b>valor da unidade</b> e a <b>renda</b>';
     capa.sub = 'O resultado aparece aqui na hora, enquanto você digita.';
@@ -422,24 +443,44 @@ function calcular(){
     capa.enq = NOMES_MODAL[m]; capa.man = 'Não enquadra'; capa.sub = 'Motivo: ' + (motivo || r.fora) + '.';
     avisos.push('Use a modalidade Automática para o simulador achar a opção que cabe.');
   } else {
-    const fl = fluxo(r.saldo);
+    const r0 = banco(m, {...P, entrada:0}, P.renda, S.amort, S.prazo);
+    const precisaFluxo = r0.saldo;                                  // com o banco no máximo
+    const sobra = Math.max(0, P.entrada - (P.valor - r.sub - r.fgts));
+    ultimoNecessario = precisaFluxo;
     capa.enq = `${NOMES_MODAL[m]}${m==='mcmv'?` · Faixa ${faixaDe(P.renda)}`:''} · ${r.taxaTxt} · ${S.amort==='sac'?'SAC':'Price'} · ${r.prazo} meses`;
-    if(r.saldo < 1){ capa.man = 'Fecha <b>só com o banco</b>'; capa.sub = 'Financiamento, recursos dos compradores' + (r.sub?' e subsídio':'') + ' cobrem a unidade.'; }
-    else { capa.man = `Fecha com <b>${brl(fl.mensal)}/mês</b> na construtora`; capa.sub = `${fl.meses} mensais até a entrega` + (fl.nb?` + ${fl.nb} ${fl.nb>1?'intermediárias':'intermediária'} de ${brl(fl.balao)}`:'') + `. Saldo direto: ${brl(r.saldo)}.`; }
-    seg = [['Entrada',Math.min(P.entrada,P.valor),'#f3ede6'],['FGTS',r.fgts,'#c9c1b8'],['Subsídio',r.sub,'#7fd1a0'],['Banco',r.fin,'#FF6600'],['Construtora',r.saldo,'#ffb380']].filter(s=>s[1]>=1);
-    if(P.entrada) nums.push(['Entrada em atos', brl(P.entrada), S.atos.filter(a=>lerNum(a.valor)>0).map(a=>`${nomeAto(a.dias).replace('No ato','Ato')}: ${brl(lerNum(a.valor))}`).join(' · ')]);
+    if(!LF.length){
+      if(precisaFluxo < 1){ capa.man = 'Fecha <b>só com o banco</b>'; capa.sub = 'Financiamento' + (r.fgts?', FGTS':'') + (r.sub?' e subsídio':'') + ' cobrem a unidade inteira.'; }
+      else { capa.man = `O fluxo precisa somar <b>${brl(precisaFluxo)}</b>`; capa.sub = 'Monte o fluxo de pagamento no passo 4 ou use "Montar fluxo sugerido".'; }
+    } else if(r.saldo >= 1){
+      capa.man = `Faltam <b>${brl(r.saldo)}</b> no fluxo`; capa.sub = `O fluxo soma ${brl(P.entrada)}; com o banco no máximo, ele precisa somar ${brl(precisaFluxo)}.`;
+    } else if(sobra >= 1){
+      capa.man = `O fluxo passa <b>${brl(sobra)}</b> do valor`; capa.sub = 'Fluxo, FGTS e subsídio já cobrem a unidade sem banco. Reduza o fluxo.';
+    } else {
+      capa.man = 'Fecha com <b>banco + fluxo</b>';
+      capa.sub = `Banco ${brl(r.fin)} + fluxo ${brl(P.entrada)}` + (r.fgts?` + FGTS ${brl(r.fgts)}`:'') + (r.sub?` + subsídio ${brl(r.sub)}`:'') + '.' + (r.cap - r.fin >= 500 ? ` O banco ainda financiaria até ${brl(r.cap - r.fin)} a mais.` : '');
+    }
+    seg = [['Fluxo',Math.min(P.entrada,P.valor),'#ffb380'],['FGTS',r.fgts,'#c9c1b8'],['Subsídio',r.sub,'#7fd1a0'],['Banco',r.fin,'#FF6600'],['Falta',r.saldo,'#5c5c5c']].filter(s=>s[1]>=1);
+    // cartão do fluxo
+    const corrTot = LF.reduce((t,l)=>t+l.corr,0);
+    fluxoHTML = `<h3>Fluxo de pagamento <small>${LF.length ? `com INCC, cerca de ${brl(corrTot)}` : ''}</small></h3>` +
+      (LF.length ? LF.map(l => `<div class="l"><span>${l.nome}<small>${l.qtd}x de ${brl(l.val)}${l.tipo==='mensal'?` · ${pct(l.val/P.renda*100)} da renda`:''}${l.tipo==='ato'&&l.qtd>1?' · ato + a cada 30 dias':''}</small></span><b>${brl(l.total)}</b></div>`).join('')
+        : `<p class="vazio">Nenhum pagamento no fluxo ainda.${precisaFluxo>=1?` Precisa somar ${brl(precisaFluxo)}.`:''}</p>`) +
+      `<div class="l"><span>Total do fluxo</span><b>${brl(P.entrada)}</b></div>` +
+      (r.fgts?`<div class="l"><span>FGTS</span><b>${brl(r.fgts)}</b></div>`:'') +
+      (r.sub?`<div class="l"><span>Subsídio</span><b>${brl(r.sub)}</b></div>`:'') +
+      `<div class="l"><span>Financiamento do banco</span><b>${brl(r.fin)}</b></div>` +
+      (r.saldo>=1 ? `<div class="l soma falta"><span>Falta para fechar</span><b>${brl(r.saldo)}</b></div>` : sobra>=1 ? `<div class="l soma falta"><span>Passa do valor da unidade</span><b>${brl(sobra)}</b></div>` : `<div class="l soma ok"><span>Valor da unidade · fechado</span><b>${brl(P.valor)}</b></div>`);
     nums.push(['Financiamento do banco', brl(r.fin), `até ${brl(r.cap)} com essa renda${r.cota?` · cota ${Math.round(r.cota*100)}%`:''}`, true]);
     nums.push([S.amort==='sac'?'1ª parcela do banco':'Parcela do banco', brl(r.p1), (S.amort==='sac'?`cai até ${brl(r.pN)} · `:'') + `${pct(r.p1/P.renda*100)} da renda · com seguros`]);
+    nums.push(['Fluxo necessário', brl(precisaFluxo), precisaFluxo>=1 ? 'com o banco financiando o máximo' : 'o banco cobre tudo']);
     if(m==='mcmv') nums.push(['Subsídio', brl(r.sub), r.sub ? (P.dep?'com dependente':'sem dependente') : 'não há subsídio nessa renda']);
     nums.push(['FGTS usado', brl(r.fgts), r.fgts ? `de ${S.comps.length>1?'todos os compradores':'o comprador'}` : (P.fgts && !r.fgts ? 'não pode ser usado neste caso' : 'sem saldo informado')]);
-    const rm = rendaMinima(m, P, S.amort, S.prazo);
-    nums.push(['Renda para fechar só com o banco', rm ? brl(rm) : '—', !rm ? 'nessa modalidade, sempre sobra saldo com a construtora' : rm<=P.renda ? 'a renda atual já basta: dá para vender sem fluxo direto' : `faltam ${brl(rm-P.renda)} de renda: some um comprador ou aumente a entrada`]);
-    if(r.saldo >= 1){
-      nums.push(['Mensal na construtora', brl(fl.mensal), `${fl.meses}x · ${pct(fl.mensal/P.renda*100)} da renda · com INCC chega a ${brl(fl.final)}`]);
-      if(fl.nb) nums.push(['Intermediárias', brl(fl.balao), `${fl.nb}x, valor de hoje (corrigido pelo INCC)`]);
-      if(fl.mensal/P.renda > .30) avisos.push('A mensal da construtora passa de 30% da renda: aumente as intermediárias, a entrada ou o prazo de obra.');
-    }
-    if(r.cota && r.fin >= r.cota*P.valor - 1 && r.saldo >= 1) avisos.push(`O banco financia no máximo ${Math.round(r.cota*100)}% do imóvel (${brl(r.cota*P.valor)}) no ${S.amort==='sac'?'SAC':'Price'}: entrada, FGTS e construtora cobrem os outros ${brl(P.valor - r.cota*P.valor)}.`);
+    const rm = rendaMinima(m, {...P, entrada:P.ato}, S.amort, S.prazo);
+    nums.push(['Renda para fechar só com banco e ato', rm ? brl(rm) : '—', !rm ? 'nessa modalidade, sempre precisa de parcelas além do ato' : rm<=P.renda ? 'a renda atual já basta: dá para vender sem parcelas além do ato' : `faltam ${brl(rm-P.renda)} de renda: some um comprador ou aumente o ato`]);
+    LF.filter(l=>l.passa).forEach(l => avisos.push(`${l.nome}: ${l.qtd} parcelas passam da entrega (${lerNum(S.meses)} meses). Parcelas depois das chaves dependem da aprovação da construtora.`));
+    const mensais = LF.filter(l=>l.tipo==='mensal').reduce((t,l)=>t+l.val,0);
+    if(mensais/P.renda > .30) avisos.push('As mensais do fluxo passam de 30% da renda: aumente anuais, semestrais ou o ato.');
+    if(r.cota && r.cap >= r.cota*P.valor - 1 && precisaFluxo >= 1) avisos.push(`O banco financia no máximo ${Math.round(r.cota*100)}% do imóvel (${brl(r.cota*P.valor)}) no ${S.amort==='sac'?'SAC':'Price'}: fluxo e FGTS cobrem os outros ${brl(P.valor - r.cota*P.valor)}.`);
     if(r.motivosPrazo.length) avisos.push(`Prazo reduzido para ${r.prazo} meses: ${r.motivosPrazo.join('; ')}.`);
     if(S.modal==='auto') avisos.push(`Modalidade escolhida automaticamente: ${NOMES_MODAL[m]}.` + (m!=='mcmv' && elegivel('mcmv',P) ? ` MCMV não cabe porque ${elegivel('mcmv',P)}.` : ''));
     if(P.autonomos) avisos.push(`${P.autonomos>1?'Há compradores autônomos':'Há um comprador autônomo'}: a renda é comprovada por extratos dos últimos 6 meses, IR ou pró-labore, e o banco pode considerar valor menor que o informado.`);
@@ -466,24 +507,41 @@ function calcular(){
   $('copiar').hidden = !seg.length;
   $('barra').innerHTML = seg.map(s => `<span style="width:${s[1]/tot*100}%;background:${s[2]}" title="${s[0]}"></span>`).join('');
   $('leg').innerHTML = seg.map(s => `<span><i style="background:${s[2]}"></i>${s[0]} <b>${brl(s[1])}</b></span>`).join('');
-  const PRINC = ['Financiamento do banco','Parcela do banco','1ª parcela do banco','Mensal na construtora'];
+  $('fluxoBox').innerHTML = fluxoHTML; $('fluxoBox').hidden = !fluxoHTML;
+  const PRINC = ['Financiamento do banco','Parcela do banco','1ª parcela do banco','Fluxo necessário'];
   const princ = nums.filter(n => PRINC.includes(n[0])), resto = nums.filter(n => !PRINC.includes(n[0]));
   $('nums').innerHTML = princ.map(n => `<div class="num${n[3]?' destaque':''}"><div class="r">${n[0]}</div><div class="v">${n[1]}</div><div class="d">${n[2]}</div></div>`).join('');
   $('det').innerHTML = resto.map(n => `<div><span>${n[0]}<small>${n[2]}</small></span><b>${n[1]}</b></div>`).join('');
   $('det').hidden = !resto.length;
   $('avisos').innerHTML = avisos.map(a => `<li>${esc(a)}</li>`).join('');
   $('evol').innerHTML = evol; $('evolBox').hidden = !evol;
-  resumo = montarResumo(P, capa, nums);
+  resumo = montarResumo(P, capa, nums, LF);
 }
 
-function montarResumo(P, capa, nums){
+function montarResumo(P, capa, nums, LF){
   const tira = s => String(s).replace(/<[^>]+>/g,'');
   const l = ['*Simulação Conx Vendas*', `Valor da unidade: ${brl(P.valor)}`, `Renda familiar: ${brl(P.renda)} (${S.comps.length} comprador${S.comps.length>1?'es':''})`];
-  if(P.entrada) l.push(`Entrada: ${brl(P.entrada)} (${S.atos.filter(a=>lerNum(a.valor)>0).map(a=>`${nomeAto(a.dias).replace('No ato','Ato')} ${brl(lerNum(a.valor))}`).join(' + ')})`);
+  if(LF.length){ l.push('', '*Fluxo de pagamento*'); LF.forEach(x => l.push(`${x.nome}: ${x.qtd}x de ${brl(x.val)} = ${brl(x.total)}`)); l.push(`Total do fluxo: ${brl(P.entrada)}`); }
   l.push('', tira(capa.enq), '*'+tira(capa.man)+'*', capa.sub, '');
   nums.forEach(n => l.push(`${n[0]}: ${n[1]} (${tira(n[2])})`));
   l.push('', '_Simulação sujeita à análise de crédito do banco. Prazo e valores podem mudar._');
   return l.join('\n');
+}
+
+// fluxo sugerido: mantém ato, semestrais e chaves e divide o que falta em mensais (70%) e anuais (30%) até a entrega
+function sugerir(){
+  const ato = S.fluxo.filter(f => ['ato','semestral','chaves'].includes(f.tipo) && lerNum(f.valor)>0);
+  const atoTot = ato.reduce((t,f)=>t+Math.max(1,Math.round(lerNum(f.qtd)))*lerNum(f.valor),0);
+  const resto = Math.max(0, ultimoNecessario - atoTot);
+  const meses = Math.max(1, Math.round(lerNum(S.meses)||1)), anos = Math.floor(meses/12);
+  const fmt = v => Math.ceil(v).toLocaleString('pt-BR');
+  S.fluxo = ato.length ? ato : [{tipo:'ato', qtd:'1', valor:''}];
+  if(resto >= 1){
+    const pa = anos ? .30 : 0;
+    S.fluxo.push({tipo:'mensal', qtd:String(meses), valor:fmt(resto*(1-pa)/meses)});
+    if(anos) S.fluxo.push({tipo:'anual', qtd:String(anos), valor:fmt(resto*pa/anos)});
+  }
+  desenharFluxo(); calcular();
 }
 
 /* ---------- propostas salvas (por corretor) ---------- */
@@ -511,6 +569,7 @@ function desenharLista(){
 function abrirProposta(id){
   const p = lerLista().find(x => x.id === id); if(!p) return;
   S = structuredClone(p.estado); sessao = p.id;
+  if(!Array.isArray(S.fluxo)) S.fluxo = (S.atos||[]).filter(a => lerNum(a.valor)>0).map(a => ({tipo:'ato', qtd:'1', valor:a.valor}));
   preencher(); calcular(); $('salvas').open = false; window.scrollTo({top:0});
 }
 
@@ -522,7 +581,7 @@ $('f').addEventListener('input', () => calcular());
 $('f').addEventListener('submit', e => e.preventDefault());
 $('f').addEventListener('focusout', e => {
   const t = e.target;
-  if(t.matches('#valor,[data-atoval],[data-c=renda],[data-c=saldo]')){ const n = lerNum(t.value); if(n) t.value = n.toLocaleString('pt-BR',{maximumFractionDigits:2}); calcular(); }
+  if(t.matches('#valor,[data-fv],[data-c=renda],[data-c=saldo]')){ const n = lerNum(t.value); if(n) t.value = n.toLocaleString('pt-BR',{maximumFractionDigits:2}); calcular(); }
 });
 $('f').addEventListener('click', e => {
   const b = e.target.closest('button'); if(!b) return;
@@ -539,10 +598,11 @@ $('f').addEventListener('click', e => {
     } else { S[g.dataset.campo] = b.dataset.v; marcarSegs(); }
     calcular(); return;
   }
-  if(b.dataset.tirarato !== undefined){ lerForm(); S.atos.splice(+b.dataset.tirarato,1); desenharAtos(); calcular(); return; }
-  if(b.id==='maisAto'){ lerForm(); const ult = S.atos.length ? S.atos[S.atos.length-1].dias : -30; S.atos.push({dias:Math.min(180, ult+30), valor:''}); desenharAtos(); calcular(); return; }
-  if(b.id==='dividirAtos'){ lerForm(); const tot = S.atos.reduce((t,a)=>t+lerNum(a.valor),0); const parte = Math.round(tot/4*100)/100;
-    S.atos = [0,30,60,90].map((d,k) => ({dias:d, valor:(k<3?parte:Math.round((tot-3*parte)*100)/100).toLocaleString('pt-BR',{maximumFractionDigits:2})})); desenharAtos(); calcular(); return; }
+  if(b.dataset.tirarfl !== undefined){ lerForm(); S.fluxo.splice(+b.dataset.tirarfl,1); desenharFluxo(); calcular(); return; }
+  if(b.id==='maisFluxo'){ lerForm(); const usados = S.fluxo.map(f=>f.tipo); const t = ['mensal','anual','chaves','semestral','ato'].find(x=>!usados.includes(x)) || 'mensal';
+    S.fluxo.push({tipo:t, qtd: t==='mensal' ? String(Math.round(lerNum(S.meses))||'') : t==='anual' ? String(Math.floor(lerNum(S.meses)/12)||1) : '1', valor:''}); desenharFluxo(); calcular();
+    document.querySelector('.fl:last-child [data-fv]').focus(); return; }
+  if(b.id==='sugerirFluxo'){ lerForm(); calcular(); sugerir(); return; }
   if(b.dataset.tirar !== undefined){ lerForm(); S.comps.splice(+b.dataset.tirar,1); desenharComps(); calcular(); }
 });
 $('maisComp').addEventListener('click', () => { lerForm(); S.comps.push({renda:'', vinc:'clt', nasc:'', fgts3:false, saldo:''}); desenharComps(); calcular(); $('renda'+(S.comps.length-1)).focus(); });

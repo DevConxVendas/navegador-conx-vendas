@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 1.2.6.2 — 15/12/2026 (canal teste)
+- Simulador: "Entrada em atos" e o fluxo automático viraram o **Fluxo de pagamento**: ato, mensais, semestrais, anuais e nas chaves, com quantidade e valor de cada um.
+- Quadro do fluxo ao lado do resultado, com total, banco e quanto falta (ou sobra) para fechar; botão "Montar fluxo sugerido".
+
 ## 1.2.6.1 — 15/12/2026 (canal teste)
 - Simulador: sem a faixa laranja no topo; começa sempre em branco.
 - Simulador: propostas salvas por corretor, com o nome do cliente (a mesma pessoa substitui a proposta anterior); reabrir ou excluir pela lista "Propostas salvas".

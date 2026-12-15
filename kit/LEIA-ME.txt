@@ -1,6 +1,9 @@
-﻿NAVEGADOR CONX VENDAS  -  versão 1.2.6.1
+﻿NAVEGADOR CONX VENDAS  -  versão 1.2.6.2
 Guia de instalação, gestor e teste (Windows 11 Home)
 ==================================================================
+
+NOVIDADES DA 1.2.6.2
+- Simulador: fluxo de pagamento com ato, mensais, semestrais, anuais e nas chaves.
 
 NOVIDADES DA 1.2.6.1
 - Simulador começa em branco e guarda as propostas de cada corretor com o nome do cliente.
