@@ -35,8 +35,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyDescription("Navegador Conx Vendas")]
 [assembly: AssemblyProduct("Navegador Conx Vendas")]
 [assembly: AssemblyCompany("Conx Vendas")]
-[assembly: AssemblyVersion("1.2.5.1")]
-[assembly: AssemblyFileVersion("1.2.5.1")]
+[assembly: AssemblyVersion("1.2.6.0")]
+[assembly: AssemblyFileVersion("1.2.6.0")]
 
 namespace PortalConx
 {
@@ -235,7 +235,7 @@ namespace PortalConx
 
         public static readonly string[] Icones = { "casa", "nuvem", "pessoas", "play", "conversa", "sino", "lista",
             "globo", "pasta", "documento", "calculadora", "grafico", "calendario", "mapa", "estrela", "chave" };
-        static readonly string[] Reservados = { "inicio", "arquivos", "navegador" };
+        static readonly string[] Reservados = { "inicio", "arquivos", "navegador", "simulador" };
 
         public static Dictionary<string, object> Ler()
         {
@@ -486,7 +486,7 @@ namespace PortalConx
                         if (Uri.TryCreate(link, UriKind.Absolute, out u) && u.Scheme == "https") bb["link"] = u.AbsoluteUri;
                         x["botao"] = bb;
                     }
-                    else if (texto.Length > 0 && sistema.Length > 0 && (sistema == "arquivos" || sistema == "navegador" || Config.Sistema(cfg, sistema) != null))
+                    else if (texto.Length > 0 && sistema.Length > 0 && (sistema == "arquivos" || sistema == "navegador" || sistema == "simulador" || Config.Sistema(cfg, sistema) != null))
                     { bb["texto"] = texto; bb["sistema"] = sistema; x["botao"] = bb; }
                     else if (texto.Length > 0 && Uri.TryCreate(link, UriKind.Absolute, out u) && u.Scheme == "https")
                     { bb["texto"] = texto; bb["link"] = u.AbsoluteUri; x["botao"] = bb; }
@@ -1579,6 +1579,7 @@ namespace PortalConx
             string url, tipo = "sistema";
             if (id == "inicio") { tipo = "interno"; url = Programa.Origem + "inicio.html?nome=" + Uri.EscapeDataString(nome); }
             else if (id == "arquivos") { tipo = "interno"; url = Programa.Origem + "arquivos.html"; }
+            else if (id == "simulador") { tipo = "interno"; url = Programa.Origem + "simulador.html"; }
             else
             {
                 var sis = Config.Sistema(cfg, id);

@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de vendas</title>
+<!-- Tabela MCMV: Credilar, atualizada em 23/04/2026. Para atualizar, troque a constante T no script. -->
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F6F2EC,#17130f);--card:light-dark(#fff,#221c17);--ink:light-dark(#1F1F1F,#f3ede6);--mute:light-dark(#6b625a,#b7ab9f);--line:light-dark(#e6ddd2,#3a3129);--lar:#FF6600;--lar-t:light-dark(#C94F00,#ff8a3d);--suave:light-dark(#FFF0E5,#3a2414);--graf:#1F1F1F;--ok:light-dark(#1d7a46,#5fd08f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI Variable Text","Segoe UI",Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}
+.wrap{max-width:1280px;margin:0 auto;padding:0 clamp(16px,3vw,40px)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--lar);color:var(--graf)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-block:36px 40px;flex-wrap:wrap}
+header h1{font-size:clamp(30px,4.4vw,46px);font-weight:800;letter-spacing:-.02em}
+header p{margin:12px 0 0;font-size:18px;max-width:52ch;line-height:1.45}
+.logo{background:#fff;border-radius:14px;padding:10px 14px;flex:none}
+.logo img{display:block;height:54px}
+</style>
+<header><div class="wrap">
+  <div>
+    <h1>Simulador de vendas</h1>
+    <p>Quem compra, quanto ganha e quanto tem: o simulador escolhe a modalidade, calcula o banco e fecha a conta com a construtora.</p>
+  </div>
+  <div class="logo"><img alt="Conx Vendas" src="logo-conx-vendas.png"></div>
+</div></header>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:clamp(24px,3vw,48px);padding-block:40px 56px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.form{background:var(--card);border-radius:20px;padding:12px 28px 28px;box-shadow:0 1px 2px rgb(0 0 0/.04),0 12px 32px rgb(0 0 0/.05)}
+.passo{border-top:1px solid var(--line);padding-top:28px;margin-top:28px}
+.passo:first-of-type{border-top:0;margin-top:12px;padding-top:12px}
+.passo h2{font-size:19px;margin-bottom:20px;display:flex;gap:12px;align-items:center}
+.passo h2 span{background:var(--lar);color:var(--graf);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:14px;flex:none}
+.campo{display:grid;gap:6px;margin-bottom:18px}
+.campo>label,.rot{font-size:14px;font-weight:600}
+.rot{display:block;margin-bottom:8px}
+.campo small,.dica{color:var(--mute);font-size:13px}
+input[type=text],input[type=date],select{font:inherit;font-size:16px;min-height:48px;padding:0 14px;border:1px solid transparent;border-radius:12px;background:var(--bg);color:var(--ink);width:100%}
+input[type=text]:hover,input[type=date]:hover,select:hover{border-color:var(--line)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--lar);outline-offset:1px}
+.duas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.check{display:flex;gap:10px;align-items:flex-start;min-height:40px;padding:6px 0;font-size:15px;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--lar);flex:none;margin:1px 0 0}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.seg button{font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;flex:1 1 auto}
+.seg button[aria-pressed=true]{background:var(--graf);color:#fff;border-color:var(--graf)}
+.comp{border-radius:16px;padding:18px;margin-bottom:14px;background:var(--bg)}
+.comp header{all:unset;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-weight:700}
+.comp .seg{margin-bottom:14px}
+.comp .seg button{background:var(--card)}
+.comp .seg button[aria-pressed=true]{background:var(--graf)}
+.comp input[type=text],.comp input[type=date]{background:var(--card)}
+.tirar{font:inherit;font-size:14px;background:none;border:0;color:var(--lar-t);font-weight:600;cursor:pointer;min-height:36px}
+.mais{font:inherit;font-weight:600;width:100%;min-height:46px;border:1.5px dashed var(--line);border-radius:12px;background:none;color:var(--ink);cursor:pointer}
+.mais:hover{border-color:var(--lar);color:var(--lar-t)}
+.prazo{display:flex;align-items:center;gap:12px}
+.prazo input{flex:1;accent-color:var(--lar);height:44px}
+.prazo b{font-size:18px;white-space:nowrap}
+.nota{background:var(--suave);border-left:4px solid var(--lar);border-radius:4px 12px 12px 4px;padding:14px 16px;font-size:14px;line-height:1.5;margin:0 0 16px}
+.nota b{color:var(--lar-t)}
+.nota ul{margin:6px 0 0;padding-left:18px}
+details.av{margin-top:8px}
+details.av summary{font-weight:700;cursor:pointer;min-height:40px;display:flex;align-items:center}
+.exemplo{font-size:13px;color:var(--mute);margin:10px 0 0}
+.ato{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 44px;gap:10px;margin:0 0 10px}
+.ato button{font:inherit;font-size:20px;border:0;border-radius:12px;background:none;color:var(--mute);cursor:pointer}
+.ato button:hover:not(:disabled){background:var(--bg);color:var(--lar-t)}
+.atos-acoes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:4px}
+.atos-acoes .mais{font-size:14px}
+#totalAtos{margin:12px 0 0}
+</style>
+<main class="wrap">
+<form class="form" id="f" autocomplete="off">
+  <p class="exemplo" id="exemplo">Valores de exemplo preenchidos. Troque pelos do cliente.</p>
+
+  <div class="passo">
+    <h2><span>1</span>Imóvel</h2>
+    <div class="campo"><label for="valor">Valor da unidade (R$)</label><input type="text" inputmode="decimal" id="valor"></div>
+    <div class="rot">Entrada em atos</div>
+    <div id="atos"></div>
+    <div class="atos-acoes">
+      <button type="button" class="mais" id="maisAto">+ Adicionar parcela</button>
+      <button type="button" class="mais" id="dividirAtos">Ato + 30/60/90</button>
+    </div>
+    <p class="dica" id="totalAtos"></p>
+  </div>
+
+  <div class="passo">
+    <h2><span>2</span>Compradores</h2>
+    <div id="comps"></div>
+    <button type="button" class="mais" id="maisComp">+ Adicionar comprador (composição de renda)</button>
+    <div class="campo" style="margin-top:12px"><label for="dep">Dependentes</label>
+      <select id="dep"><option value="0">Nenhum</option><option value="1">1</option><option value="2">2</option><option value="3">3 ou mais</option></select>
+      <small>Filhos, cônjuge sem renda ou outros que moram junto. Aumenta o subsídio no MCMV.</small></div>
+    <label class="check"><input type="checkbox" id="temImovel"><span>Algum comprador já tem imóvel na cidade ou financiamento ativo no SFH<small class="dica" style="display:block">Bloqueia MCMV, Pró-Cotista e o uso do FGTS.</small></span></label>
+  </div>
+
+  <div class="passo">
+    <h2><span>3</span>Financiamento</h2>
+    <div class="rot">Modalidade</div>
+    <div class="seg" data-campo="modal">
+      <button type="button" data-v="auto">Automática</button><button type="button" data-v="mcmv">MCMV</button><button type="button" data-v="pro">Pró-Cotista</button><button type="button" data-v="sbpe">SBPE</button>
+    </div>
+    <div class="rot">Amortização</div>
+    <div class="seg" data-campo="amort">
+      <button type="button" data-v="sac">SAC · parcela cai</button><button type="button" data-v="price">Price · parcela fixa</button>
+    </div>
+    <div class="campo"><label for="prazo">Prazo do financiamento</label>
+      <div class="prazo"><input type="range" id="prazo" min="120" max="420" step="12"><b id="prazoTxt"></b></div>
+    </div>
+    <div class="nota" id="notaPrazo"></div>
+    <details class="av"><summary>Taxa do banco (SBPE)</summary>
+      <div class="campo"><label for="taxa">Taxa efetiva SBPE (% ao ano, + TR)</label><input type="text" inputmode="decimal" id="taxa"><small>Caixa no SFH: 10,99% a 11,49% + TR. Acima de R$ 2,25 milhões (SFI), até 12% + TR.</small></div>
+    </details>
+  </div>
+
+  <div class="passo">
+    <h2><span>4</span>Fluxo com a construtora</h2>
+    <div class="duas">
+      <div class="campo"><label for="meses">Meses até a entrega</label><input type="text" inputmode="numeric" id="meses"></div>
+      <div class="campo"><label for="baloes">Nº de intermediárias</label><input type="text" inputmode="numeric" id="baloes"></div>
+    </div>
+    <div class="duas">
+      <div class="campo"><label for="pbal">% em intermediárias</label><input type="text" inputmode="decimal" id="pbal"></div>
+      <div class="campo"><label for="incc">INCC (% ao ano)</label><input type="text" inputmode="decimal" id="incc"></div>
+    </div>
+  </div>
+</form>
+
+<style>
+.res{display:grid;gap:24px;position:sticky;top:16px}
+@media(max-width:900px){.res{position:static}}
+.capa{background:var(--graf);color:#fff;border-radius:20px;padding:clamp(24px,3vw,36px)}
+.capa .tag{display:inline-block;background:rgb(255 102 0/.16);color:#ff9a57;font-weight:600;font-size:13px;border-radius:14px;padding:5px 12px}
+.capa h2{font-size:clamp(28px,3.6vw,42px);font-weight:800;margin:18px 0 10px;letter-spacing:-.015em}
+.capa h2 b{color:var(--lar)}
+.capa p{margin:0;color:#cfc7be;font-size:16px}
+.barra{display:flex;gap:3px;height:14px;border-radius:7px;overflow:hidden;margin:28px 0 14px;background:#3a3a3a}
+.barra span{display:block;height:100%;transition:width .3s}
+.leg{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:#cfc7be}
+.leg b{color:#fff;font-weight:600}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.num{background:var(--card);border-radius:18px;padding:22px 22px 20px;box-shadow:0 1px 2px rgb(0 0 0/.04),0 12px 32px rgb(0 0 0/.05)}
+.num .r{font-size:14px;color:var(--mute);font-weight:600}
+.num .v{font-size:32px;font-weight:800;margin:8px 0 6px;letter-spacing:-.015em;line-height:1.1}
+.num .d{font-size:14px;color:var(--mute);line-height:1.45}
+.num.destaque .v{color:var(--lar-t)}
+.det{background:var(--card);border-radius:18px;padding:6px 24px;box-shadow:0 1px 2px rgb(0 0 0/.04),0 12px 32px rgb(0 0 0/.05)}
+.det div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.det div:last-child{border-bottom:0}
+.det span{color:var(--mute);font-size:15px}
+.det span small{display:block;font-size:13px;margin-top:2px}
+.det b{font-size:17px;white-space:nowrap}
+@media(max-width:520px){.comp .duas{grid-template-columns:minmax(0,1fr)}.det{padding:4px 18px}.det div{flex-wrap:wrap;gap:4px 16px}.form{padding:8px 18px 22px}}
+.avisos{margin:0;padding:0 4px;list-style:none;display:grid;gap:10px}
+.avisos li{position:relative;padding-left:22px;font-size:15px;color:var(--mute);line-height:1.5}
+.avisos li::before{content:"";position:absolute;left:4px;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--lar)}
+.acoes{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:22px;border:0;background:var(--lar);color:var(--graf);cursor:pointer}
+.btn.sec{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.copiado{font-size:14px;color:var(--ok);font-weight:600}
+.evol{background:var(--card);border-radius:18px;padding:16px 24px;box-shadow:0 1px 2px rgb(0 0 0/.04),0 12px 32px rgb(0 0 0/.05)}
+.evol summary{font-weight:700;cursor:pointer;min-height:32px;display:flex;align-items:center}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+</style>
+<section class="res" aria-live="polite">
+  <div class="capa">
+    <span class="tag" id="enq"></span>
+    <h2 id="manchete"></h2>
+    <p id="sub"></p>
+    <div class="barra" id="barra" role="img" aria-label="Composição do valor do imóvel"></div>
+    <div class="leg" id="leg"></div>
+  </div>
+  <div class="nums" id="nums"></div>
+  <div class="det" id="det"></div>
+  <ul class="avisos" id="avisos"></ul>
+  <details class="evol" id="evolBox"><summary>Evolução das parcelas do banco (ano a ano)</summary><div class="scroll"><table id="evol"></table></div></details>
+  <div class="acoes">
+    <button class="btn" id="copiar" type="button">Copiar resumo para o WhatsApp</button>
+    <button class="btn sec" id="limpar" type="button">Nova simulação</button>
+    <span class="copiado" id="copiado"></span>
+  </div>
+</section>
+</main>
+
+<style>
+.base{padding-block:8px 64px}
+.base details{border-top:1px solid var(--line);padding-top:20px}
+.base summary{font-weight:700;font-size:17px;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.base ul{margin:8px 0 0;padding-left:20px;columns:2 380px;column-gap:48px}
+.base li{color:var(--mute);font-size:15px;margin-bottom:10px;break-inside:avoid}
+</style>
+<section class="base wrap">
+  <details><summary>Como o simulador calcula</summary>
+  <ul>
+    <li><b>Modalidade automática:</b> MCMV se a renda e o valor cabem numa faixa; senão Pró-Cotista se algum comprador tem 3+ anos de FGTS; senão SBPE (SFH até R$ 2,25 milhões, SFI acima).</li>
+    <li><b>Entrada em atos:</b> a entrada pode ser dividida em ato (na assinatura) e parcelas a 30, 60, 90 dias ou mais. Para o banco, conta o total.</li>
+    <li><b>Renda para fechar só com o banco:</b> a menor renda familiar com que financiamento, subsídio, FGTS e entrada cobrem a unidade inteira, sem parcelas com a construtora.</li>
+    <li><b>Composição de renda:</b> soma a renda de todos os compradores. A idade do mais velho define o prazo máximo (idade + prazo até 80 anos e 6 meses).</li>
+    <li><b>Registrado × autônomo:</b> registrado usa o FGTS e, com 3+ anos de fundo, tem taxa com redutor no MCMV e acesso ao Pró-Cotista. Autônomo comprova renda por extratos ou IR e, em regra, não tem FGTS novo.</li>
+    <li><b>MCMV:</b> tabela da Credilar de 23/04 (renda entre duas linhas: vale a de baixo). A tabela é a 420 meses; para outro prazo ou SAC, o valor financiado é recalculado pela mesma parcela máxima.</li>
+    <li><b>Pró-Cotista:</b> 8,66% ao ano, até 80% no SAC e 60% na Price, até 360 meses. <b>Teto do imóvel a confirmar com a Credilar</b> (fontes citam R$ 500 mil e R$ 1 milhão em 2026; usamos R$ 1 milhão).</li>
+    <li><b>SBPE:</b> até 80% no SAC e 70% na Price, até 420 meses, parcela de até 30% da renda. FGTS só no SFH.</li>
+    <li><b>Parcela:</b> inclui estimativa de seguros (MIP, que sobe com a idade, e DFI) e tarifa de R$ 25. Não inclui a TR.</li>
+    <li><b>Simulação, não aprovação de crédito.</b> O valor final depende da análise do banco e da Credilar.</li>
+  </ul></details>
+</section>
+
+<script>
+{
+const T = [[1000.0,56132.57,59840.81,4.75,4.25,16500.0,55000.0],[1200.0,68140.82,72642.35,4.75,4.25,16500.0,55000.0],[1400.0,80149.07,85443.89,4.75,4.25,16500.0,55000.0],[1600.0,92798.32,98962.97,4.75,4.25,16500.0,55000.0],[1800.0,104165.58,111046.98,4.75,4.25,16500.0,55000.0],[2000.0,116173.83,123848.52,4.75,4.25,15233.0,50089.0],[2200.0,124245.59,132313.01,5.0,4.5,11868.0,38993.0],[2400.0,135885.06,144708.25,5.0,4.5,8920.0,29260.0],[2600.0,147524.54,157103.49,5.0,4.5,6461.0,21157.0],[2800.0,159164.02,169498.73,5.0,4.5,4467.0,14603.0],[3000.0,160940.88,171211.65,5.25,4.75,2945.0,9621.0],[3200.0,172228.77,183219.9,5.25,4.75,1803.0,5880.0],[3400.0,178065.26,189232.66,5.5,5.0,1071.0,3492.0],[3600.0,178225.19,189017.84,6.0,5.5,715.0,2333.0],[3800.0,192129.97,199970.42,6.0,5.5,657.0,2142.0],[4000.0,198879.6,210923.01,6.0,5.5,644.0,2099.0],[4200.0,187094.4,197652.27,7.0,6.5,0,0],[4400.0,196330.05,207409.11,7.0,6.5,0,0],[4700.0,210183.54,220000.0,7.0,6.5,0,0],[5000.0,220000.0,220000.0,7.0,6.5,0,0],[5200.0,202128.8,212636.86,8.16,7.66,0,0],[5400.0,210317.57,221251.33,8.16,7.66,0,0],[5600.0,218506.34,229865.81,8.16,7.66,0,0],[5800.0,226695.1,238480.29,8.16,7.66,0,0],[6000.0,234883.87,247094.76,8.16,7.66,0,0],[6200.0,243072.64,255709.24,8.16,7.66,0,0],[6400.0,251261.41,264323.72,8.16,7.66,0,0],[6600.0,264363.62,278158.95,8.16,7.66,0,0],[6800.0,267638.94,281552.67,8.16,7.66,0,0],[7000.0,275827.71,290167.14,8.16,7.66,0,0],[7200.0,284016.48,298781.62,8.16,7.66,0,0],[7400.0,292205.24,307396.1,8.16,7.66,0,0],[7600.0,300394.01,316010.57,8.16,7.66,0,0],[7800.0,308582.78,320000.0,8.16,7.66,0,0],[8000.0,320000.0,320000.0,8.16,7.66,0,0],[8200.0,320000.0,320000.0,8.16,7.66,0,0],[8400.0,320000.0,320000.0,8.16,7.66,0,0],[8600.0,320000.0,320000.0,8.16,7.66,0,0],[8800.0,320000.0,320000.0,8.16,7.66,0,0],[9000.0,320000.0,320000.0,8.16,7.66,0,0],[9200.0,320000.0,320000.0,8.16,7.66,0,0],[9400.0,320000.0,320000.0,8.16,7.66,0,0],[9600.0,320000.0,320000.0,8.16,7.66,0,0],[9800.0,325572.79,325572.79,10.0,10.0,0,0],[10000.0,332465.6,335017.14,10.0,10.0,0,0],[10200.0,339358.41,339358.41,10.0,10.0,0,0],[10400.0,346251.22,346251.22,10.0,10.0,0,0],[10600.0,353144.04,353144.04,10.0,10.0,0,0],[10800.0,360036.85,360036.85,10.0,10.0,0,0],[11000.0,366929.66,366929.66,10.0,10.0,0,0],[11200.0,373822.47,373822.47,10.0,10.0,0,0],[11400.0,380715.29,380715.29,10.0,10.0,0,0],[11600.0,387608.1,387608.1,10.0,10.0,0,0],[11800.0,394500.91,394500.91,10.0,10.0,0,0],[12000.0,401393.72,401393.72,10.0,10.0,0,0],[12500.0,418625.75,418625.75,10.0,10.0,0,0],[13000.0,435857.78,435857.78,10.0,10.0,0,0]];
+const TETO_MCMV = {1:275000,2:275000,3:400000,4:600000};
+const PRO = {taxa:8.66, teto:1000000, cotaSac:.80, cotaPrice:.60, prazo:360};
+const SFH_TETO = 2250000;
+const $ = id => document.getElementById(id);
+const brl = v => (v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const pct = v => (v||0).toLocaleString('pt-BR',{maximumFractionDigits:2})+'%';
+const lerNum = s => { s=String(s??'').replace(/[^\d,.-]/g,''); if(s.includes(',')) s=s.replace(/\./g,'').replace(',','.'); else if(/^\d{1,3}(\.\d{3})+$/.test(s)) s=s.replace(/\./g,''); const n=parseFloat(s); return isFinite(n)?n:0; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fator = (n,i) => i>0 ? (1-Math.pow(1+i,-n))/i : n;
+const CHAVE = 'conx-simulador-v2';
+const NOMES_MODAL = {mcmv:'Minha Casa, Minha Vida', pro:'Pró-Cotista FGTS', sbpe:'SBPE'};
+
+const EXEMPLO = {valor:'278.118', atos:[{dias:0, valor:'2.000'},{dias:30, valor:'1.000'},{dias:60, valor:'1.000'},{dias:90, valor:'1.000'}], dep:'0', temImovel:false, modal:'auto', amort:'price', prazo:420, taxa:'11,49',
+  meses:'30', baloes:'2', pbal:'30', incc:'6',
+  comps:[{renda:'4.200', vinc:'clt', nasc:'1990-06-15', fgts3:true, saldo:'10.000'},{renda:'1.800', vinc:'aut', nasc:'1993-02-10', fgts3:false, saldo:''}]};
+let S = null;
+
+function idadeMeses(iso){
+  if(!iso) return 432;
+  const [a,m,d] = iso.split('-').map(Number), h = new Date();
+  let k = (h.getFullYear()-a)*12 + (h.getMonth()+1-m);
+  if(h.getDate()<d) k--;
+  return Math.max(0,k);
+}
+// seguro MIP estimado (% do saldo ao mês), sobe com a idade do mais velho
+const mipTaxa = anos => anos<=30 ? .00018 : anos<=60 ? .00018 + (anos-30)*(.00035/30) : .00053 + (anos-60)*.00004;
+const DFI = .00007, TARIFA = 25;
+
+/* ---------- formulário ---------- */
+function compHTML(c,k){
+  const aut = c.vinc==='aut';
+  return `<div class="comp" data-k="${k}">
+    <header>Comprador ${k+1}${k?`<button type="button" class="tirar" data-tirar="${k}">Remover</button>`:''}</header>
+    <div class="seg" data-comp="${k}" data-campo="vinc"><button type="button" data-v="clt" aria-pressed="${!aut}">Registrado (CLT)</button><button type="button" data-v="aut" aria-pressed="${aut}">Autônomo</button></div>
+    <div class="duas">
+      <div class="campo"><label for="renda${k}">Renda bruta (R$/mês)</label><input type="text" inputmode="decimal" id="renda${k}" data-c="renda" value="${esc(c.renda)}"></div>
+      <div class="campo"><label for="nasc${k}">Nascimento</label><input type="date" id="nasc${k}" data-c="nasc" value="${esc(c.nasc)}"></div>
+    </div>
+    <div class="campo"><label for="saldo${k}">${aut?'Saldo de FGTS de empregos anteriores (R$)':'Saldo de FGTS (R$)'}</label><input type="text" inputmode="decimal" id="saldo${k}" data-c="saldo" value="${esc(c.saldo)}"></div>
+    <label class="check"><input type="checkbox" data-c="fgts3" ${c.fgts3?'checked':''}><span>3 anos ou mais de FGTS (somando empregos)</span></label>
+    ${aut?'<p class="dica" style="margin:4px 0 0">Autônomo comprova renda com extratos dos últimos 6 meses, IR ou pró-labore.</p>':''}
+  </div>`;
+}
+const PRAZOS_ATO = [[0,'No ato'],[30,'30 dias'],[60,'60 dias'],[90,'90 dias'],[120,'120 dias'],[150,'150 dias'],[180,'180 dias']];
+const nomeAto = d => (PRAZOS_ATO.find(p=>p[0]===d)||[0,d+' dias'])[1];
+function desenharAtos(){
+  if(!S.atos.length) S.atos.push({dias:0, valor:''});
+  $('atos').innerHTML = S.atos.map((a,k) => `<div class="ato" data-k="${k}">
+    <select aria-label="Quando paga">${PRAZOS_ATO.map(p=>`<option value="${p[0]}" ${p[0]===a.dias?'selected':''}>${p[1]}</option>`).join('')}</select>
+    <input type="text" inputmode="decimal" aria-label="Valor (R$)" placeholder="Valor (R$)" data-atoval value="${esc(a.valor)}">
+    <button type="button" data-tirarato="${k}" aria-label="Remover parcela" ${S.atos.length<2?'disabled':''}>×</button></div>`).join('');
+}
+function desenharComps(){ $('comps').innerHTML = S.comps.map(compHTML).join(''); $('maisComp').hidden = S.comps.length>=4; }
+function marcarSegs(){
+  document.querySelectorAll('.seg[data-campo]:not([data-comp])').forEach(g => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', S[g.dataset.campo]===b.dataset.v)));
+}
+function preencher(){
+  ['valor','taxa','meses','baloes','pbal','incc'].forEach(c => $(c).value = S[c]);
+  $('dep').value = S.dep; $('temImovel').checked = S.temImovel; $('prazo').value = S.prazo;
+  desenharComps(); desenharAtos(); marcarSegs();
+}
+function lerForm(){
+  ['valor','taxa','meses','baloes','pbal','incc'].forEach(c => S[c] = $(c).value);
+  document.querySelectorAll('.ato').forEach(el => { const a = S.atos[+el.dataset.k]; a.dias = +el.querySelector('select').value; a.valor = el.querySelector('input').value; });
+  S.dep = $('dep').value; S.temImovel = $('temImovel').checked; S.prazo = +$('prazo').value;
+  document.querySelectorAll('.comp').forEach(el => {
+    const c = S.comps[+el.dataset.k];
+    el.querySelectorAll('[data-c]').forEach(i => c[i.dataset.c] = i.type==='checkbox' ? i.checked : i.value);
+  });
+}
+
+/* ---------- cálculo ---------- */
+function perfil(){
+  const comps = S.comps.map(c => ({renda:lerNum(c.renda), vinc:c.vinc, idade:idadeMeses(c.nasc), fgts3:c.fgts3, saldo:lerNum(c.saldo)}));
+  return {
+    valor: lerNum(S.valor), entrada: S.atos.reduce((t,a)=>t+lerNum(a.valor),0), dep: +S.dep, temImovel: S.temImovel,
+    renda: comps.reduce((a,c)=>a+c.renda,0),
+    idade: Math.max(...comps.map(c=>c.idade)),
+    cotista: comps.some(c=>c.fgts3),
+    fgts: comps.reduce((a,c)=>a+c.saldo,0),
+    autonomos: comps.filter(c=>c.vinc==='aut').length, comps
+  };
+}
+function linhaMcmv(R){ let l = T[0]; for(const x of T) if(x[0] <= R) l = x; return l; }
+function faixaDe(R){ return R<=3200?1:R<=5000?2:R<=9600?3:4; }
+
+function elegivel(m, P){
+  if(m==='mcmv'){
+    if(P.temImovel) return 'quem já tem imóvel ou financiamento ativo não entra no MCMV';
+    if(P.renda<=0) return 'informe a renda';
+    if(P.renda>13000) return 'renda familiar acima de R$ 13.000';
+    const fx = faixaDe(P.renda);
+    if(P.valor > TETO_MCMV[fx]) return `com renda familiar de ${brl(P.renda)} (Faixa ${fx}), o MCMV só aceita imóvel de até ${brl(TETO_MCMV[fx])}, e a unidade está em ${brl(P.valor)}` + (fx<4 && P.valor<=TETO_MCMV[4] ? `. Com renda acima de R$ 9.600 (Faixa 4), o teto sobe para ${brl(TETO_MCMV[4])}` : '');
+  }
+  if(m==='pro'){
+    if(P.temImovel) return 'quem já tem imóvel ou financiamento ativo não entra no Pró-Cotista';
+    if(!P.cotista) return 'nenhum comprador tem 3 anos ou mais de FGTS';
+    if(P.valor > PRO.teto) return `valor acima do teto do Pró-Cotista (${brl(PRO.teto)})`;
+  }
+  return null;
+}
+
+// financiamento possível para a renda R, nas condições da modalidade
+function banco(m, P, R, amort, prazoEsc){
+  const r = {m, amort, motivosPrazo:[]};
+  const prazoModal = m==='pro' ? PRO.prazo : 420;
+  const prazoIdade = 966 - P.idade;
+  r.prazo = Math.min(prazoEsc, prazoModal, prazoIdade);
+  if(prazoEsc > prazoModal) r.motivosPrazo.push(`${NOMES_MODAL[m]} vai até ${prazoModal} meses`);
+  if(prazoEsc > prazoIdade) r.motivosPrazo.push(`pela idade do comprador mais velho (${Math.floor(P.idade/12)} anos), o máximo é ${Math.max(0,prazoIdade)} meses`);
+  if(r.prazo < 60) { r.fora = 'pela idade, o prazo fica curto demais para financiar'; return r; }
+  const n = r.prazo;
+  const fgtsUsa = (P.temImovel || (m==='sbpe' && P.valor > SFH_TETO)) ? 0 : P.fgts;
+  r.fgts = fgtsUsa; r.sub = 0;
+  let cap, i, seg;
+  if(m==='mcmv'){
+    const l = linhaMcmv(R);
+    r.taxa = P.cotista ? l[4] : l[3];
+    i = r.taxa/100/12;
+    const tab = P.cotista ? l[2] : l[1];
+    const pm = tab / fator(420, i);                 // parcela máxima sem seguros, tirada da tabela
+    seg = Math.max(0, .30*l[0] - pm);
+    cap = amort==='price' ? pm*fator(n,i) : pm/(1/n+i);
+    r.sub = (P.dep>0 ? l[6] : l[5]) || 0;
+    r.capTab = tab; r.linha = l;
+    r.taxaTxt = `${pct(r.taxa)} a.a.${P.cotista?' com redutor':''}`;
+  } else {
+    if(m==='pro'){ r.taxa = PRO.taxa; i = r.taxa/100/12; r.taxaTxt = `${pct(r.taxa)} a.a. + TR`; }
+    else { r.sfi = P.valor > SFH_TETO; r.taxa = lerNum(S.taxa) || (r.sfi?12:11.49); i = Math.pow(1+r.taxa/100,1/12)-1; r.taxaTxt = `${pct(r.taxa)} a.a. + TR${r.sfi?' (SFI)':''}`; }
+    const mip = mipTaxa(P.idade/12);
+    const disp = .30*R - DFI*P.valor - TARIFA;
+    cap = Math.max(0, amort==='price' ? disp/(1/fator(n,i)+mip) : disp/(1/n+i+mip));
+    const cota = m==='pro' ? (amort==='sac'?PRO.cotaSac:PRO.cotaPrice) : (amort==='sac'?.80:.70);
+    cap = Math.min(cap, cota*P.valor);
+    r.cota = cota; r.mip = mip;
+  }
+  const precisa = Math.max(0, P.valor - r.sub - fgtsUsa - P.entrada);
+  r.fin = Math.min(cap, precisa); r.cap = cap; r.i = i;
+  r.saldo = Math.max(0, precisa - r.fin);
+  // parcelas (com seguros e tarifa estimados)
+  const segM = m==='mcmv' ? seg*(r.capTab ? Math.min(1, r.fin/r.capTab) : 1) : r.fin*r.mip + DFI*P.valor + TARIFA;
+  r.seg = segM;
+  if(amort==='price'){ r.p1 = r.fin/fator(n,i) + segM; r.pN = r.p1; }
+  else { r.p1 = r.fin/n + r.fin*i + segM; r.pN = r.fin/n*(1+i) + (m==='mcmv'?segM:DFI*P.valor+TARIFA); }
+  return r;
+}
+
+function rendaMinima(m, P, amort, prazo){
+  const ok = R => { const r = banco(m, P, R, amort, prazo); return !r.fora && r.saldo < 1 && (m!=='mcmv' || !elegivel('mcmv', {...P, renda:R})); };
+  if(m==='mcmv'){ for(const l of T) if(ok(l[0])) return l[0]; return null; }
+  let lo = 0, hi = 200000; if(!ok(hi)) return null;
+  for(let k=0;k<40;k++){ const mid=(lo+hi)/2; ok(mid) ? hi=mid : lo=mid; }
+  return Math.ceil(hi/100)*100;
+}
+
+function fluxo(saldo){
+  const meses = Math.max(1, Math.round(lerNum(S.meses)||1));
+  const nb = Math.max(0, Math.round(lerNum(S.baloes)));
+  const pb = nb ? Math.min(100, Math.max(0, lerNum(S.pbal)))/100 : 0;
+  const mensal = saldo*(1-pb)/meses, balao = nb ? saldo*pb/nb : 0;
+  return {meses, nb, mensal, balao, final: mensal*Math.pow(1+lerNum(S.incc)/100, meses/12)};
+}
+
+/* ---------- tela ---------- */
+let resumo = '';
+function calcular(){
+  lerForm(); salvar();
+  const P = perfil();
+  $('totalAtos').textContent = `Entrada total: ${brl(P.entrada)}` + (S.atos.length>1 ? ` em ${S.atos.length} parcelas (${S.atos.map(a=>nomeAto(a.dias).replace('No ato','Ato')).join(' / ')})` : '');
+  $('prazoTxt').textContent = `${S.prazo} meses · ${Math.round(S.prazo/12)} anos`;
+  let m = S.modal, motivo = null, avisos = [];
+  if(m==='auto') m = !elegivel('mcmv',P) ? 'mcmv' : !elegivel('pro',P) ? 'pro' : 'sbpe';
+  else motivo = elegivel(m,P);
+  const r = motivo ? null : banco(m, P, P.renda, S.amort, S.prazo);
+
+  // nota do prazo (sempre visível)
+  const efetivo = r && !r.fora ? r.prazo : null;
+  $('notaPrazo').innerHTML = (efetivo && efetivo < S.prazo)
+    ? `<b>Prazo ajustado para ${efetivo} meses</b> (${Math.round(efetivo/12)} anos): ${r.motivosPrazo.join('; ')}.`
+    : `<b>O prazo escolhido pode não ser aprovado.</b> Ele depende de:<ul><li>idade do comprador mais velho (idade + prazo até 80 anos e 6 meses);</li><li>limite da modalidade (Pró-Cotista até 360 meses);</li><li>análise de crédito do banco, que pode exigir prazo menor.</li></ul>`;
+
+  const capa = {}, nums = []; let seg = [], evol = '';
+  if(motivo || r.fora){
+    capa.enq = NOMES_MODAL[m]; capa.man = 'Não enquadra'; capa.sub = 'Motivo: ' + (motivo || r.fora) + '.';
+    avisos.push('Use a modalidade Automática para o simulador achar a opção que cabe.');
+  } else {
+    const fl = fluxo(r.saldo);
+    capa.enq = `${NOMES_MODAL[m]}${m==='mcmv'?` · Faixa ${faixaDe(P.renda)}`:''} · ${r.taxaTxt} · ${S.amort==='sac'?'SAC':'Price'} · ${r.prazo} meses`;
+    if(r.saldo < 1){ capa.man = 'Fecha <b>só com o banco</b>'; capa.sub = 'Financiamento, recursos dos compradores' + (r.sub?' e subsídio':'') + ' cobrem a unidade.'; }
+    else { capa.man = `Fecha com <b>${brl(fl.mensal)}/mês</b> na construtora`; capa.sub = `${fl.meses} mensais até a entrega` + (fl.nb?` + ${fl.nb} ${fl.nb>1?'intermediárias':'intermediária'} de ${brl(fl.balao)}`:'') + `. Saldo direto: ${brl(r.saldo)}.`; }
+    seg = [['Entrada',Math.min(P.entrada,P.valor),'#f3ede6'],['FGTS',r.fgts,'#c9c1b8'],['Subsídio',r.sub,'#7fd1a0'],['Banco',r.fin,'#FF6600'],['Construtora',r.saldo,'#ffb380']].filter(s=>s[1]>=1);
+    if(P.entrada) nums.push(['Entrada em atos', brl(P.entrada), S.atos.filter(a=>lerNum(a.valor)>0).map(a=>`${nomeAto(a.dias).replace('No ato','Ato')}: ${brl(lerNum(a.valor))}`).join(' · ')]);
+    nums.push(['Financiamento do banco', brl(r.fin), `até ${brl(r.cap)} com essa renda${r.cota?` · cota ${Math.round(r.cota*100)}%`:''}`, true]);
+    nums.push([S.amort==='sac'?'1ª parcela do banco':'Parcela do banco', brl(r.p1), (S.amort==='sac'?`cai até ${brl(r.pN)} · `:'') + `${pct(r.p1/P.renda*100)} da renda · com seguros`]);
+    if(m==='mcmv') nums.push(['Subsídio', brl(r.sub), r.sub ? (P.dep?'com dependente':'sem dependente') : 'não há subsídio nessa renda']);
+    nums.push(['FGTS usado', brl(r.fgts), r.fgts ? `de ${S.comps.length>1?'todos os compradores':'o comprador'}` : (P.fgts && !r.fgts ? 'não pode ser usado neste caso' : 'sem saldo informado')]);
+    const rm = rendaMinima(m, P, S.amort, S.prazo);
+    nums.push(['Renda para fechar só com o banco', rm ? brl(rm) : '—', !rm ? 'nessa modalidade, sempre sobra saldo com a construtora' : rm<=P.renda ? 'a renda atual já basta: dá para vender sem fluxo direto' : `faltam ${brl(rm-P.renda)} de renda: some um comprador ou aumente a entrada`]);
+    if(r.saldo >= 1){
+      nums.push(['Mensal na construtora', brl(fl.mensal), `${fl.meses}x · ${pct(fl.mensal/P.renda*100)} da renda · com INCC chega a ${brl(fl.final)}`]);
+      if(fl.nb) nums.push(['Intermediárias', brl(fl.balao), `${fl.nb}x, valor de hoje (corrigido pelo INCC)`]);
+      if(fl.mensal/P.renda > .30) avisos.push('A mensal da construtora passa de 30% da renda: aumente as intermediárias, a entrada ou o prazo de obra.');
+    }
+    if(r.cota && r.fin >= r.cota*P.valor - 1 && r.saldo >= 1) avisos.push(`O banco financia no máximo ${Math.round(r.cota*100)}% do imóvel (${brl(r.cota*P.valor)}) no ${S.amort==='sac'?'SAC':'Price'}: entrada, FGTS e construtora cobrem os outros ${brl(P.valor - r.cota*P.valor)}.`);
+    if(r.motivosPrazo.length) avisos.push(`Prazo reduzido para ${r.prazo} meses: ${r.motivosPrazo.join('; ')}.`);
+    if(S.modal==='auto') avisos.push(`Modalidade escolhida automaticamente: ${NOMES_MODAL[m]}.` + (m!=='mcmv' && elegivel('mcmv',P) ? ` MCMV não cabe porque ${elegivel('mcmv',P)}.` : ''));
+    if(P.autonomos) avisos.push(`${P.autonomos>1?'Há compradores autônomos':'Há um comprador autônomo'}: a renda é comprovada por extratos dos últimos 6 meses, IR ou pró-labore, e o banco pode considerar valor menor que o informado.`);
+    if(P.temImovel && P.fgts) avisos.push('FGTS não entra: algum comprador já tem imóvel na cidade ou financiamento ativo.');
+    if(m==='sbpe' && r.sfi && P.fgts) avisos.push('Acima de R$ 2,25 milhões (SFI) o FGTS não pode ser usado.');
+    if(m==='pro') avisos.push('Pró-Cotista: confirme com a Credilar o teto do imóvel e a disponibilidade de recursos da linha.');
+    if(m==='mcmv') avisos.push('No crédito associativo, durante a obra o banco também cobra a taxa de evolução de obra.');
+    // evolução ano a ano
+    const n = r.prazo, rows = [];
+    for(let k=1;k<=n;k+=12){
+      let parc, saldoDev;
+      if(S.amort==='price'){ const pmt = r.fin/fator(n,r.i); saldoDev = r.fin*Math.pow(1+r.i,k-1) - pmt*((Math.pow(1+r.i,k-1)-1)/(r.i||1)); parc = pmt; }
+      else { saldoDev = r.fin - (k-1)*r.fin/n; parc = r.fin/n + saldoDev*r.i; }
+      const segK = m==='mcmv' ? r.seg : Math.max(0,saldoDev)*r.mip + DFI*P.valor + TARIFA;
+      rows.push(`<tr><td>Ano ${Math.ceil(k/12)} (parcela ${k})</td><td>${brl(parc+segK)}</td><td>${brl(Math.max(0,saldoDev))}</td></tr>`);
+    }
+    evol = `<thead><tr><th>Período</th><th>Parcela com seguros</th><th>Saldo devedor</th></tr></thead><tbody>${rows.join('')}</tbody>`;
+  }
+  $('enq').textContent = capa.enq;
+  $('manchete').innerHTML = capa.man;
+  $('sub').textContent = capa.sub;
+  const tot = seg.reduce((a,s)=>a+s[1],0) || 1;
+  $('barra').innerHTML = seg.map(s => `<span style="width:${s[1]/tot*100}%;background:${s[2]}" title="${s[0]}"></span>`).join('');
+  $('leg').innerHTML = seg.map(s => `<span><i style="background:${s[2]}"></i>${s[0]} <b>${brl(s[1])}</b></span>`).join('');
+  const PRINC = ['Financiamento do banco','Parcela do banco','1ª parcela do banco','Mensal na construtora'];
+  const princ = nums.filter(n => PRINC.includes(n[0])), resto = nums.filter(n => !PRINC.includes(n[0]));
+  $('nums').innerHTML = princ.map(n => `<div class="num${n[3]?' destaque':''}"><div class="r">${n[0]}</div><div class="v">${n[1]}</div><div class="d">${n[2]}</div></div>`).join('');
+  $('det').innerHTML = resto.map(n => `<div><span>${n[0]}<small>${n[2]}</small></span><b>${n[1]}</b></div>`).join('');
+  $('det').hidden = !resto.length;
+  $('avisos').innerHTML = avisos.map(a => `<li>${esc(a)}</li>`).join('');
+  $('evol').innerHTML = evol; $('evolBox').hidden = !evol;
+  resumo = montarResumo(P, capa, nums);
+}
+
+function montarResumo(P, capa, nums){
+  const tira = s => String(s).replace(/<[^>]+>/g,'');
+  const l = ['*Simulação Conx Vendas*', `Valor da unidade: ${brl(P.valor)}`, `Renda familiar: ${brl(P.renda)} (${S.comps.length} comprador${S.comps.length>1?'es':''})`];
+  if(P.entrada) l.push(`Entrada: ${brl(P.entrada)} (${S.atos.filter(a=>lerNum(a.valor)>0).map(a=>`${nomeAto(a.dias).replace('No ato','Ato')} ${brl(lerNum(a.valor))}`).join(' + ')})`);
+  l.push('', tira(capa.enq), '*'+tira(capa.man)+'*', capa.sub, '');
+  nums.forEach(n => l.push(`${n[0]}: ${n[1]} (${tira(n[2])})`));
+  l.push('', '_Simulação sujeita à análise de crédito do banco. Prazo e valores podem mudar._');
+  return l.join('\n');
+}
+
+function salvar(){ try{ localStorage.setItem(CHAVE, JSON.stringify(S)); }catch(e){} }
+
+
+let salvo = null;
+try{ salvo = JSON.parse(localStorage.getItem(CHAVE)); }catch(e){}
+S = salvo && Array.isArray(salvo.comps) && salvo.comps.length ? salvo : structuredClone(EXEMPLO);
+if(!Array.isArray(S.atos)) { S.atos = [{dias:0, valor:S.entrada||''}]; delete S.entrada; }
+if(salvo) $('exemplo').hidden = true;
+preencher(); calcular();
+
+$('f').addEventListener('input', () => { $('exemplo').hidden = true; calcular(); });
+$('f').addEventListener('submit', e => e.preventDefault());
+$('f').addEventListener('focusout', e => {
+  const t = e.target;
+  if(t.matches('#valor,[data-atoval],[data-c=renda],[data-c=saldo]')){ const n = lerNum(t.value); if(n) t.value = n.toLocaleString('pt-BR',{maximumFractionDigits:2}); calcular(); }
+});
+$('f').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  const g = b.closest('.seg');
+  if(g){
+    lerForm();
+    if(g.dataset.comp !== undefined){
+      const c = S.comps[+g.dataset.comp]; c.vinc = b.dataset.v;
+      if(c.vinc==='clt' && lerNum(c.renda)>0) c.fgts3 = c.fgts3 || false;
+      if(c.vinc==='aut') c.fgts3 = false;
+      desenharComps();
+    } else { S[g.dataset.campo] = b.dataset.v; marcarSegs(); }
+    $('exemplo').hidden = true; calcular(); return;
+  }
+  if(b.dataset.tirarato !== undefined){ lerForm(); S.atos.splice(+b.dataset.tirarato,1); desenharAtos(); calcular(); return; }
+  if(b.id==='maisAto'){ lerForm(); const ult = S.atos.length ? S.atos[S.atos.length-1].dias : -30; S.atos.push({dias:Math.min(180, ult+30), valor:''}); desenharAtos(); calcular(); return; }
+  if(b.id==='dividirAtos'){ lerForm(); const tot = S.atos.reduce((t,a)=>t+lerNum(a.valor),0); const parte = Math.round(tot/4*100)/100;
+    S.atos = [0,30,60,90].map((d,k) => ({dias:d, valor:(k<3?parte:Math.round((tot-3*parte)*100)/100).toLocaleString('pt-BR',{maximumFractionDigits:2})})); desenharAtos(); calcular(); return; }
+  if(b.dataset.tirar !== undefined){ lerForm(); S.comps.splice(+b.dataset.tirar,1); desenharComps(); calcular(); }
+});
+$('maisComp').addEventListener('click', () => { lerForm(); S.comps.push({renda:'', vinc:'clt', nasc:'', fgts3:false, saldo:''}); desenharComps(); calcular(); $('renda'+(S.comps.length-1)).focus(); });
+$('copiar').addEventListener('click', async () => {
+  try{ await navigator.clipboard.writeText(resumo); $('copiado').textContent = 'Resumo copiado. Cole no WhatsApp do cliente.'; }
+  catch(e){ $('copiado').textContent = 'Não consegui copiar automaticamente.'; }
+  setTimeout(() => $('copiado').textContent = '', 4000);
+});
+$('limpar').addEventListener('click', () => {
+  S = {...structuredClone(EXEMPLO), valor:'', atos:[{dias:0, valor:''}], comps:[{renda:'', vinc:'clt', nasc:'', fgts3:false, saldo:''}]};
+  preencher(); calcular();
+});
+}
+</script>
+</body>
+</html>

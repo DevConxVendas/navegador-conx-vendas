@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 1.2.6 — 15/12/2026 (canal teste)
+- Novo: Simulador de vendas no menu (abaixo do Início). MCMV pela tabela da Credilar (23/04), Pró-Cotista e SBPE; composição de renda com até 4 compradores (registrado ou autônomo), dependentes, SAC ou Price, prazo com aviso de limites, entrada em atos (ato/30/60/90), fluxo com a construtora (mensais e intermediárias) e resumo para o WhatsApp.
+
 ## 1.2.5.1 — 10/12/2026 (canal teste)
 - Versão de teste do fluxo de atualização: só muda o número (versões com 4 partes passam a ser aceitas).
 

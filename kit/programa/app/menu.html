@@ -159,6 +159,7 @@ function criarItem(id, titulo, icone, aoClicar){
 function rotulo(t){ const r = document.createElement('div'); r.className = 'rotulo'; r.textContent = t; fixos.appendChild(r); }
 
 fixos.appendChild(criarItem('inicio', 'Início', 'inicio', () => enviar({acao:'abrir', id:'inicio'})));
+fixos.appendChild(criarItem('simulador', 'Simulador de vendas', 'calculadora', () => enviar({acao:'abrir', id:'simulador'})));
 rotulo('Sistemas');
 sistemasOrdenados().forEach(s => {
   const el = criarItem(s.id, s.nome, s.icone, () => enviar({acao:'abrir', id:s.id}));
