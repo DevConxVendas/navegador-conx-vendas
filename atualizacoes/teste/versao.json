@@ -1,11 +1,11 @@
 {
-  "versao": "1.2.6.2",
-  "pacote": "pacotes/Navegador-Conx-Vendas-1.2.6.2.dev.zip",
-  "sha256": "ec9776dd0fd77be99054a364574157a2b834b773851ecab659b8c78f84100be9",
-  "tamanho": 6978198,
+  "versao": "1.2.6.3",
+  "pacote": "pacotes/Navegador-Conx-Vendas-1.2.6.3.dev.zip",
+  "sha256": "0ecacdce2d445cfcc16d0590dc3eb7256fe6146c263e623640c7635d68472c0c",
+  "tamanho": 6978126,
   "data": "2026-12-15",
   "notas": [
-    "Simulador: fluxo de pagamento (ato, mensais, semestrais, anuais e chaves)",
-    "Simulador: começa em branco e salva as propostas por corretor"
+    "Área do gestor: acesso só com a senha",
+    "Simulador: fluxo de pagamento (ato, mensais, semestrais, anuais e chaves)"
   ]
 }

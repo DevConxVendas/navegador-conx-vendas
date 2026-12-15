@@ -35,8 +35,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyDescription("Navegador Conx Vendas")]
 [assembly: AssemblyProduct("Navegador Conx Vendas")]
 [assembly: AssemblyCompany("Conx Vendas")]
-[assembly: AssemblyVersion("1.2.6.2")]
-[assembly: AssemblyFileVersion("1.2.6.2")]
+[assembly: AssemblyVersion("1.2.6.3")]
+[assembly: AssemblyFileVersion("1.2.6.3")]
 
 namespace PortalConx
 {
@@ -789,7 +789,6 @@ namespace PortalConx
             {
                 var g = Programa.Json.Deserialize<Dictionary<string, object>>(
                     File.ReadAllText(Path.Combine(Programa.Raiz, "gestor.json"), Encoding.UTF8));
-                string u = Programa.S(g, "usuario");
                 byte[] sal = Convert.FromBase64String(Programa.S(g, "sal"));
                 byte[] esperado = Convert.FromBase64String(Programa.S(g, "hash"));
                 int iter = int.Parse(Programa.S(g, "iteracoes"), CultureInfo.InvariantCulture);
@@ -797,8 +796,7 @@ namespace PortalConx
                 using (var k = new Rfc2898DeriveBytes(senha ?? "", sal, iter)) calc = k.GetBytes(esperado.Length);
                 int dif = calc.Length ^ esperado.Length;
                 for (int i = 0; i < Math.Min(calc.Length, esperado.Length); i++) dif |= calc[i] ^ esperado[i];
-                bool usuarioOk = string.Equals(Regex.Replace((usuario ?? "").Trim(), @"\s+", " "), u, StringComparison.OrdinalIgnoreCase);
-                ok = dif == 0 && usuarioOk;
+                ok = dif == 0;   // acesso só por senha (o usuário não é mais pedido)
             }
             catch (Exception ex)
             {
@@ -808,8 +806,8 @@ namespace PortalConx
             if (ok) { erros = 0; return null; }
             erros++;
             Programa.Registrar("gestor: tentativa de acesso recusada");
-            if (erros >= 5) { bloqueadoAte = DateTime.Now.AddSeconds(60); erros = 0; return "Usuário ou senha incorretos. Aguarde 60 segundos para tentar de novo."; }
-            return "Usuário ou senha incorretos.";
+            if (erros >= 5) { bloqueadoAte = DateTime.Now.AddSeconds(60); erros = 0; return "Senha incorreta. Aguarde 60 segundos para tentar de novo."; }
+            return "Senha incorreta.";
         }
     }
 

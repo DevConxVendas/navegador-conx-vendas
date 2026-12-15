@@ -1,6 +1,9 @@
-﻿NAVEGADOR CONX VENDAS  -  versão 1.2.6.2
+﻿NAVEGADOR CONX VENDAS  -  versão 1.2.6.3
 Guia de instalação, gestor e teste (Windows 11 Home)
 ==================================================================
+
+NOVIDADES DA 1.2.6.3
+- Área do gestor: acesso só com a senha (sem usuário).
 
 NOVIDADES DA 1.2.6.2
 - Simulador: fluxo de pagamento com ato, mensais, semestrais, anuais e nas chaves.
@@ -124,7 +127,7 @@ logins e WhatsApp continuam.
 ÁREA DO GESTOR
 ------------------------------------------------------------------
 Na tela "Quem está usando?", clique em "Área do gestor" (canto inferior
-direito). Usuário: conxvendas. A senha é a que você definiu.
+direito) e digite a senha de acesso. Não é mais pedido usuário.
 
 O que dá para fazer:
 - Sistemas do menu: mudar nome, descrição, link e ícone; mudar a ordem;

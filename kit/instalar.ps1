@@ -148,10 +148,8 @@ if (Test-Path $gestor) {
     # instalador sem senha embutida (o que pode ser enviado para outras pessoas):
     # quem instala cria o acesso do gestor deste computador agora
     Write-Host ""
-    Write-Host "Este instalador não traz a senha da Área do gestor. Crie o acesso deste computador:" -ForegroundColor DarkYellow
-    $gUsuario = Read-Host "Usuário do gestor (Enter = conxvendas)"
-    if ([string]::IsNullOrWhiteSpace($gUsuario)) { $gUsuario = 'conxvendas' }
-    $gUsuario = ($gUsuario.Trim() -replace '\s+', ' ')
+    Write-Host "Este instalador não traz a senha da Área do gestor. Crie a senha de acesso deste computador:" -ForegroundColor DarkYellow
+    $gUsuario = 'conxvendas'   # o acesso pede só a senha
     do {
         $b1 = [Runtime.InteropServices.Marshal]::SecureStringToBSTR((Read-Host "Senha do gestor (mínimo 8 caracteres)" -AsSecureString))
         $b2 = [Runtime.InteropServices.Marshal]::SecureStringToBSTR((Read-Host "Repita a senha" -AsSecureString))
@@ -166,7 +164,7 @@ if (Test-Path $gestor) {
     $gj = @{ usuario = $gUsuario; sal = [Convert]::ToBase64String($sal); hash = [Convert]::ToBase64String($hash); iteracoes = 100000 } | ConvertTo-Json
     [IO.File]::WriteAllText($gestor, $gj, (New-Object Text.UTF8Encoding($false)))
     $s1 = $null; $s2 = $null
-    Info "Acesso do gestor criado (usuário: $gUsuario)."
+    Info "Senha de acesso da Área do gestor criada."
 } else {
     Info "Aviso: sem acesso do gestor neste computador."
 }

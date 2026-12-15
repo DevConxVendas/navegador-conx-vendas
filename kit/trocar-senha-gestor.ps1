@@ -1,5 +1,5 @@
 ﻿# =====================================================================
-#  PORTAL CONX VENDAS - trocar usuário e senha da Área do gestor
+#  PORTAL CONX VENDAS - trocar a senha da Área do gestor
 #  Rodar como ADMINISTRADOR em cada computador
 #  (a senha fica guardada embaralhada em C:\PortalConx\gestor.json)
 # =====================================================================
@@ -12,10 +12,8 @@ function Texto($seguro) {
     try { return [Runtime.InteropServices.Marshal]::PtrToStringBSTR($p) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($p) }
 }
 
-Write-Host "Trocar o acesso da Área do gestor" -ForegroundColor DarkYellow
-$usuario = Read-Host "Usuário (Enter para manter 'conxvendas')"
-if ([string]::IsNullOrWhiteSpace($usuario)) { $usuario = 'conxvendas' }
-$usuario = ($usuario.Trim() -replace '\s+', ' ')
+Write-Host "Trocar a senha de acesso da Área do gestor" -ForegroundColor DarkYellow
+$usuario = 'conxvendas'   # mantido no arquivo por compatibilidade; o acesso pede só a senha
 do {
     $s1 = Texto (Read-Host "Nova senha (mínimo 8 caracteres)" -AsSecureString)
     $s2 = Texto (Read-Host "Repita a nova senha" -AsSecureString)

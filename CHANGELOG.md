@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 1.2.6.3 — 15/12/2026 (canal teste)
+- Área do gestor: acesso só com a senha; o campo de usuário saiu da tela, do instalador e do TROCAR-SENHA-GESTOR. A senha atual de cada computador continua valendo.
+
 ## 1.2.6.2 — 15/12/2026 (canal teste)
 - Simulador: "Entrada em atos" e o fluxo automático viraram o **Fluxo de pagamento**: ato, mensais, semestrais, anuais e nas chaves, com quantidade e valor de cada um.
 - Quadro do fluxo ao lado do resultado, com total, banco e quanto falta (ou sobra) para fechar; botão "Montar fluxo sugerido".

@@ -195,8 +195,7 @@
   <form class="caixa" id="fGestor" autocomplete="off">
     <h3>Área do gestor</h3>
     <p>Somente para quem administra o Navegador Conx Vendas.</p>
-    <input id="gUsuario" placeholder="Usuário" spellcheck="false">
-    <input id="gSenha" type="password" placeholder="Senha">
+    <input id="gSenha" type="password" placeholder="Senha de acesso" aria-label="Senha de acesso">
     <div class="g-erro" id="gErro"></div>
     <div class="botoes">
       <button type="button" class="btn secundario" id="gCancelar">Cancelar</button>
@@ -298,12 +297,12 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && player.cla
 
 // área do gestor
 const mG = document.getElementById('mGestor');
-document.getElementById('gestorLink').onclick = () => { mG.classList.add('aberto'); document.getElementById('gErro').textContent=''; document.getElementById('gUsuario').focus(); };
+document.getElementById('gestorLink').onclick = () => { mG.classList.add('aberto'); document.getElementById('gErro').textContent=''; document.getElementById('gSenha').focus(); };
 document.getElementById('gCancelar').onclick = () => { mG.classList.remove('aberto'); document.getElementById('gSenha').value=''; };
 document.getElementById('fGestor').addEventListener('submit', e => {
   e.preventDefault();
   document.getElementById('gErro').textContent = 'Conferindo...';
-  enviar({acao:'adminLogin', usuario: document.getElementById('gUsuario').value, senha: document.getElementById('gSenha').value});
+  enviar({acao:'adminLogin', senha: document.getElementById('gSenha').value});
   document.getElementById('gSenha').value = '';
 });
 aoReceber(m => { if (m && m.tipo === 'adminErro') document.getElementById('gErro').textContent = m.msg; });
