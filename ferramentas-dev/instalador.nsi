@@ -31,7 +31,10 @@ Section
 !else
   File /r /x componentes /x __pycache__ "${KIT}\*.*"
 !endif
-  File "/oname=canal-do-kit.txt" "${CANALTXT}"   ; .dev sugere o canal Teste na instalação
+  File "/oname=canal-do-kit.txt" "${CANALTXT}"
+!ifdef SENHAGERAL
+  File "/oname=senha-geral.json" "${SENHAGERAL}"   ; senha geral publicada (para instalar sem internet)
+!endif   ; .dev sugere o canal Teste na instalação
 
   ; o instalador do NSIS é 32 bits: "Sysnative" garante o PowerShell de 64 bits
   StrCpy $0 "$WINDIR\Sysnative\WindowsPowerShell\v1.0\powershell.exe"

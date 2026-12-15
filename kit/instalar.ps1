@@ -138,9 +138,33 @@ icacls $dados /grant "$($SID_USR):(OI)(CI)M" | Out-Null
 # acesso do gestor: senha guardada embaralhada; o corretor só consegue ler
 $gestor = Join-Path $Destino 'gestor.json'
 $gestorPadrao = Join-Path $Destino 'gestor-padrao.json'
+# senha geral publicada pela Conx Vendas (GitHub; ou a cópia que veio no kit, sem internet)
+function LerSenhaGeral {
+    $txt = $null
+    try {
+        $url = ($BaseAtualizacoes -replace 'atualizacoes/$', '') + 'seguranca/gestor-override.json?t=' + [DateTime]::UtcNow.Ticks
+        $r = Invoke-WebRequest -UseBasicParsing -Uri $url -TimeoutSec 20
+        $txt = [Text.Encoding]::UTF8.GetString($r.RawContentStream.ToArray())
+    } catch {
+        try { $copia = Join-Path $PSScriptRoot 'senha-geral.json'; if (Test-Path $copia) { $txt = Get-Content $copia -Raw -Encoding UTF8 } } catch {}
+    }
+    if (-not $txt) { return $null }
+    try {
+        $o = $txt | ConvertFrom-Json
+        if ([long]$o.versao -gt 0 -and ([Convert]::FromBase64String([string]$o.hash)).Length -eq 32 -and [int]$o.iteracoes -ge 100000) { return $o }
+    } catch {}
+    return $null
+}
+$senhaGeral = if ((Test-Path $gestor) -or $Atualizacao) { $null } else { LerSenhaGeral }
+
 if (Test-Path $gestor) {
     Remove-Item $gestorPadrao -Force -ErrorAction SilentlyContinue
     Info "Acesso do gestor mantido (senha atual preservada)."
+} elseif ($senhaGeral) {
+    Remove-Item $gestorPadrao -Force -ErrorAction SilentlyContinue
+    $gj = [ordered]@{ usuario = 'conxvendas'; sal = [string]$senhaGeral.sal; hash = [string]$senhaGeral.hash; iteracoes = [int]$senhaGeral.iteracoes; override = [long]$senhaGeral.versao } | ConvertTo-Json
+    [IO.File]::WriteAllText($gestor, $gj, (New-Object Text.UTF8Encoding($false)))
+    Info "Área do gestor: senha geral da Conx Vendas aplicada."
 } elseif (Test-Path $gestorPadrao) {
     Move-Item $gestorPadrao $gestor -Force
     Info "Acesso do gestor criado (usuário: conxvendas)."

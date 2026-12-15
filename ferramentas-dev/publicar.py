@@ -135,10 +135,13 @@ def gerar_exe(v, canal, com_gestor):
     marca = os.path.join(DIST, "canal-do-kit.txt")
     with open(marca, "w") as f:
         f.write(SUFIXO[canal])
+    geral = os.path.join(RAIZ, "seguranca", "gestor-override.json")
     cmd = ["makensis", "-V2", f"-DVERSAO={v}", f"-DSUFIXO={SUFIXO[canal]}", f"-DCANALTXT={marca}",
            f"-DKIT={KIT}", f"-DSAIDA={exe}"]
     if not com_gestor:
         cmd.append("-DSEMGESTOR")
+    if os.path.exists(geral):
+        cmd.append(f"-DSENHAGERAL={geral}")
     subprocess.run(cmd + [NSI], check=True)
     os.remove(marca)
     assinado = assinar(exe)
@@ -153,6 +156,9 @@ def gerar_instaladores(v, canal):
     """Kits e instaladores .exe (ficam só em dist/, ignorado pelo git)."""
     gestor = os.path.join(KIT, "programa", "gestor-padrao.json")
     marca = {"canal-do-kit.txt": SUFIXO[canal]}
+    geral = os.path.join(RAIZ, "seguranca", "gestor-override.json")
+    if os.path.exists(geral):   # senha geral publicada: vai junto para instalar sem internet (já é pública no GitHub)
+        marca["senha-geral.json"] = open(geral, "rb").read()
     gerados = [nome_dist(v, canal, "zip")]
     montar_zip(gerados[0], incluir_gestor=False, extras=marca)
     gerados.append(gerar_exe(v, canal, com_gestor=False))

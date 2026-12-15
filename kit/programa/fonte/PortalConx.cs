@@ -35,8 +35,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyDescription("Navegador Conx Vendas")]
 [assembly: AssemblyProduct("Navegador Conx Vendas")]
 [assembly: AssemblyCompany("Conx Vendas")]
-[assembly: AssemblyVersion("1.2.6.4")]
-[assembly: AssemblyFileVersion("1.2.6.4")]
+[assembly: AssemblyVersion("1.2.6.5")]
+[assembly: AssemblyFileVersion("1.2.6.5")]
 
 namespace PortalConx
 {

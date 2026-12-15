@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 1.2.6.5 — 15/12/2026 (canal teste)
+- Instalação nova já sai com a senha geral publicada (busca no GitHub; sem internet, usa a cópia do kit). Só pergunta a senha se não houver senha geral nem senha do escritório no kit.
+
 ## 1.2.6.4 — 15/12/2026 (canal teste)
 - Senha geral da Área do gestor: GERAR-SENHA-GERAL.bat cria o arquivo `gestor-override.json`; publicado em `seguranca/` no GitHub, o atualizador aplica a senha nova em todos os computadores (inclusive nos instalados depois). Ver `seguranca/LEIA-ME.md`.
 

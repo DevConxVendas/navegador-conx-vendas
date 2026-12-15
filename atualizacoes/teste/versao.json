@@ -1,11 +1,11 @@
 {
-  "versao": "1.2.6.4",
-  "pacote": "pacotes/Navegador-Conx-Vendas-1.2.6.4.dev.zip",
-  "sha256": "cf41c82157d89bbfc5664193834dac27814fed30172cd8e5a294d768f3c941a5",
-  "tamanho": 6980342,
+  "versao": "1.2.6.5",
+  "pacote": "pacotes/Navegador-Conx-Vendas-1.2.6.5.dev.zip",
+  "sha256": "c4984da1bf588a86ae357e4c718753d2ef22781a6198277fd4a1cc2a6494a82f",
+  "tamanho": 6980772,
   "data": "2026-12-15",
   "notas": [
-    "Senha geral da Área do gestor publicada pelo GitHub",
-    "Área do gestor: acesso só com a senha"
+    "Instalação nova já usa a senha geral publicada",
+    "Senha geral da Área do gestor publicada pelo GitHub"
   ]
 }
