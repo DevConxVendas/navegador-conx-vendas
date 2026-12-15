@@ -1,10 +1,11 @@
 {
-  "versao": "1.2.6.0",
-  "pacote": "pacotes/Navegador-Conx-Vendas-1.2.6.dev.zip",
-  "sha256": "dc79c05fd93039888566a07d92e6c8cb29f24027bb2072183ea568b10791f145",
-  "tamanho": 6975992,
+  "versao": "1.2.6.1",
+  "pacote": "pacotes/Navegador-Conx-Vendas-1.2.6.1.dev.zip",
+  "sha256": "bc11d05c9c901e4ffb53be29c98959c3b6fecb837bac3d9c773aee431ff0aa78",
+  "tamanho": 6976850,
   "data": "2026-12-15",
   "notas": [
+    "Simulador: começa em branco e salva as propostas por corretor",
     "Novo: Simulador de vendas no menu (MCMV, Pró-Cotista e SBPE)"
   ]
 }

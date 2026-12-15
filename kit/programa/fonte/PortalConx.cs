@@ -35,8 +35,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyDescription("Navegador Conx Vendas")]
 [assembly: AssemblyProduct("Navegador Conx Vendas")]
 [assembly: AssemblyCompany("Conx Vendas")]
-[assembly: AssemblyVersion("1.2.6.0")]
-[assembly: AssemblyFileVersion("1.2.6.0")]
+[assembly: AssemblyVersion("1.2.6.1")]
+[assembly: AssemblyFileVersion("1.2.6.1")]
 
 namespace PortalConx
 {
@@ -1579,7 +1579,7 @@ namespace PortalConx
             string url, tipo = "sistema";
             if (id == "inicio") { tipo = "interno"; url = Programa.Origem + "inicio.html?nome=" + Uri.EscapeDataString(nome); }
             else if (id == "arquivos") { tipo = "interno"; url = Programa.Origem + "arquivos.html"; }
-            else if (id == "simulador") { tipo = "interno"; url = Programa.Origem + "simulador.html"; }
+            else if (id == "simulador") { tipo = "interno"; url = Programa.Origem + "simulador.html?nome=" + Uri.EscapeDataString(nome); }
             else
             {
                 var sis = Config.Sistema(cfg, id);

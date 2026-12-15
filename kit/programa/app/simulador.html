@@ -19,23 +19,17 @@ h1,h2,h3{line-height:1.1;margin:0}
 <body>
 
 <style>
-header{background:var(--lar);color:var(--graf)}
-header .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-block:36px 40px;flex-wrap:wrap}
-header h1{font-size:clamp(30px,4.4vw,46px);font-weight:800;letter-spacing:-.02em}
-header p{margin:12px 0 0;font-size:18px;max-width:52ch;line-height:1.45}
-.logo{background:#fff;border-radius:14px;padding:10px 14px;flex:none}
-.logo img{display:block;height:54px}
+.topo{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:32px;padding-bottom:8px}
+.topo h1{font-size:clamp(26px,3vw,34px);font-weight:800;letter-spacing:-.015em}
+.topo p{margin:0;color:var(--mute);font-size:15px}
 </style>
-<header><div class="wrap">
-  <div>
-    <h1>Simulador de vendas</h1>
-    <p>Quem compra, quanto ganha e quanto tem: o simulador escolhe a modalidade, calcula o banco e fecha a conta com a construtora.</p>
-  </div>
-  <div class="logo"><img alt="Conx Vendas" src="logo-conx-vendas.png"></div>
-</div></header>
+<div class="wrap topo">
+  <h1>Simulador de vendas</h1>
+  <p>Simulação, não aprovação de crédito.</p>
+</div>
 
 <style>
-main{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:clamp(24px,3vw,48px);padding-block:40px 56px;align-items:start}
+main{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:clamp(24px,3vw,48px);padding-block:24px 56px;align-items:start}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
 .form{background:var(--card);border-radius:20px;padding:12px 28px 28px;box-shadow:0 1px 2px rgb(0 0 0/.04),0 12px 32px rgb(0 0 0/.05)}
 .passo{border-top:1px solid var(--line);padding-top:28px;margin-top:28px}
@@ -72,7 +66,20 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .nota ul{margin:6px 0 0;padding-left:18px}
 details.av{margin-top:8px}
 details.av summary{font-weight:700;cursor:pointer;min-height:40px;display:flex;align-items:center}
-.exemplo{font-size:13px;color:var(--mute);margin:10px 0 0}
+.salvas{margin:12px 0 0;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.salvas summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px}
+.salvas summary span{background:var(--suave);color:var(--lar-t);font-size:13px;border-radius:10px;padding:1px 8px}
+.prop{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.prop:first-of-type{border-top:0}
+.prop .abre{all:unset;flex:1;cursor:pointer;min-height:40px;display:flex;flex-direction:column;justify-content:center;border-radius:8px;padding:2px 6px}
+.prop .abre:hover{background:var(--bg)}
+.prop .abre:focus-visible{outline:3px solid var(--lar)}
+.prop b{font-size:15px}
+.prop small{color:var(--mute);font-size:13px}
+.prop .x{font:inherit;font-size:20px;width:40px;height:40px;border:0;border-radius:10px;background:none;color:var(--mute);cursor:pointer}
+.prop .x:hover{background:var(--bg);color:var(--lar-t)}
+.prop.atual b::after{content:" · em edição";color:var(--lar-t);font-weight:600;font-size:13px}
+.vazio-salvas{color:var(--mute);font-size:14px;margin:4px 0 0}
 .ato{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 44px;gap:10px;margin:0 0 10px}
 .ato button{font:inherit;font-size:20px;border:0;border-radius:12px;background:none;color:var(--mute);cursor:pointer}
 .ato button:hover:not(:disabled){background:var(--bg);color:var(--lar-t)}
@@ -82,10 +89,11 @@ details.av summary{font-weight:700;cursor:pointer;min-height:40px;display:flex;a
 </style>
 <main class="wrap">
 <form class="form" id="f" autocomplete="off">
-  <p class="exemplo" id="exemplo">Valores de exemplo preenchidos. Troque pelos do cliente.</p>
+  <details class="salvas" id="salvas"><summary>Propostas salvas <span id="qtdSalvas">0</span></summary><div id="listaSalvas"></div></details>
 
   <div class="passo">
     <h2><span>1</span>Imóvel</h2>
+    <div class="campo"><label for="cliente">Nome do cliente</label><input type="text" id="cliente" autocomplete="off"><small>A proposta fica salva com esse nome. A próxima com o mesmo nome substitui a anterior.</small></div>
     <div class="campo"><label for="valor">Valor da unidade (R$)</label><input type="text" inputmode="decimal" id="valor"></div>
     <div class="rot">Entrada em atos</div>
     <div id="atos"></div>
@@ -232,12 +240,13 @@ const pct = v => (v||0).toLocaleString('pt-BR',{maximumFractionDigits:2})+'%';
 const lerNum = s => { s=String(s??'').replace(/[^\d,.-]/g,''); if(s.includes(',')) s=s.replace(/\./g,'').replace(',','.'); else if(/^\d{1,3}(\.\d{3})+$/.test(s)) s=s.replace(/\./g,''); const n=parseFloat(s); return isFinite(n)?n:0; };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fator = (n,i) => i>0 ? (1-Math.pow(1+i,-n))/i : n;
-const CHAVE = 'conx-simulador-v2';
+const CORRETOR = (new URLSearchParams(location.search).get('nome') || 'corretor').trim();
+const CHAVE_LISTA = 'conx-propostas-v1:' + CORRETOR.toLowerCase();
+const MAX_SALVAS = 30;
 const NOMES_MODAL = {mcmv:'Minha Casa, Minha Vida', pro:'Pró-Cotista FGTS', sbpe:'SBPE'};
 
-const EXEMPLO = {valor:'278.118', atos:[{dias:0, valor:'2.000'},{dias:30, valor:'1.000'},{dias:60, valor:'1.000'},{dias:90, valor:'1.000'}], dep:'0', temImovel:false, modal:'auto', amort:'price', prazo:420, taxa:'11,49',
-  meses:'30', baloes:'2', pbal:'30', incc:'6',
-  comps:[{renda:'4.200', vinc:'clt', nasc:'1990-06-15', fgts3:true, saldo:'10.000'},{renda:'1.800', vinc:'aut', nasc:'1993-02-10', fgts3:false, saldo:''}]};
+const novoEstado = () => ({cliente:'', valor:'', atos:[{dias:0, valor:''}], dep:'0', temImovel:false, modal:'auto', amort:'price', prazo:420, taxa:'11,49',
+  meses:'30', baloes:'2', pbal:'30', incc:'6', comps:[{renda:'', vinc:'clt', nasc:'', fgts3:false, saldo:''}]});
 let S = null;
 
 function idadeMeses(iso){
@@ -280,12 +289,12 @@ function marcarSegs(){
   document.querySelectorAll('.seg[data-campo]:not([data-comp])').forEach(g => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', S[g.dataset.campo]===b.dataset.v)));
 }
 function preencher(){
-  ['valor','taxa','meses','baloes','pbal','incc'].forEach(c => $(c).value = S[c]);
+  ['cliente','valor','taxa','meses','baloes','pbal','incc'].forEach(c => $(c).value = S[c] ?? '');
   $('dep').value = S.dep; $('temImovel').checked = S.temImovel; $('prazo').value = S.prazo;
   desenharComps(); desenharAtos(); marcarSegs();
 }
 function lerForm(){
-  ['valor','taxa','meses','baloes','pbal','incc'].forEach(c => S[c] = $(c).value);
+  ['cliente','valor','taxa','meses','baloes','pbal','incc'].forEach(c => S[c] = $(c).value);
   document.querySelectorAll('.ato').forEach(el => { const a = S.atos[+el.dataset.k]; a.dias = +el.querySelector('select').value; a.valor = el.querySelector('input').value; });
   S.dep = $('dep').value; S.temImovel = $('temImovel').checked; S.prazo = +$('prazo').value;
   document.querySelectorAll('.comp').forEach(el => {
@@ -389,8 +398,9 @@ function fluxo(saldo){
 /* ---------- tela ---------- */
 let resumo = '';
 function calcular(){
-  lerForm(); salvar();
+  lerForm();
   const P = perfil();
+  guardar(P);
   $('totalAtos').textContent = `Entrada total: ${brl(P.entrada)}` + (S.atos.length>1 ? ` em ${S.atos.length} parcelas (${S.atos.map(a=>nomeAto(a.dias).replace('No ato','Ato')).join(' / ')})` : '');
   $('prazoTxt').textContent = `${S.prazo} meses · ${Math.round(S.prazo/12)} anos`;
   let m = S.modal, motivo = null, avisos = [];
@@ -405,7 +415,10 @@ function calcular(){
     : `<b>O prazo escolhido pode não ser aprovado.</b> Ele depende de:<ul><li>idade do comprador mais velho (idade + prazo até 80 anos e 6 meses);</li><li>limite da modalidade (Pró-Cotista até 360 meses);</li><li>análise de crédito do banco, que pode exigir prazo menor.</li></ul>`;
 
   const capa = {}, nums = []; let seg = [], evol = '';
-  if(motivo || r.fora){
+  if(!P.valor || !P.renda){
+    capa.enq = 'Nova simulação'; capa.man = 'Preencha o <b>valor da unidade</b> e a <b>renda</b>';
+    capa.sub = 'O resultado aparece aqui na hora, enquanto você digita.';
+  } else if(motivo || r.fora){
     capa.enq = NOMES_MODAL[m]; capa.man = 'Não enquadra'; capa.sub = 'Motivo: ' + (motivo || r.fora) + '.';
     avisos.push('Use a modalidade Automática para o simulador achar a opção que cabe.');
   } else {
@@ -449,6 +462,8 @@ function calcular(){
   $('manchete').innerHTML = capa.man;
   $('sub').textContent = capa.sub;
   const tot = seg.reduce((a,s)=>a+s[1],0) || 1;
+  $('barra').hidden = $('leg').hidden = !seg.length;
+  $('copiar').hidden = !seg.length;
   $('barra').innerHTML = seg.map(s => `<span style="width:${s[1]/tot*100}%;background:${s[2]}" title="${s[0]}"></span>`).join('');
   $('leg').innerHTML = seg.map(s => `<span><i style="background:${s[2]}"></i>${s[0]} <b>${brl(s[1])}</b></span>`).join('');
   const PRINC = ['Financiamento do banco','Parcela do banco','1ª parcela do banco','Mensal na construtora'];
@@ -471,17 +486,39 @@ function montarResumo(P, capa, nums){
   return l.join('\n');
 }
 
-function salvar(){ try{ localStorage.setItem(CHAVE, JSON.stringify(S)); }catch(e){} }
+/* ---------- propostas salvas (por corretor) ---------- */
+let sessao = 'p' + Date.now();
+const lerLista = () => { try{ const l = JSON.parse(localStorage.getItem(CHAVE_LISTA)); return Array.isArray(l) ? l : []; }catch(e){ return []; } };
+const gravarLista = l => { try{ localStorage.setItem(CHAVE_LISTA, JSON.stringify(l.slice(0, MAX_SALVAS))); }catch(e){} };
+const temDados = P => P.valor > 0 || P.renda > 0;
+// guarda a simulação em andamento; mesmo nome de cliente substitui a proposta anterior
+function guardar(P){
+  if(!temDados(P)) return;
+  const nome = (S.cliente||'').trim().toLowerCase();
+  const lista = lerLista().filter(p => p.id !== sessao && !(nome && (p.estado.cliente||'').trim().toLowerCase() === nome));
+  lista.unshift({id:sessao, quando:Date.now(), valor:P.valor, renda:P.renda, estado:structuredClone(S)});
+  gravarLista(lista); desenharLista();
+}
+function desenharLista(){
+  const lista = lerLista();
+  $('qtdSalvas').textContent = lista.length;
+  const dt = t => new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+  $('listaSalvas').innerHTML = lista.length ? lista.map(p => `<div class="prop${p.id===sessao?' atual':''}">
+      <button type="button" class="abre" data-abrir="${esc(p.id)}"><b>${esc(p.estado.cliente||'Cliente sem nome')}</b><small>${brl(p.valor)} · renda ${brl(p.renda)} · ${dt(p.quando)}</small></button>
+      <button type="button" class="x" data-excluir="${esc(p.id)}" aria-label="Excluir proposta">×</button></div>`).join('')
+    : '<p class="vazio-salvas">As simulações ficam salvas aqui, com o nome do cliente.</p>';
+}
+function abrirProposta(id){
+  const p = lerLista().find(x => x.id === id); if(!p) return;
+  S = structuredClone(p.estado); sessao = p.id;
+  preencher(); calcular(); $('salvas').open = false; window.scrollTo({top:0});
+}
 
+S = novoEstado();
+preencher(); desenharLista(); calcular();
+$('salvas').open = lerLista().length > 0;
 
-let salvo = null;
-try{ salvo = JSON.parse(localStorage.getItem(CHAVE)); }catch(e){}
-S = salvo && Array.isArray(salvo.comps) && salvo.comps.length ? salvo : structuredClone(EXEMPLO);
-if(!Array.isArray(S.atos)) { S.atos = [{dias:0, valor:S.entrada||''}]; delete S.entrada; }
-if(salvo) $('exemplo').hidden = true;
-preencher(); calcular();
-
-$('f').addEventListener('input', () => { $('exemplo').hidden = true; calcular(); });
+$('f').addEventListener('input', () => calcular());
 $('f').addEventListener('submit', e => e.preventDefault());
 $('f').addEventListener('focusout', e => {
   const t = e.target;
@@ -489,6 +526,8 @@ $('f').addEventListener('focusout', e => {
 });
 $('f').addEventListener('click', e => {
   const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.abrir){ abrirProposta(b.dataset.abrir); return; }
+  if(b.dataset.excluir){ gravarLista(lerLista().filter(p => p.id !== b.dataset.excluir)); if(b.dataset.excluir===sessao) sessao = 'p' + Date.now(); desenharLista(); return; }
   const g = b.closest('.seg');
   if(g){
     lerForm();
@@ -498,7 +537,7 @@ $('f').addEventListener('click', e => {
       if(c.vinc==='aut') c.fgts3 = false;
       desenharComps();
     } else { S[g.dataset.campo] = b.dataset.v; marcarSegs(); }
-    $('exemplo').hidden = true; calcular(); return;
+    calcular(); return;
   }
   if(b.dataset.tirarato !== undefined){ lerForm(); S.atos.splice(+b.dataset.tirarato,1); desenharAtos(); calcular(); return; }
   if(b.id==='maisAto'){ lerForm(); const ult = S.atos.length ? S.atos[S.atos.length-1].dias : -30; S.atos.push({dias:Math.min(180, ult+30), valor:''}); desenharAtos(); calcular(); return; }
@@ -513,9 +552,10 @@ $('copiar').addEventListener('click', async () => {
   setTimeout(() => $('copiado').textContent = '', 4000);
 });
 $('limpar').addEventListener('click', () => {
-  S = {...structuredClone(EXEMPLO), valor:'', atos:[{dias:0, valor:''}], comps:[{renda:'', vinc:'clt', nasc:'', fgts3:false, saldo:''}]};
-  preencher(); calcular();
+  sessao = 'p' + Date.now(); S = novoEstado();
+  preencher(); calcular(); desenharLista(); $('cliente').focus();
 });
+try{ localStorage.removeItem('conx-simulador-v2'); }catch(e){}
 }
 </script>
 </body>

@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 1.2.6.1 — 15/12/2026 (canal teste)
+- Simulador: sem a faixa laranja no topo; começa sempre em branco.
+- Simulador: propostas salvas por corretor, com o nome do cliente (a mesma pessoa substitui a proposta anterior); reabrir ou excluir pela lista "Propostas salvas".
+
 ## 1.2.6 — 15/12/2026 (canal teste)
 - Novo: Simulador de vendas no menu (abaixo do Início). MCMV pela tabela da Credilar (23/04), Pró-Cotista e SBPE; composição de renda com até 4 compradores (registrado ou autônomo), dependentes, SAC ou Price, prazo com aviso de limites, entrada em atos (ato/30/60/90), fluxo com a construtora (mensais e intermediárias) e resumo para o WhatsApp.
 

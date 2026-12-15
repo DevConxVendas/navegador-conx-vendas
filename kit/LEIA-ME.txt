@@ -1,6 +1,9 @@
-﻿NAVEGADOR CONX VENDAS  -  versão 1.2.6
+﻿NAVEGADOR CONX VENDAS  -  versão 1.2.6.1
 Guia de instalação, gestor e teste (Windows 11 Home)
 ==================================================================
+
+NOVIDADES DA 1.2.6.1
+- Simulador começa em branco e guarda as propostas de cada corretor com o nome do cliente.
 
 NOVIDADES DA 1.2.6
 - Simulador de vendas no menu: financiamento MCMV, Pró-Cotista e SBPE, composição de renda,
