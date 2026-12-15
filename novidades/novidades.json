@@ -3,5 +3,16 @@
   "avisos": [
     "Próxima oferta ativa: terça-feira"
   ],
-  "novidades": []
+  "novidades": [
+    {
+      "id": "novidade-simulador-propostas",
+      "etiqueta": "Novidade",
+      "titulo": "Simulador de propostas: disponível em jan/2027",
+      "texto": "Em breve o Navegador Conx Vendas vai contar com uma nova funcionalidade: o Simulador de propostas.\nNele você vai conseguir simular fluxos de pagamento e propostas para facilitar a negociação com o cliente!",
+      "midia": {
+        "arquivo": "arquivos/novidade-simulador-propostas.jpg"
+      },
+      "destaque": true
+    }
+  ]
 }
