@@ -35,8 +35,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyDescription("Navegador Conx Vendas")]
 [assembly: AssemblyProduct("Navegador Conx Vendas")]
 [assembly: AssemblyCompany("Conx Vendas")]
-[assembly: AssemblyVersion("1.2.6.5")]
-[assembly: AssemblyFileVersion("1.2.6.5")]
+[assembly: AssemblyVersion("1.2.6.7")]
+[assembly: AssemblyFileVersion("1.2.6.7")]
 
 namespace PortalConx
 {
@@ -51,6 +51,23 @@ namespace PortalConx
         static Mutex mutex;
 
         public static string PastaApp { get { return Path.Combine(Raiz, "app"); } }
+
+        // recursos ligados/desligados por versão (app\recursos.json, ex.: {"simulador": false}); sem o arquivo, tudo ligado
+        static Dictionary<string, object> recursos;
+        public static Dictionary<string, object> Recursos
+        {
+            get
+            {
+                if (recursos == null)
+                {
+                    try { recursos = Json.Deserialize<Dictionary<string, object>>(File.ReadAllText(Path.Combine(PastaApp, "recursos.json"), Encoding.UTF8)); }
+                    catch { }
+                    if (recursos == null) recursos = new Dictionary<string, object>();
+                }
+                return recursos;
+            }
+        }
+        public static bool Recurso(string nome) { object v; return !Recursos.TryGetValue(nome, out v) || !(v is bool) || (bool)v; }
         public static string Versao
         {
             get { Version v = Assembly.GetExecutingAssembly().GetName().Version; return v.Major + "." + v.Minor + "." + v.Build + (v.Revision > 0 ? "." + v.Revision : ""); }
@@ -188,7 +205,7 @@ namespace PortalConx
             c.Settings.IsStatusBarEnabled = false;
             await c.AddScriptToExecuteOnDocumentCreatedAsync(
                 "if (location.origin === 'https://portal.conx') { window.CONFIG = " + Config.Texto() +
-                "; window.VERSAO_APP = " + Json.Serialize(VersaoExibida) + "; }");
+                "; window.VERSAO_APP = " + Json.Serialize(VersaoExibida) + "; window.RECURSOS = " + Json.Serialize(Recursos) + "; }");
         }
 
         public static Dictionary<string, object> Ler(CoreWebView2WebMessageReceivedEventArgs e)
@@ -1577,7 +1594,7 @@ namespace PortalConx
             string url, tipo = "sistema";
             if (id == "inicio") { tipo = "interno"; url = Programa.Origem + "inicio.html?nome=" + Uri.EscapeDataString(nome); }
             else if (id == "arquivos") { tipo = "interno"; url = Programa.Origem + "arquivos.html"; }
-            else if (id == "simulador") { tipo = "interno"; url = Programa.Origem + "simulador.html?nome=" + Uri.EscapeDataString(nome); }
+            else if (id == "simulador") { if (!Programa.Recurso("simulador")) return; tipo = "interno"; url = Programa.Origem + "simulador.html?nome=" + Uri.EscapeDataString(nome); }
             else
             {
                 var sis = Config.Sistema(cfg, id);

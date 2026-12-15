@@ -1,6 +1,9 @@
-﻿NAVEGADOR CONX VENDAS  -  versão 1.2.6.5
+﻿NAVEGADOR CONX VENDAS  -  versão 1.2.6.7
 Guia de instalação, gestor e teste (Windows 11 Home)
 ==================================================================
+
+NOVIDADES DA 1.2.6.7
+- Simulador de vendas liberado (na 1.2.6.6 ele aparece como "Em breve").
 
 NOVIDADES DA 1.2.6.5
 - Instalação nova já usa a senha geral publicada no GitHub.

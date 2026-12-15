@@ -1,12 +1,12 @@
 {
-  "versao": "1.2.5.0",
-  "pacote": "pacotes/Navegador-Conx-Vendas-1.2.5.stable.zip",
-  "sha256": "af5add66cddeb6c5f859a7ab91e4f26b1dfa4461001cc7c374c5745ae7d462e7",
-  "tamanho": 6962229,
-  "data": "2026-12-10",
+  "versao": "1.2.6.6.0",
+  "pacote": "pacotes/Navegador-Conx-Vendas-1.2.6.6.stable.zip",
+  "sha256": "3aa0d905edd72fbea1f5539264280b4ef39916f7e397db5c0cc3a52d1be540d9",
+  "tamanho": 6981343,
+  "data": "2026-12-15",
   "notas": [
-    "Atualização não apaga mais o menu ajustado pelo gestor",
-    "Mural: botão Abrir o PDF",
-    "No Início, o botão Atualizar busca o mural na hora"
+    "Simulador de vendas aparece como 'Em breve'",
+    "Área do gestor só com senha e senha geral pelo GitHub",
+    "Atualização não apaga mais o menu ajustado pelo gestor"
   ]
 }

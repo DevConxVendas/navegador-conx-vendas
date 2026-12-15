@@ -24,6 +24,8 @@
   .lista::-webkit-scrollbar-thumb{background:#E0D7CB;border-radius:8px}
   .rotulo{font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8A8178;margin:14px 10px 6px}
 
+  .item.em-breve{opacity:.6;cursor:default}
+  .breve{display:inline-block;margin-left:8px;font-size:11px;font-weight:700;color:#C94F00;background:#FFF0E5;border-radius:8px;padding:1px 7px;vertical-align:2px}
   .item{width:100%;display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:14px;border:0;background:transparent;
         cursor:pointer;text-align:left;position:relative;margin-bottom:2px;transition:background .15s}
   .item:hover{background:#F1EBE3}
@@ -159,7 +161,12 @@ function criarItem(id, titulo, icone, aoClicar){
 function rotulo(t){ const r = document.createElement('div'); r.className = 'rotulo'; r.textContent = t; fixos.appendChild(r); }
 
 fixos.appendChild(criarItem('inicio', 'Início', 'inicio', () => enviar({acao:'abrir', id:'inicio'})));
-fixos.appendChild(criarItem('simulador', 'Simulador de vendas', 'calculadora', () => enviar({acao:'abrir', id:'simulador'})));
+if (window.RECURSOS && window.RECURSOS.simulador === false) {
+  const sim = criarItem('simulador', 'Simulador de vendas', 'calculadora', () => toast('<b>Simulador de vendas</b><br>Em breve no Navegador Conx Vendas.'));
+  sim.classList.add('em-breve');
+  sim.querySelector('.tx').insertAdjacentHTML('beforeend', '<span class="breve">Em breve</span>');
+  fixos.appendChild(sim);
+} else fixos.appendChild(criarItem('simulador', 'Simulador de vendas', 'calculadora', () => enviar({acao:'abrir', id:'simulador'})));
 rotulo('Sistemas');
 sistemasOrdenados().forEach(s => {
   const el = criarItem(s.id, s.nome, s.icone, () => enviar({acao:'abrir', id:s.id}));

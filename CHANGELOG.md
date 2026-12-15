@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 1.2.6.7 — 15/12/2026 (canal teste)
+- Mesmo conteúdo da 1.2.6.6, com o Simulador de vendas liberado. É a versão que libera o simulador no estável.
+
+## 1.2.6.6 — 15/12/2026 (estável)
+- Primeira estável da linha 1.2.6: Área do gestor só com senha, senha geral pelo GitHub, menu preservado nas atualizações, versão com o canal no nome.
+- Simulador de vendas no menu como "Em breve" (pacote com `app/recursos.json` = `{"simulador": false}`), para validar a troca de senha antes de liberar o simulador.
+
 ## 1.2.6.5 — 15/12/2026 (canal teste)
 - Instalação nova já sai com a senha geral publicada (busca no GitHub; sem internet, usa a cópia do kit). Só pergunta a senha se não houver senha geral nem senha do escritório no kit.
 
