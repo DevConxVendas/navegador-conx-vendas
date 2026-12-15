@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 1.2.6.4 — 15/12/2026 (canal teste)
+- Senha geral da Área do gestor: GERAR-SENHA-GERAL.bat cria o arquivo `gestor-override.json`; publicado em `seguranca/` no GitHub, o atualizador aplica a senha nova em todos os computadores (inclusive nos instalados depois). Ver `seguranca/LEIA-ME.md`.
+
 ## 1.2.6.3 — 15/12/2026 (canal teste)
 - Área do gestor: acesso só com a senha; o campo de usuário saiu da tela, do instalador e do TROCAR-SENHA-GESTOR. A senha atual de cada computador continua valendo.
 

@@ -25,7 +25,9 @@ $sal = New-Object byte[] 16
 [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($sal)
 $k = [Security.Cryptography.Rfc2898DeriveBytes]::new($s1, $sal, 100000)
 $hash = $k.GetBytes(32)
-$json = @{ usuario = $usuario; sal = [Convert]::ToBase64String($sal); hash = [Convert]::ToBase64String($hash); iteracoes = 100000 } | ConvertTo-Json
+# mantém a marca da última senha geral aplicada: a troca local vale até sair uma senha geral nova
+$ov = 0; try { $ov = [long]((Get-Content 'C:\PortalConx\gestor.json' -Raw -Encoding UTF8 | ConvertFrom-Json).override) } catch {}
+$json = [ordered]@{ usuario = $usuario; sal = [Convert]::ToBase64String($sal); hash = [Convert]::ToBase64String($hash); iteracoes = 100000; override = $ov } | ConvertTo-Json
 [IO.File]::WriteAllText('C:\PortalConx\gestor.json', $json, (New-Object Text.UTF8Encoding($false)))
 $s1 = $null; $s2 = $null
 Write-Host ""

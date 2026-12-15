@@ -1,6 +1,10 @@
-﻿NAVEGADOR CONX VENDAS  -  versão 1.2.6.3
+﻿NAVEGADOR CONX VENDAS  -  versão 1.2.6.4
 Guia de instalação, gestor e teste (Windows 11 Home)
 ==================================================================
+
+NOVIDADES DA 1.2.6.4
+- Senha geral: GERAR-SENHA-GERAL.bat cria o arquivo da senha nova. Suba o arquivo
+  na pasta "seguranca" do GitHub e todos os computadores trocam a senha sozinhos.
 
 NOVIDADES DA 1.2.6.3
 - Área do gestor: acesso só com a senha (sem usuário).

@@ -70,6 +70,34 @@ function LerVersaoJson($base, $canal) {
     }
 }
 
+
+# senha geral da Área do gestor publicada no GitHub (seguranca/gestor-override.json)
+function AplicarSenhaGeral($base) {
+    try {
+        $repo = if ($base -match 'atualizacoes/$') { $base -replace 'atualizacoes/$', '' } else { $PadraoBase -replace 'atualizacoes/$', '' }
+        $url = $repo + 'seguranca/gestor-override.json?t=' + [DateTime]::UtcNow.Ticks
+        try { $r = Invoke-WebRequest -UseBasicParsing -Uri $url -TimeoutSec 30 }
+        catch { return }   # sem arquivo publicado (ou sem internet): nada a fazer
+        $o = [Text.Encoding]::UTF8.GetString($r.RawContentStream.ToArray()) | ConvertFrom-Json
+        $versao = [long]$o.versao
+        $sal = [Convert]::FromBase64String([string]$o.sal)
+        $hash = [Convert]::FromBase64String([string]$o.hash)
+        $iter = [int]$o.iteracoes
+        if ($versao -le 0 -or $sal.Length -lt 16 -or $hash.Length -ne 32 -or $iter -lt 100000 -or $iter -gt 3000000) {
+            Log "Senha geral ignorada: arquivo inválido."; return
+        }
+        $arq = Join-Path $Raiz 'gestor.json'
+        $atual = 0L
+        try { $g = Get-Content $arq -Raw -Encoding UTF8 | ConvertFrom-Json; if ($g.override) { $atual = [long]$g.override } } catch {}
+        if ($versao -le $atual) { return }
+        $novo = [ordered]@{ usuario = 'conxvendas'; sal = [string]$o.sal; hash = [string]$o.hash; iteracoes = $iter; override = $versao } | ConvertTo-Json
+        $tmp = $arq + '.novo'
+        [IO.File]::WriteAllText($tmp, $novo, (New-Object Text.UTF8Encoding($false)))
+        Move-Item $tmp $arq -Force
+        Log "Senha geral da Área do gestor aplicada (versão $versao)."
+    } catch { Log "Não consegui aplicar a senha geral: $($_.Exception.Message)" }
+}
+
 # --- uma execução por vez ---------------------------------------------
 $trava = New-Object Threading.Mutex($false, 'Global\NavegadorConxVendasAtualizador')
 if (-not $trava.WaitOne(0)) { exit 0 }
@@ -87,6 +115,7 @@ try {
     try { $cfg = Get-Content (Join-Path $Raiz 'atualizacao.json') -Raw -Encoding UTF8 | ConvertFrom-Json } catch {}
     $base = if ($cfg -and $cfg.base) { [string]$cfg.base } else { $PadraoBase }
     if (-not $base.EndsWith('/')) { $base += '/' }
+    AplicarSenhaGeral $base
 
     $canal = 'estavel'
     try { $c = (Get-Content (Join-Path $Dados 'canal.txt') -Raw -Encoding UTF8).Trim().ToLower(); if ($c -eq 'teste') { $canal = 'teste' } } catch {}
